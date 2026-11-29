@@ -85,6 +85,73 @@ public final class SegmentCollisionRig {
         return List.copyOf(result);
     }
 
+    public void resolveBlockContacts(final TentacleEntity entity, final TentacleSimulation simulation) {
+        final Map<Integer, ContactCandidate> deepestContacts = new HashMap<>();
+
+        for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
+            final AABB bounds = hitbox.bounds();
+            final int minX = Mth.floor(bounds.minX);
+            final int minY = Mth.floor(bounds.minY);
+            final int minZ = Mth.floor(bounds.minZ);
+            final int maxX = Mth.floor(bounds.maxX);
+            final int maxY = Mth.floor(bounds.maxY);
+            final int maxZ = Mth.floor(bounds.maxZ);
+            Penetration deepestForPart = null;
+
+            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                final BlockPos blockPos = mutablePos.immutable();
+                final BlockState state = entity.level().getBlockState(blockPos);
+                final VoxelShape shape = state.getCollisionShape(
+                        entity.level(),
+                        blockPos,
+                        CollisionContext.of(entity)
+                );
+
+                if (shape.isEmpty()) {
+                    continue;
+                }
+
+                for (final AABB localShapeBounds : shape.toAabbs()) {
+                    final AABB worldShapeBounds = localShapeBounds.move(
+                            blockPos.getX(),
+                            blockPos.getY(),
+                            blockPos.getZ()
+                    );
+
+                    if (!bounds.intersects(worldShapeBounds)) {
+                        continue;
+                    }
+
+                    final Optional<Penetration> penetration = hitbox.penetration(worldShapeBounds);
+                    if (penetration.isPresent()
+                            && (deepestForPart == null || penetration.get().depth() > deepestForPart.depth())) {
+                        deepestForPart = penetration.get();
+                    }
+                }
+            }
+
+            if (deepestForPart != null) {
+                final ContactCandidate previous = deepestContacts.get(hitbox.segmentIndex());
+                if (previous == null || deepestForPart.depth() > previous.penetration().depth()) {
+                    deepestContacts.put(
+                            hitbox.segmentIndex(),
+                            new ContactCandidate(deepestForPart.normal(), deepestForPart.depth())
+                    );
+                }
+            }
+        }
+
+        for (final Map.Entry<Integer, ContactCandidate> entry : deepestContacts.entrySet()) {
+            final ContactCandidate contact = entry.getValue();
+            simulation.applyBlockContact(
+                    entry.getKey(),
+                    contact.normal(),
+                    contact.penetration().depth(),
+                    entity.getYRot()
+            );
+        }
+    }
+
     public boolean intersects(final TentacleEntity entity, final AABB targetBounds) {
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
             if (hitbox.intersects(targetBounds)) {
@@ -331,6 +398,15 @@ public final class SegmentCollisionRig {
     ) {
     }
 
+    public record Penetration(Vec3 normal, double depth) {
+    }
+
+    private record ContactCandidate(Vec3 normal, double penetrationDepth) {
+        private Penetration penetration() {
+            return new Penetration(this.normal, this.penetrationDepth);
+        }
+    }
+
     public record WorldHitboxHit(WorldHitbox hitbox, Vec3 location, double distance) {
     }
 
@@ -420,6 +496,91 @@ public final class SegmentCollisionRig {
             return Math.abs(local.x) <= this.halfExtents.x + SAT_EPSILON
                     && Math.abs(local.y) <= this.halfExtents.y + SAT_EPSILON
                     && Math.abs(local.z) <= this.halfExtents.z + SAT_EPSILON;
+        }
+
+        public Optional<Penetration> penetration(final AABB other) {
+            final Vec3 otherCenter = new Vec3(
+                    (other.minX + other.maxX) * 0.5,
+                    (other.minY + other.maxY) * 0.5,
+                    (other.minZ + other.maxZ) * 0.5
+            );
+            final Vec3 otherHalf = new Vec3(
+                    (other.maxX - other.minX) * 0.5,
+                    (other.maxY - other.minY) * 0.5,
+                    (other.maxZ - other.minZ) * 0.5
+            );
+            final Vec3 centerDelta = this.center.subtract(otherCenter);
+            double minimumDepth = Double.POSITIVE_INFINITY;
+            Vec3 minimumNormal = null;
+
+            for (final Vec3 axis : this.axes) {
+                final PenetrationAxisResult result = this.testPenetrationAxis(axis, centerDelta, otherHalf);
+                if (result.depth() <= SAT_EPSILON) {
+                    return Optional.empty();
+                }
+                if (result.depth() < minimumDepth) {
+                    minimumDepth = result.depth();
+                    minimumNormal = result.normal();
+                }
+            }
+
+            for (final Vec3 axis : WORLD_AXES) {
+                final PenetrationAxisResult result = this.testPenetrationAxis(axis, centerDelta, otherHalf);
+                if (result.depth() <= SAT_EPSILON) {
+                    return Optional.empty();
+                }
+                if (result.depth() < minimumDepth) {
+                    minimumDepth = result.depth();
+                    minimumNormal = result.normal();
+                }
+            }
+
+            for (final Vec3 first : this.axes) {
+                for (final Vec3 second : WORLD_AXES) {
+                    final PenetrationAxisResult result = this.testPenetrationAxis(
+                            first.cross(second),
+                            centerDelta,
+                            otherHalf
+                    );
+                    if (result.depth() <= SAT_EPSILON) {
+                        return Optional.empty();
+                    }
+                    if (result.depth() < minimumDepth) {
+                        minimumDepth = result.depth();
+                        minimumNormal = result.normal();
+                    }
+                }
+            }
+
+            return minimumNormal == null
+                    ? Optional.empty()
+                    : Optional.of(new Penetration(minimumNormal, minimumDepth));
+        }
+
+        private PenetrationAxisResult testPenetrationAxis(
+                final Vec3 axis,
+                final Vec3 centerDelta,
+                final Vec3 otherHalf
+        ) {
+            final double lengthSqr = axis.lengthSqr();
+            if (lengthSqr < 1.0E-12) {
+                return new PenetrationAxisResult(Double.POSITIVE_INFINITY, Vec3.ZERO);
+            }
+
+            final Vec3 normalizedAxis = axis.scale(1.0 / Math.sqrt(lengthSqr));
+            final double thisRadius = this.halfExtents.x * Math.abs(normalizedAxis.dot(this.axes[0]))
+                    + this.halfExtents.y * Math.abs(normalizedAxis.dot(this.axes[1]))
+                    + this.halfExtents.z * Math.abs(normalizedAxis.dot(this.axes[2]));
+            final double otherRadius = otherHalf.x * Math.abs(normalizedAxis.x)
+                    + otherHalf.y * Math.abs(normalizedAxis.y)
+                    + otherHalf.z * Math.abs(normalizedAxis.z);
+            final double signedDistance = centerDelta.dot(normalizedAxis);
+            final double depth = thisRadius + otherRadius - Math.abs(signedDistance);
+            final Vec3 normal = signedDistance < 0.0 ? normalizedAxis.scale(-1.0) : normalizedAxis;
+            return new PenetrationAxisResult(depth, normal);
+        }
+
+        private record PenetrationAxisResult(double depth, Vec3 normal) {
         }
 
         public boolean intersects(final AABB other) {

@@ -32,7 +32,7 @@ public final class TentacleEntity extends Entity {
         super.tick();
         this.setNoGravity(true);
         this.setDeltaMovement(Vec3.ZERO);
-        this.simulation.tick(this.tickCount, this.getUUID().getLeastSignificantBits());
+        this.simulation.tick(this);
 
         if (!this.level().isClientSide) {
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);

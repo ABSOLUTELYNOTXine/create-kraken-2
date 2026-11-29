@@ -1,5 +1,8 @@
 package dev.ryanhcode.createkraken.entity;
 
+import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -7,6 +10,18 @@ import net.minecraft.world.phys.Vec3;
 
 public final class TentacleSimulation {
     public static final int SEGMENT_COUNT = 10;
+
+    private static final int SUBSTEPS = 4;
+    private static final int SOLVER_ITERATIONS = 6;
+    private static final double GRAVITY = 0.08;
+    private static final double AIR_DAMPING = 0.995;
+    private static final double WATER_DAMPING = 0.93;
+    private static final double WATER_GRAVITY_SCALE = 0.18;
+    private static final double DISTANCE_COMPLIANCE = 0.0008;
+    private static final double BEND_COMPLIANCE = 0.07;
+    private static final double IDLE_MUSCLE_STRENGTH = 0.018;
+    private static final double CONTACT_FRICTION = 0.16;
+    private static final double CONTACT_RESTITUTION = 0.025;
 
     private static final double[][] MODEL_PIVOTS = {
             {0.0, -20.0, 2.0},
@@ -24,61 +39,181 @@ public final class TentacleSimulation {
 
     private static final Vec3[] REST_NODES = createRestNodes();
     private static final double[] REST_LENGTHS = createRestLengths();
+    private static final double[] REST_BEND_LENGTHS = createRestBendLengths();
 
     private final Vec3[] positions = REST_NODES.clone();
     private final Vec3[] previousPositions = REST_NODES.clone();
     private final Vec3[] renderPreviousPositions = REST_NODES.clone();
 
-    public void tick(final int tickCount, final long seed) {
-        final double time = tickCount / 20.0;
+    public void tick(final TentacleEntity entity) {
+        final long seed = entity.getUUID().getLeastSignificantBits();
         final double phase = ((seed >>> 12) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
 
-        this.renderPreviousPositions[0] = REST_NODES[0];
+        System.arraycopy(this.positions, 0, this.renderPreviousPositions, 0, this.positions.length);
+
+        for (int substep = 0; substep < SUBSTEPS; substep++) {
+            final double deltaTime = 1.0 / SUBSTEPS;
+            final double time = (entity.tickCount + (substep + 1.0) / SUBSTEPS) / 20.0;
+            final double[] distanceLambdas = new double[SEGMENT_COUNT];
+            final double[] bendLambdas = new double[SEGMENT_COUNT - 1];
+
+            this.integrate(entity, time, phase, deltaTime);
+
+            for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
+                this.solveDistanceConstraints(deltaTime, distanceLambdas);
+                this.solveBendConstraints(deltaTime, bendLambdas);
+
+                if (iteration == 1 || iteration == 3 || iteration == SOLVER_ITERATIONS - 1) {
+                    SegmentCollisionRig.instance().resolveBlockContacts(entity, this);
+                }
+
+                this.pinBase();
+            }
+        }
+
+        this.pinBase();
+    }
+
+    private void integrate(
+            final TentacleEntity entity,
+            final double time,
+            final double phase,
+            final double deltaTime
+    ) {
+        final Quaternionf worldRotation = new Quaternionf()
+                .rotationY((float) Math.toRadians(-entity.getYRot()));
 
         for (int i = 1; i <= SEGMENT_COUNT; i++) {
             final Vec3 current = this.positions[i];
-            this.renderPreviousPositions[i] = current;
-
             final Vec3 velocity = current.subtract(this.previousPositions[i]);
             this.previousPositions[i] = current;
+
+            final Vec3 worldPosition = entity.position().add(rotate(current, worldRotation));
+            final boolean inWater = entity.level().getFluidState(BlockPos.containing(worldPosition)).is(FluidTags.WATER);
+            final double damping = Math.pow(inWater ? WATER_DAMPING : AIR_DAMPING, deltaTime);
+            final double gravityScale = inWater ? WATER_GRAVITY_SCALE : 1.0;
 
             final double weight = i / (double) SEGMENT_COUNT;
             final double weightSquared = weight * weight;
             final double xWave = Math.sin(time * 0.76 - i * 0.43 + phase) * 1.35 * weightSquared;
             final double zWave = Math.cos(time * 0.63 - i * 0.35 + phase * 1.17) * 0.9 * weightSquared;
-            final Vec3 target = REST_NODES[i].add(xWave, 0.0, zWave);
-            final Vec3 spring = target.subtract(current).scale(0.018);
+            final Vec3 proceduralTarget = REST_NODES[i].add(xWave, 0.0, zWave);
+            final Vec3 muscleAcceleration = proceduralTarget.subtract(current).scale(IDLE_MUSCLE_STRENGTH);
+            final Vec3 environmentalAcceleration = new Vec3(0.0, -GRAVITY * gravityScale, 0.0);
+            final Vec3 acceleration = environmentalAcceleration.add(muscleAcceleration);
 
-            this.positions[i] = current.add(velocity.scale(0.91)).add(spring);
+            this.positions[i] = current
+                    .add(velocity.scale(damping))
+                    .add(acceleration.scale(deltaTime * deltaTime));
+        }
+    }
+
+    private void solveDistanceConstraints(final double deltaTime, final double[] lambdas) {
+        for (int i = 0; i < SEGMENT_COUNT; i++) {
+            this.solveConstraint(i, i + 1, REST_LENGTHS[i], DISTANCE_COMPLIANCE, deltaTime, lambdas, i);
+        }
+    }
+
+    private void solveBendConstraints(final double deltaTime, final double[] lambdas) {
+        for (int i = 0; i < SEGMENT_COUNT - 1; i++) {
+            this.solveConstraint(i, i + 2, REST_BEND_LENGTHS[i], BEND_COMPLIANCE, deltaTime, lambdas, i);
+        }
+    }
+
+    private void solveConstraint(
+            final int firstIndex,
+            final int secondIndex,
+            final double restDistance,
+            final double compliance,
+            final double deltaTime,
+            final double[] lambdas,
+            final int constraintIndex
+    ) {
+        final Vec3 first = this.positions[firstIndex];
+        final Vec3 second = this.positions[secondIndex];
+        final Vec3 difference = second.subtract(first);
+        final double distance = difference.length();
+
+        if (distance < 1.0E-8) {
+            return;
         }
 
-        for (int iteration = 0; iteration < 8; iteration++) {
-            this.positions[0] = REST_NODES[0];
+        final double firstWeight = inverseMass(firstIndex);
+        final double secondWeight = inverseMass(secondIndex);
+        final double totalWeight = firstWeight + secondWeight;
 
-            for (int i = 0; i < SEGMENT_COUNT; i++) {
-                final Vec3 start = this.positions[i];
-                final Vec3 end = this.positions[i + 1];
-                final Vec3 difference = end.subtract(start);
-                final double distance = difference.length();
-
-                if (distance < 1.0E-7) {
-                    continue;
-                }
-
-                final double error = (distance - REST_LENGTHS[i]) / distance;
-                final Vec3 correction = difference.scale(error);
-
-                if (i == 0) {
-                    this.positions[i + 1] = end.subtract(correction);
-                } else {
-                    final Vec3 halfCorrection = correction.scale(0.5);
-                    this.positions[i] = start.add(halfCorrection);
-                    this.positions[i + 1] = end.subtract(halfCorrection);
-                }
-            }
+        if (totalWeight <= 0.0) {
+            return;
         }
 
+        final double constraint = distance - restDistance;
+        final double alpha = compliance / (deltaTime * deltaTime);
+        final double deltaLambda = (-constraint - alpha * lambdas[constraintIndex]) / (totalWeight + alpha);
+        final Vec3 direction = difference.scale(1.0 / distance);
+
+        lambdas[constraintIndex] += deltaLambda;
+        this.positions[firstIndex] = first.subtract(direction.scale(firstWeight * deltaLambda));
+        this.positions[secondIndex] = second.add(direction.scale(secondWeight * deltaLambda));
+    }
+
+    private static double inverseMass(final int nodeIndex) {
+        if (nodeIndex == 0) {
+            return 0.0;
+        }
+
+        final double tipWeight = nodeIndex / (double) SEGMENT_COUNT;
+        return 0.65 + tipWeight * 0.75;
+    }
+
+    public void applyBlockContact(
+            final int segmentIndex,
+            final Vec3 worldNormal,
+            final double penetrationDepth,
+            final float entityYaw
+    ) {
+        if (segmentIndex < 0 || segmentIndex >= SEGMENT_COUNT || penetrationDepth <= 0.0) {
+            return;
+        }
+
+        final Quaternionf worldToLocal = new Quaternionf()
+                .rotationY((float) Math.toRadians(entityYaw));
+        final Vec3 localNormal = rotate(worldNormal, worldToLocal).normalize();
+        final double correctionDepth = Math.min(penetrationDepth + 0.002, 0.35);
+        final Vec3 correction = localNormal.scale(correctionDepth);
+
+        if (segmentIndex == 0) {
+            this.applyNodeContact(1, correction.scale(2.0), localNormal);
+        } else {
+            this.applyNodeContact(segmentIndex, correction, localNormal);
+            this.applyNodeContact(segmentIndex + 1, correction, localNormal);
+        }
+
+        this.pinBase();
+    }
+
+    private void applyNodeContact(final int nodeIndex, final Vec3 correction, final Vec3 normal) {
+        if (nodeIndex <= 0 || nodeIndex > SEGMENT_COUNT) {
+            return;
+        }
+
+        this.positions[nodeIndex] = this.positions[nodeIndex].add(correction);
+        this.previousPositions[nodeIndex] = this.previousPositions[nodeIndex].add(correction);
+
+        final Vec3 velocity = this.positions[nodeIndex].subtract(this.previousPositions[nodeIndex]);
+        final double normalVelocity = velocity.dot(normal);
+        final Vec3 tangentVelocity = velocity.subtract(normal.scale(normalVelocity))
+                .scale(1.0 - CONTACT_FRICTION);
+        final Vec3 resolvedNormalVelocity = normal.scale(
+                normalVelocity < 0.0 ? -normalVelocity * CONTACT_RESTITUTION : normalVelocity
+        );
+        final Vec3 resolvedVelocity = tangentVelocity.add(resolvedNormalVelocity);
+
+        this.previousPositions[nodeIndex] = this.positions[nodeIndex].subtract(resolvedVelocity);
+    }
+
+    private void pinBase() {
         this.positions[0] = REST_NODES[0];
+        this.previousPositions[0] = REST_NODES[0];
     }
 
     public Vec3 getNode(final int index, final float partialTick) {
@@ -137,5 +272,25 @@ public final class TentacleSimulation {
         }
 
         return result;
+    }
+
+    private static double[] createRestBendLengths() {
+        final double[] result = new double[SEGMENT_COUNT - 1];
+
+        for (int i = 0; i < SEGMENT_COUNT - 1; i++) {
+            result[i] = REST_NODES[i].distanceTo(REST_NODES[i + 2]);
+        }
+
+        return result;
+    }
+
+    private static Vec3 rotate(final Vec3 vector, final Quaternionf rotation) {
+        final Vector3f transformed = new Vector3f(
+                (float) vector.x,
+                (float) vector.y,
+                (float) vector.z
+        );
+        rotation.transform(transformed);
+        return new Vec3(transformed.x, transformed.y, transformed.z);
     }
 }
