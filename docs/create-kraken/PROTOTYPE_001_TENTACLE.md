@@ -283,3 +283,21 @@ CI не запускал Minecraft client или dedicated server. Команд�
 Idle update loop и его параметры не менялись. Сборка прошла: [workflow 46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332), проверенный code commit `9c234237c58757a8b1acfb3b147864d4bdf4ccc8`. Артефакт `create-kraken-neoforge-1.21.1`, ID `15334435755`. Подробный отчёт: `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`.
 
 Владелец ещё должен проверить визуально, что renderer после перехода на общий SegmentPose сохранил ранее одобренное движение. После этого можно добавить десять data-only collider groups и отладочную визуализацию согласно `docs/create-kraken/COLLISION_RIG_DESIGN.md`.
+
+
+## 15. Accurate Hitbox — результат первой реализации
+
+В текущем code milestone добавлена модельная система hitbox parts:
+- десять `SegmentHitboxGroup`, по одному на каждую Blockbench-группу;
+- каждый cube element становится отдельным `AccurateHitbox`;
+- текущая модель даёт 42 part hitboxes: 10 BODY и 32 DETAIL;
+- все локальные bounds берутся из `from/to` куба относительно Pivot;
+- визуальный контур следует за тем же `SegmentPose`, что и модель;
+- клавиша K переключает debug overlay;
+- BODY отображается зелёным, DETAIL — янтарным.
+
+Build прошёл: [workflow 46322150689](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46322150689). Проверенный commit `b45834c74240b56b0901b5b31a66a34403e3ac60`. Artifact ID `15334381454`. Полный отчёт: `docs/create-kraken/TEST_REPORT_004_ACCURATE_HITBOX.md`.
+
+Эта версия показывает точную геометрию частей и её привязку к сегментам. Серверные collision queries, столкновения с блоками/игроками, нанесение урона, физические контакты и Sable/SubLevel ещё не реализованы.
+
+Следующая проверка владельца: вызвать щупальце, нажать K и визуально проверить все 42 контура во время idle. После приёмки перенести hitbox definitions в server/client общий ресурсный слой и реализовать проверки пересечений.
