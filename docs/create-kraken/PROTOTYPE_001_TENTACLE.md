@@ -301,3 +301,16 @@ Build прошёл: [workflow 46322150689](https://github.com/ABSOLUTELYNOTXine/
 Эта версия показывает точную геометрию частей и её привязку к сегментам. Серверные collision queries, столкновения с блоками/игроками, нанесение урона, физические контакты и Sable/SubLevel ещё не реализованы.
 
 Следующая проверка владельца: вызвать щупальце, нажать K и визуально проверить все 42 контура во время idle. После приёмки перенести hitbox definitions в server/client общий ресурсный слой и реализовать проверки пересечений.
+
+
+## 16. Server-side SegmentCollisionRig
+
+The owner visually approved the 42 per-part debug contours in-game. They are now also the geometry source for server-side overlap detection.
+
+`SegmentCollisionRig` loads the packaged Blockbench file without client-only APIs, builds ten segment groups and 42 OBB parts, and transforms them from the same `SegmentPose` values as the renderer. On each logical server tick, `TentacleEntity` scans the OBBs against entity AABBs and actual block collision VoxelShapes, then stores the latest contacts in an immutable `CollisionSnapshot`.
+
+The vanilla entity AABB remains an engine-required broad-phase/culling envelope. It cannot be replaced with multiple hitboxes through the vanilla Entity API. Custom narrow-phase queries use the segment OBBs instead.
+
+This stage detects contacts only. It does not resolve overlap, move entities, deal damage, enable player/projectile targeting, or apply ship/Sable forces. The entity's previous no-physics idle behavior is unchanged.
+
+See `docs/create-kraken/TEST_REPORT_005_AUTHORITATIVE_HITBOX.md` for implementation and build status.
