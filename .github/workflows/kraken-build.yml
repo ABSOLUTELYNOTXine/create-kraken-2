@@ -4,9 +4,25 @@ on:
   push:
     branches:
       - feature/kraken-tentacle-prototype
+    paths:
+      - .github/workflows/kraken-build.yml
+      - Simulated-Project-main/Simulated-Project-main/kraken/**
+      - Simulated-Project-main/Simulated-Project-main/settings.gradle.kts
+      - Simulated-Project-main/Simulated-Project-main/build.gradle
+      - Simulated-Project-main/Simulated-Project-main/gradle.properties
+      - Simulated-Project-main/Simulated-Project-main/buildSrc/**
+      - Simulated-Project-main/Simulated-Project-main/gradle/**
   pull_request:
     branches:
       - main
+    paths:
+      - .github/workflows/kraken-build.yml
+      - Simulated-Project-main/Simulated-Project-main/kraken/**
+      - Simulated-Project-main/Simulated-Project-main/settings.gradle.kts
+      - Simulated-Project-main/Simulated-Project-main/build.gradle
+      - Simulated-Project-main/Simulated-Project-main/gradle.properties
+      - Simulated-Project-main/Simulated-Project-main/buildSrc/**
+      - Simulated-Project-main/Simulated-Project-main/gradle/**
   workflow_dispatch:
 
 jobs:
