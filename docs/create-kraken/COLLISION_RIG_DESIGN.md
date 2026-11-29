@@ -177,12 +177,14 @@ BODY_CONTACT, HURTBOX и INTERACTION_SENSOR имеют разные назнач
 
 ## 10. Следующий порядок разработки
 
-### Step 2.1 — единая SegmentPose
+### Step 2.1 — единая SegmentPose (реализовано, build passed; runtime recheck pending)
 
-- вынести вычисление ориентации каждого сегмента из Renderer в общий результат TentacleSimulation;
-- создать SegmentPose для каждого из десяти сегментов;
-- перевести Renderer на потребление SegmentPose;
-- убедиться, что внешний вид и idle не изменились.
+- [x] вынести вычисление ориентации каждого сегмента из Renderer в общий результат TentacleSimulation;
+- [x] создать SegmentPose для каждого запрашиваемого сегмента;
+- [x] перевести Renderer на потребление SegmentPose;
+- [ ] владелец должен подтвердить, что внешний вид и idle не изменились после рефакторинга.
+
+Реализация и результат сборки: `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`.
 
 ### Step 2.2 — collision rig без реального физического воздействия
 
