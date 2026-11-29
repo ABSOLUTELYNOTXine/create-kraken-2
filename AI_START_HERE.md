@@ -202,8 +202,8 @@ This first pass does **not** yet perform Sable collision queries, ship forces, S
 
 ### Current verification status
 
-The GitHub Actions workflow is:
-`Simulated-Project-main/Simulated-Project-main/.github/workflows/kraken-build.yml`
+The GitHub Actions workflow is at the repository root:
+`.github/workflows/kraken-build.yml`
 
 It builds `:kraken:neoforge:build` on a GitHub-hosted runner and uploads the produced JAR. A source commit is not evidence of a successful build; check the workflow run and artifact before saying it compiles.
 
