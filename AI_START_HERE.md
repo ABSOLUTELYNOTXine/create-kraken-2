@@ -180,7 +180,7 @@ The next development stage is **Segment Collision Rig**:
 - collider transforms must use the same `SegmentPose` as the renderer;
 - debug visualization must be completed before physical collision response is enabled.
 
-Read `docs/create-kraken/COLLISION_RIG_DESIGN.md` before implementing this stage. The immediate code step is to extract one shared `SegmentPose` from `TentacleSimulation`, then make the renderer consume it without changing the currently approved idle appearance. After that, add data-only collider groups and a debug view. Do not jump directly into ship contact, player grabbing, eight tentacles or destruction.
+Read `docs/create-kraken/COLLISION_RIG_DESIGN.md` before implementing this stage. The shared `SegmentPose` extraction is now implemented and compiled. `TentacleSimulation.getSegmentPose(...)` returns each segment's local start, end and rotation; `TentacleRenderer` consumes that same result. See `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md` and workflow [46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332). The owner still needs to recheck the visual idle in this updated renderer build. After approval, add data-only collider groups and a debug view. Do not jump directly into ship contact, player grabbing, eight tentacles or destruction.
 
 The current approved visual baseline must be preserved. Any changes to idle amplitude, frequency, damping, model hierarchy or segment appearance require a separate owner review.
 
@@ -225,8 +225,8 @@ This first pass does **not** yet perform Sable collision queries, ship forces, S
 
 The GitHub Actions workflow is at the repository root: `.github/workflows/kraken-build.yml`.
 
-The baseline implementation was built successfully on commit `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`. Workflow run: [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640). Artifact `create-kraken-neoforge-1.21.1` (ID `15333520740`) contains the mod JAR and sources JAR. See `docs/create-kraken/TEST_REPORT_001.md`.
+The baseline implementation was built successfully on commit `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`. Workflow run: [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640). Artifact ID `15333520740`. See `docs/create-kraken/TEST_REPORT_001.md`.
 
-The owner then tested that baseline in Minecraft and approved the visible procedural idle. See `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`.
+The owner tested that baseline in Minecraft and approved the visible procedural idle. See `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`.
 
-A subsequent refactor added shared `SegmentPose` data and changed the renderer to consume it. Its current build run is [46321305322](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321305322). Do not treat this refactor as build-verified or visually re-approved until that run passes and the owner confirms the animation still looks unchanged.
+The shared `SegmentPose` refactor is now build-verified on commit `9c234237c58757a8b1acfb3b147864d4bdf4ccc8`. Workflow run: [46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332). Artifact ID `15334435755`. See `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`. The owner still needs to recheck the visual idle in this updated renderer build.
