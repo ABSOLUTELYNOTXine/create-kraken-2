@@ -2,7 +2,7 @@
 
 Date: 2026-11-30  
 Branch: `feature/kraken-tentacle-prototype`  
-Verified commit: `f6c3f64d0e90638fb4987d5a70bf03887c16093e`
+Verified code commit: `78722ab92e3f9889ac7177e60008b14786b765aa`
 
 ## Owner visual review
 
@@ -64,15 +64,15 @@ The entity's `noPhysics`, `isPickable=false`, movement, and procedural idle sett
 
 **BUILD SUCCESSFUL**
 
-GitHub Actions run: [46323592857](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46323592857)
+GitHub Actions run: [46323787832](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46323787832)
 
-- Verified commit: `f6c3f64d0e90638fb4987d5a70bf03887c16093e`
+- Verified commit: `78722ab92e3f9889ac7177e60008b14786b765aa`
 - Task: `:kraken:neoforge:build`
 - Result: compile, JAR, assemble, build, and artifact upload succeeded.
 - Artifact: `create-kraken-neoforge-1.21.1`
-- Artifact ID: `15335291098`
-- Archive size: 89,757 bytes
-- [Download Actions artifact](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46323592857/artifacts/15335291098)
+- Artifact ID: `15335440027`
+- Archive size: 87,399 bytes
+- [Download Actions artifact](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46323787832/artifacts/15335440027)
 
 ## Runtime status
 
