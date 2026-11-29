@@ -7,6 +7,7 @@ import dev.ryanhcode.createkraken.entity.SegmentPose;
 import dev.ryanhcode.createkraken.entity.hitbox.AccurateHitbox;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentHitboxGroup;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
+import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -19,12 +20,12 @@ import net.minecraft.world.phys.Vec3;
 
 public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
     private final TentacleModelData model;
-    private final TentacleHitboxRig hitboxRig;
+    private final SegmentCollisionRig hitboxRig;
 
     public TentacleRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.model = TentacleModelData.load();
-        this.hitboxRig = TentacleHitboxRig.fromModel(this.model.segments());
+        this.hitboxRig = SegmentCollisionRig.instance();
         this.shadowRadius = 0.0F;
     }
 
