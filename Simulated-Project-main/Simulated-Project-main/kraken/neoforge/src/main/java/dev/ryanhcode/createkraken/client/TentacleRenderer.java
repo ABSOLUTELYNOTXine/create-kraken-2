@@ -3,6 +3,7 @@ package dev.ryanhcode.createkraken.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.ryanhcode.createkraken.entity.SegmentPose;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -10,9 +11,6 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
     private final TentacleModelData model;
@@ -47,22 +45,11 @@ public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
 
         for (int i = 0; i < this.model.segments().size(); i++) {
             final TentacleModelData.Segment segment = this.model.segments().get(i);
-            final Vec3 currentNode = entity.simulation().getNode(i, partialTick);
-            final Vec3 nextNode = entity.simulation().getNode(i + 1, partialTick);
-            final Vec3 currentDirection = nextNode.subtract(currentNode);
-            final Vec3 restDirection = entity.simulation().getRestDirection(i);
-
-            final Quaternionf rotation = new Quaternionf();
-            if (currentDirection.lengthSqr() > 1.0E-8 && restDirection.lengthSqr() > 1.0E-8) {
-                rotation.rotationTo(
-                        new Vector3f((float) restDirection.x, (float) restDirection.y, (float) restDirection.z).normalize(),
-                        new Vector3f((float) currentDirection.x, (float) currentDirection.y, (float) currentDirection.z).normalize()
-                );
-            }
+            final SegmentPose segmentPose = entity.simulation().getSegmentPose(i, partialTick);
 
             poseStack.pushPose();
-            poseStack.translate(currentNode.x * 16.0, currentNode.y * 16.0, currentNode.z * 16.0);
-            poseStack.mulPose(rotation);
+            poseStack.translate(segmentPose.start().x * 16.0, segmentPose.start().y * 16.0, segmentPose.start().z * 16.0);
+            poseStack.mulPose(segmentPose.rotation());
 
             final PoseStack.Pose pose = poseStack.last();
             for (final TentacleModelData.Cube cube : segment.cubes()) {
