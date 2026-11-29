@@ -260,3 +260,6 @@ This is the state toggled by vanilla **F3+B** in Minecraft 1.21.1. No custom key
 F3+B still draws Minecraft's ordinary white entity AABB as well. That white box is the engine's broad-phase/culling envelope; the colored boxes are the actual model-derived narrow-phase shapes. Hiding the vanilla white envelope would require a separate renderer integration and is not part of this toggle change.
 
 Next runtime check: press F3+B with a summoned tentacle and verify that the 42 custom contours appear/disappear together with vanilla hitbox debug. Then validate server contact snapshots against blocks and entities before adding collision response.
+
+
+The latest debug-control build is compile-verified on source commit `8de29f28a1a7201c92b85d12e4ae328db6b2f965`: GitHub Actions run [46324432259](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46324432259), artifact ID `15334399619`. K toggle classes and translations are removed; custom outlines now follow vanilla F3+B. See `docs/create-kraken/TEST_REPORT_006_F3B_DEBUG.md`. The new F3+B runtime behavior still needs owner testing.
