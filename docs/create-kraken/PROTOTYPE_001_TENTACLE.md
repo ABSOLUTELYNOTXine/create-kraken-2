@@ -214,3 +214,33 @@ Idle должен быть процедурным. Не используй за�
 - что именно нужно оценить владельцу (силу покачивания, форму цепи, скорость, стабильность, размер).
 
 Владелец должен иметь возможность быстро проверить прототип без ручного размещения блоков, крафта предметов или настройки корабля.
+
+
+## 12. Current implementation snapshot
+
+The first implementation pass is now present in branch `feature/kraken-tentacle-prototype`.
+
+The mod id is `create_kraken`; entity id is `create_kraken:tentacle`. Intended summon command:
+
+`/summon create_kraken:tentacle`
+
+The owner's Blockbench file is packaged as `assets/create_kraken/models/entity/tentacle.bbmodel`. It contains ten sibling segment groups below `tentacle_root`, forty-two cubes and a 512x512 embedded PNG. The model parser uses each segment group's own origin and the per-face UV rectangles.
+
+The first chain simulation stores eleven points across ten segment intervals. It uses a pinned base, deterministic low-frequency idle targets, inertia/damping and iterative rest-length projection. This is an initial approximation for visual testing, not a production collision or ship-physics solution.
+
+The entity has no gravity and no collision in this pass. The idle is calculated in entity tick; the client renderer draws the ten groups according to the calculated chain points. There is no Sable/SubLevel integration yet.
+
+### Verification is not yet complete
+
+A GitHub Actions workflow has been added at `.github/workflows/kraken-build.yml` (inside the nested Gradle project). It builds `:kraken:neoforge:build` and publishes the JAR as an Actions artifact. Confirm the workflow run before marking the Java/Gradle implementation as compiled.
+
+Even after a successful build, the prototype is not accepted until the owner tests it in Minecraft and checks:
+- whether all geometry appears;
+- whether the embedded texture loads correctly;
+- whether all face UVs are oriented correctly;
+- whether the model is anchored at `segment_00_base`;
+- whether the visible size and entity bounds are sensible;
+- whether the idle motion is clearly visible and smooth;
+- whether the ten model groups bend without obvious gaps or severe overlaps.
+
+No ship collision, physical ship forces, player grabbing, destruction, severing, eight-tentacle system or kraken body is included in this version.
