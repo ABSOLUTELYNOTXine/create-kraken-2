@@ -6,7 +6,7 @@ Build commit: `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`
 
 ## Result
 
-<badge>Successful Gradle build</badge>
+**Результат: BUILD SUCCESSFUL**
 
 GitHub Actions workflow run: [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640)
 
