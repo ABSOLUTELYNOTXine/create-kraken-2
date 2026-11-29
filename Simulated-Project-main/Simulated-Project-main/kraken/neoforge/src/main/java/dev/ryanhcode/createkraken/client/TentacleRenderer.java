@@ -8,6 +8,7 @@ import dev.ryanhcode.createkraken.entity.hitbox.AccurateHitbox;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentHitboxGroup;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -68,7 +69,7 @@ public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
             poseStack.popPose();
         }
 
-        if (TentacleHitboxDebug.isEnabled()) {
+        if (Minecraft.getInstance().getEntityRenderDispatcher().shouldRenderHitBoxes()) {
             renderAccurateHitboxes(entity, partialTick, poseStack, bufferSource);
         }
 
