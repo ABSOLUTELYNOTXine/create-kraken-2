@@ -2,6 +2,8 @@ package dev.ryanhcode.createkraken.entity;
 
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -13,6 +15,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Optional;
 
 public final class TentacleEntity extends Entity {
+    private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
+            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation = new TentacleSimulation();
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
             new SegmentCollisionRig.CollisionSnapshot(java.util.List.of(), java.util.List.of(), java.util.List.of());
@@ -25,6 +29,7 @@ public final class TentacleEntity extends Entity {
 
     @Override
     protected void defineSynchedData(final SynchedEntityData.Builder builder) {
+        builder.define(CHAIN_STATE, new TentacleSimulation().writeSyncState());
     }
 
     @Override
@@ -32,19 +37,25 @@ public final class TentacleEntity extends Entity {
         super.tick();
         this.setNoGravity(true);
         this.setDeltaMovement(Vec3.ZERO);
-        this.simulation.tick(this);
-
-        if (!this.level().isClientSide) {
+        if (this.level().isClientSide) {
+            this.simulation.readSyncState(this.entityData.get(CHAIN_STATE));
+        } else {
+            this.simulation.tick(this);
+            this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }
     }
 
     @Override
     protected void addAdditionalSaveData(final CompoundTag tag) {
+        tag.put("TentacleChain", this.simulation.writeSyncState());
     }
 
     @Override
     protected void readAdditionalSaveData(final CompoundTag tag) {
+        if (tag.contains("TentacleChain")) {
+            this.simulation.readSyncState(tag.getCompound("TentacleChain"));
+        }
     }
 
     @Override

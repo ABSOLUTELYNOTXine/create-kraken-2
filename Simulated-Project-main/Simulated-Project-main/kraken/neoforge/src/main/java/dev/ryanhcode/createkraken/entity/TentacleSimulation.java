@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -214,6 +215,39 @@ public final class TentacleSimulation {
     private void pinBase() {
         this.positions[0] = REST_NODES[0];
         this.previousPositions[0] = REST_NODES[0];
+    }
+
+    public CompoundTag writeSyncState() {
+        final CompoundTag tag = new CompoundTag();
+        tag.putInt("NodeCount", SEGMENT_COUNT + 1);
+
+        for (int i = 0; i <= SEGMENT_COUNT; i++) {
+            final Vec3 position = this.positions[i];
+            tag.putFloat("X" + i, (float) position.x);
+            tag.putFloat("Y" + i, (float) position.y);
+            tag.putFloat("Z" + i, (float) position.z);
+        }
+
+        return tag;
+    }
+
+    public void readSyncState(final CompoundTag tag) {
+        if (tag.getInt("NodeCount") != SEGMENT_COUNT + 1) {
+            return;
+        }
+
+        for (int i = 0; i <= SEGMENT_COUNT; i++) {
+            final Vec3 synchronizedPosition = new Vec3(
+                    tag.getFloat("X" + i),
+                    tag.getFloat("Y" + i),
+                    tag.getFloat("Z" + i)
+            );
+            this.renderPreviousPositions[i] = this.positions[i];
+            this.positions[i] = synchronizedPosition;
+            this.previousPositions[i] = synchronizedPosition;
+        }
+
+        this.pinBase();
     }
 
     public Vec3 getNode(final int index, final float partialTick) {
