@@ -362,10 +362,34 @@ Do not expand into ship interaction until the owner has reviewed the one-tentacl
 
 Основной контракт: `TentacleSimulation` должен выдавать общий `SegmentPose` для каждого из десяти сегментов. И renderer, и `SegmentCollisionRig` используют один и тот же результат. Нельзя вычислять ориентацию модели и ориентацию коллайдера разными независимыми формулами.
 
-На первом шаге каждый из десяти сегментов получает `SegmentColliderGroup` с одной основной capsule/contact shape. Группа может иметь дополнительные локальные формы для HURTBOX, INTERACTION_SENSOR, SUCKER_SENSOR и будущего ATTACK_HITBOX. Каналы имеют разные игровые назначения и не должны автоматически объединяться.
+Текущая модельная реализация создаёт десять `SegmentHitboxGroup`, а каждый Blockbench cube element становится отдельным `AccurateHitbox` box part. Для текущей `.bbmodel` это 42 части: десять основных BODY и 32 дополнительные DETAIL. Локальные границы получаются из `cube.from/to` относительно Pivot сегмента. Debug renderer использует тот же `SegmentPose`, что и модель. В будущем группы смогут содержать отдельные игровые каналы HURTBOX, INTERACTION_SENSOR, SUCKER_SENSOR и ATTACK_HITBOX.
 
 Коллайдеры остаются логическими структурами внутри одной `TentacleEntity`; не создавать по одной Minecraft Entity на сегмент. Общий vanilla AABB сущности остаётся broad-phase областью и не заменяет точные сегментные формы.
 
 Порядок: общий SegmentPose → перевод renderer на SegmentPose без изменения idle → десять data-only collider groups → debug visualization → отдельные игровые hit queries → исследование collision pipeline Sable/SubLevel → физические контакты. Не утверждать, что в Sable найден универсальный публичный API произвольного capsule-vs-SubLevel query: просмотренные исходники этого пока не доказывают.
 
 Владелец одобрил текущий idle. Не менять его амплитуду, частоту, damping или модельную иерархию в том же изменении, где добавляются коллизии.
+
+
+
+## 18. Accurate Hitbox — первая модельная реализация
+
+Проверенный build commit: `b45834c74240b56b0901b5b31a66a34403e3ac60`. CI run [46322150689](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46322150689), artifact ID `15334381454`. Подробный отчёт: `docs/create-kraken/TEST_REPORT_004_ACCURATE_HITBOX.md`.
+
+### Данные hitbox
+
+- `AccurateHitbox` хранит индекс part, тип BODY/DETAIL и локальные min/max bounds.
+- `SegmentHitboxGroup` хранит все части конкретной группы модели.
+- `TentacleHitboxRig.fromModel(...)` проходит по десяти сегментам и каждому cube element в текущей Blockbench-модели.
+- В результате: 10 групп, 42 box parts, 10 BODY, 32 DETAIL.
+- Каждая локальная граница строится из того же `cube.from/to`, что используется при рендере геометрии, относительно Pivot сегмента.
+
+### Debug preview
+
+Клавиша K переключает визуализацию. BODY outlines зелёные, DETAIL outlines янтарные. Контуры рисуются внутри `TentacleRenderer` с использованием того же `SegmentPose`, что и видимая геометрия.
+
+Текущая `TentacleHitboxRig` строится на клиентской стороне из загруженной модели. Это осознанно только первая визуальная/геометрическая стадия. Она не выполняет серверные проверки пересечений и не является Sable collision body.
+
+### Следующий этап
+
+После визуальной приёмки владельцем перенести модельные hitbox definitions в server/client доступный слой ресурсов/данных и реализовать authoritative queries против entity AABBs и collision shapes блоков. Не смешивать overlap detection с damage или физической реакцией. Для SubLevel сначала исследовать точный Sable API и координатные преобразования.
