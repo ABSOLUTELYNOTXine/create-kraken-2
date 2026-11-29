@@ -393,3 +393,14 @@ Do not expand into ship interaction until the owner has reviewed the one-tentacl
 ### Следующий этап
 
 После визуальной приёмки владельцем перенести модельные hitbox definitions в server/client доступный слой ресурсов/данных и реализовать authoritative queries против entity AABBs и collision shapes блоков. Не смешивать overlap detection с damage или физической реакцией. Для SubLevel сначала исследовать точный Sable API и координатные преобразования.
+
+
+## 19. Vanilla F3+B debug visualization
+
+The first Accurate Hitbox milestone used a custom K key mapping. That control is now removed. `TentacleRenderer` checks `Minecraft.getInstance().getEntityRenderDispatcher().shouldRenderHitBoxes()` and renders all 42 model-derived part outlines only while vanilla entity hitbox debug is enabled with F3+B.
+
+The renderer uses the same `SegmentCollisionRig` groups and `SegmentPose` transforms as the server-side geometry. BODY remains green and DETAIL amber. No custom key mapping, client tick toggle, or message overlay remains.
+
+Minecraft's own white entity AABB outline is still drawn by the vanilla dispatcher during F3+B. It is the single broad-phase/culling envelope required by Entity and is intentionally separate from the 42 segment OBBs. This change does not suppress or alter vanilla debug rendering.
+
+The exact implementation and build result are in `docs/create-kraken/TEST_REPORT_006_F3B_DEBUG.md`.
