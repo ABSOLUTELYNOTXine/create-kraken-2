@@ -4,21 +4,27 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.ryanhcode.createkraken.entity.SegmentPose;
+import dev.ryanhcode.createkraken.entity.hitbox.AccurateHitbox;
+import dev.ryanhcode.createkraken.entity.hitbox.SegmentHitboxGroup;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
     private final TentacleModelData model;
+    private final TentacleHitboxRig hitboxRig;
 
     public TentacleRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.model = TentacleModelData.load();
+        this.hitboxRig = TentacleHitboxRig.fromModel(this.model.segments());
         this.shadowRadius = 0.0F;
     }
 
@@ -61,7 +67,47 @@ public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
             poseStack.popPose();
         }
 
+        if (TentacleHitboxDebug.isEnabled()) {
+            renderAccurateHitboxes(entity, partialTick, poseStack, bufferSource);
+        }
+
         poseStack.popPose();
+    }
+
+    private void renderAccurateHitboxes(
+            final TentacleEntity entity,
+            final float partialTick,
+            final PoseStack poseStack,
+            final MultiBufferSource bufferSource
+    ) {
+        final VertexConsumer hitboxConsumer = bufferSource.getBuffer(RenderType.lines());
+
+        for (final SegmentHitboxGroup group : this.hitboxRig.groups()) {
+            final SegmentPose segmentPose = entity.simulation().getSegmentPose(group.segmentIndex(), partialTick);
+
+            poseStack.pushPose();
+            poseStack.translate(
+                    segmentPose.start().x * 16.0,
+                    segmentPose.start().y * 16.0,
+                    segmentPose.start().z * 16.0
+            );
+            poseStack.mulPose(segmentPose.rotation());
+
+            for (final AccurateHitbox hitbox : group.parts()) {
+                final AABB bounds = new AABB(
+                        hitbox.min().x, hitbox.min().y, hitbox.min().z,
+                        hitbox.max().x, hitbox.max().y, hitbox.max().z
+                );
+
+                if (hitbox.kind() == AccurateHitbox.PartKind.BODY) {
+                    LevelRenderer.renderLineBox(poseStack, hitboxConsumer, bounds, 0.15F, 1.0F, 0.25F, 1.0F);
+                } else {
+                    LevelRenderer.renderLineBox(poseStack, hitboxConsumer, bounds, 1.0F, 0.72F, 0.12F, 1.0F);
+                }
+            }
+
+            poseStack.popPose();
+        }
     }
 
     private static void renderCube(
