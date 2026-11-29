@@ -26,5 +26,7 @@ include("aeronautics:common")
 include("aeronautics:neoforge")
 include("offroad:common")
 include("offroad:neoforge")
+include("kraken:common")
+include("kraken:neoforge")
 
 include("aeronautics-bundled")
