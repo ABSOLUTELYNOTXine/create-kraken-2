@@ -177,7 +177,7 @@ The first **Accurate Hitbox** implementation is now present and build-verified o
 - 42 `AccurateHitbox` parts total;
 - 10 BODY parts (one primary cube per group);
 - 32 DETAIL parts;
-- debug overlay toggled by K;
+- BODY green and DETAIL amber outlines; initial K toggle was later replaced with vanilla F3+B;
 - green outlines for BODY and amber outlines for DETAIL.
 
 The current overlay is generated from the exact `from/to` bounds of each Blockbench cube relative to its segment Pivot and rendered using the same `SegmentPose` transform as the model. Details and build artifact are in `docs/create-kraken/TEST_REPORT_004_ACCURATE_HITBOX.md`.
@@ -221,9 +221,8 @@ Current Java classes:
 - `SegmentPose` — common local start/end/orientation for one segment, consumed by renderer and hitbox rig;
 - `AccurateHitbox` / `SegmentHitboxGroup` — one local-space box per Blockbench cube, grouped by segment;
 - `SegmentCollisionRig` — server-safe source of 42 oriented hitboxes, block/entity overlap checks, and exact ray-segment queries;
-- `TentacleHitboxKeybind` / `TentacleHitboxDebugEvents` — K toggle for visual debug outlines;
 - `TentacleModelData` — reads Blockbench JSON, maps UUIDs to groups/elements, extracts the embedded PNG texture;
-- `TentacleRenderer` — renders each segment using the group's own Pivot and face UV rectangles;
+- `TentacleRenderer` — renders each segment using the group's own Pivot and face UV rectangles; hitbox outlines follow `EntityRenderDispatcher.shouldRenderHitBoxes()` (vanilla F3+B);
 - `KrakenClientEvents` — client renderer registration.
 
 The model is stored at:
@@ -248,3 +247,16 @@ The owner tested that baseline in Minecraft and approved the visible procedural 
 The shared `SegmentPose` refactor is build-verified on commit `9c234237c58757a8b1acfb3b147864d4bdf4ccc8`. Workflow run: [46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332). Artifact ID `15334435755`. See `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`.
 
 The owner visually approved the 42-part overlay in-game: the contours fit the model and follow its idle correctly. The server-side collision implementation and removal of the obsolete client rig build successfully on code commit `78722ab92e3f9889ac7177e60008b14786b765aa`. Workflow run: [46323787832](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46323787832). Final artifact ID `15335440027`. See `docs/create-kraken/TEST_REPORT_004_ACCURATE_HITBOX.md` and `docs/create-kraken/TEST_REPORT_005_AUTHORITATIVE_HITBOX.md`. The server collision scan itself still requires in-game/dedicated-server runtime validation.
+
+
+## 13. Latest debug visualization control
+
+The custom K key mapping, its client tick handler, and their translations have been removed. The 42 custom green/amber OBB outlines now render only while Minecraft's own entity-hitbox debug flag is active:
+
+`Minecraft.getInstance().getEntityRenderDispatcher().shouldRenderHitBoxes()`
+
+This is the state toggled by vanilla **F3+B** in Minecraft 1.21.1. No custom keyboard interception is used.
+
+F3+B still draws Minecraft's ordinary white entity AABB as well. That white box is the engine's broad-phase/culling envelope; the colored boxes are the actual model-derived narrow-phase shapes. Hiding the vanilla white envelope would require a separate renderer integration and is not part of this toggle change.
+
+Next runtime check: press F3+B with a summoned tentacle and verify that the 42 custom contours appear/disappear together with vanilla hitbox debug. Then validate server contact snapshots against blocks and entities before adding collision response.
