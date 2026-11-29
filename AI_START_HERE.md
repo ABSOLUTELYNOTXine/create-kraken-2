@@ -164,7 +164,25 @@ Renderer отвечает за отображение рассчитанного
 Если документация расходится с более поздним прямым решением владельца, не скрывай конфликт. Обнови документацию после подтверждения решения и объясни, какое правило изменилось.
 
 
-## 11. Implementation state — first prototype
+## 11. Current accepted state and next stage
+
+The owner has tested the first tentacle build in Minecraft and explicitly approved the visual result: the summoned tentacle works, the procedural idle sway is visible, and the movement looks high quality. See `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`.
+
+The successful build is still the code baseline at commit `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`, with artifact `create-kraken-neoforge-1.21.1`. Build verification is in `docs/create-kraken/TEST_REPORT_001.md`.
+
+The next development stage is **Segment Collision Rig**:
+- one collider group for each of the ten model segments;
+- one primary body/contact shape per segment;
+- optional child colliders/sensors for damage, interaction or future sucker contacts;
+- no extra Minecraft Entity per segment;
+- collider transforms must use the same `SegmentPose` as the renderer;
+- debug visualization must be completed before physical collision response is enabled.
+
+Read `docs/create-kraken/COLLISION_RIG_DESIGN.md` before implementing this stage. The immediate code step is to extract one shared `SegmentPose` from `TentacleSimulation`, then make the renderer consume it without changing the currently approved idle appearance. After that, add data-only collider groups and a debug view. Do not jump directly into ship contact, player grabbing, eight tentacles or destruction.
+
+The current approved visual baseline must be preserved. Any changes to idle amplitude, frequency, damping, model hierarchy or segment appearance require a separate owner review.
+
+## 12. Implementation details — first prototype
 
 The first implementation pass has now started in the working branch. The current code is a prototype scaffold, not yet a verified playable release.
 
