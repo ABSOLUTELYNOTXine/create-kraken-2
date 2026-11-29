@@ -159,7 +159,9 @@ Renderer отвечает за отображение рассчитанного
 2. `docs/create-kraken/PROJECT_SPEC.md`
 3. `docs/create-kraken/TECHNICAL_ARCHITECTURE.md`
 4. `docs/create-kraken/PROTOTYPE_001_TENTACLE.md`
-5. Актуальные Gradle-конфиги и исходные файлы интеграции, которые относятся к текущей задаче.
+5. `docs/create-kraken/COLLISION_RIG_DESIGN.md`
+6. `docs/create-kraken/TEST_REPORT_001.md` and `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`
+7. Актуальные Gradle-конфиги и исходные файлы интеграции, которые относятся к текущей задаче.
 
 Если документация расходится с более поздним прямым решением владельца, не скрывай конфликт. Обнови документацию после подтверждения решения и объясни, какое правило изменилось.
 
@@ -184,7 +186,7 @@ The current approved visual baseline must be preserved. Any changes to idle ampl
 
 ## 12. Implementation details — first prototype
 
-The first implementation pass has now started in the working branch. The current code is a prototype scaffold, not yet a verified playable release.
+The first one-tentacle prototype is implemented, compiled, and visually approved by the owner. It is a tested baseline, not a ship-physics implementation. The newer shared-pose refactor described below is a follow-up code change whose build and in-game visual equivalence still need verification.
 
 Gradle modules added under the nested project root:
 - `kraken/common`
@@ -202,7 +204,8 @@ Current Java classes:
 - `CreateKrakenNeoForge` — NeoForge entrypoint and registry hookup;
 - `KrakenEntityTypes` — summonable `tentacle` entity type;
 - `TentacleEntity` — non-gravity, non-colliding prototype entity;
-- `TentacleSimulation` — ten-segment idle chain state;
+- `TentacleSimulation` — ten-segment idle chain state and shared segment-pose calculation;
+- `SegmentPose` — common local start/end/orientation for one segment, consumed by both renderer and future collision rig;
 - `TentacleModelData` — reads Blockbench JSON, maps UUIDs to groups/elements, extracts the embedded PNG texture;
 - `TentacleRenderer` — renders each segment using the group's own Pivot and face UV rectangles;
 - `KrakenClientEvents` — client renderer registration.
@@ -222,6 +225,8 @@ This first pass does **not** yet perform Sable collision queries, ship forces, S
 
 The GitHub Actions workflow is at the repository root: `.github/workflows/kraken-build.yml`.
 
-The first complete Gradle build has passed on commit `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`. Workflow run: [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640). It successfully ran `:kraken:neoforge:build` and uploaded the mod JAR and sources JAR as artifact `create-kraken-neoforge-1.21.1` (artifact ID `15333520740`). See `docs/create-kraken/TEST_REPORT_001.md` for the exact result and limits.
+The baseline implementation was built successfully on commit `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`. Workflow run: [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640). Artifact `create-kraken-neoforge-1.21.1` (ID `15333520740`) contains the mod JAR and sources JAR. See `docs/create-kraken/TEST_REPORT_001.md`.
 
-This confirms compilation and packaging only. The project owner must still test the model in Minecraft. The renderer's face winding, UV orientation, apparent size, base alignment and idle amplitude require in-game visual confirmation.
+The owner then tested that baseline in Minecraft and approved the visible procedural idle. See `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`.
+
+A subsequent refactor added shared `SegmentPose` data and changed the renderer to consume it. Its current build run is [46321305322](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321305322). Do not treat this refactor as build-verified or visually re-approved until that run passes and the owner confirms the animation still looks unchanged.
