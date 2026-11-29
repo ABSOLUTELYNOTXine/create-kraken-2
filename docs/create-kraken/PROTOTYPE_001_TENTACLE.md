@@ -232,7 +232,7 @@ The entity has no gravity and no collision in this pass. The idle is calculated 
 
 ### Verification is not yet complete
 
-A GitHub Actions workflow has been added at `.github/workflows/kraken-build.yml` (inside the nested Gradle project). It builds `:kraken:neoforge:build` and publishes the JAR as an Actions artifact. Confirm the workflow run before marking the Java/Gradle implementation as compiled.
+A GitHub Actions workflow has been added at the repository root: `.github/workflows/kraken-build.yml`. It builds `:kraken:neoforge:build` and publishes the JAR as an Actions artifact. Confirm the workflow run before marking the Java/Gradle implementation as compiled.
 
 Even after a successful build, the prototype is not accepted until the owner tests it in Minecraft and checks:
 - whether all geometry appears;
