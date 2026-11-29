@@ -1,0 +1,154 @@
+package dev.ryanhcode.createkraken.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.ryanhcode.createkraken.entity.TentacleEntity;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
+    private final TentacleModelData model;
+
+    public TentacleRenderer(final EntityRendererProvider.Context context) {
+        super(context);
+        this.model = TentacleModelData.load();
+        this.shadowRadius = 0.0F;
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(final TentacleEntity entity) {
+        return TentacleModelData.TEXTURE_LOCATION;
+    }
+
+    @Override
+    public void render(
+            final TentacleEntity entity,
+            final float entityYaw,
+            final float partialTick,
+            final PoseStack poseStack,
+            final MultiBufferSource bufferSource,
+            final int packedLight
+    ) {
+        final VertexConsumer consumer = bufferSource.getBuffer(
+                RenderType.entityCutoutNoCull(TentacleModelData.TEXTURE_LOCATION)
+        );
+
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees(-entityYaw));
+        poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
+
+        for (int i = 0; i < this.model.segments().size(); i++) {
+            final TentacleModelData.Segment segment = this.model.segments().get(i);
+            final Vec3 currentNode = entity.simulation().getNode(i, partialTick);
+            final Vec3 nextNode = entity.simulation().getNode(i + 1, partialTick);
+            final Vec3 currentDirection = nextNode.subtract(currentNode);
+            final Vec3 restDirection = entity.simulation().getRestDirection(i);
+
+            final Quaternionf rotation = new Quaternionf();
+            if (currentDirection.lengthSqr() > 1.0E-8 && restDirection.lengthSqr() > 1.0E-8) {
+                rotation.rotationTo(
+                        new Vector3f((float) restDirection.x, (float) restDirection.y, (float) restDirection.z).normalize(),
+                        new Vector3f((float) currentDirection.x, (float) currentDirection.y, (float) currentDirection.z).normalize()
+                );
+            }
+
+            poseStack.pushPose();
+            poseStack.translate(currentNode.x * 16.0, currentNode.y * 16.0, currentNode.z * 16.0);
+            poseStack.mulPose(rotation);
+
+            final PoseStack.Pose pose = poseStack.last();
+            for (final TentacleModelData.Cube cube : segment.cubes()) {
+                renderCube(consumer, pose, packedLight, cube, segment.pivot(),
+                        this.model.textureWidth(), this.model.textureHeight());
+            }
+
+            poseStack.popPose();
+        }
+
+        poseStack.popPose();
+    }
+
+    private static void renderCube(
+            final VertexConsumer consumer,
+            final PoseStack.Pose pose,
+            final int packedLight,
+            final TentacleModelData.Cube cube,
+            final Vec3 pivot,
+            final int textureWidth,
+            final int textureHeight
+    ) {
+        final float x1 = (float) (cube.from().x - pivot.x);
+        final float y1 = (float) (cube.from().y - pivot.y);
+        final float z1 = (float) (cube.from().z - pivot.z);
+        final float x2 = (float) (cube.to().x - pivot.x);
+        final float y2 = (float) (cube.to().y - pivot.y);
+        final float z2 = (float) (cube.to().z - pivot.z);
+
+        emit(consumer, pose, packedLight, cube.faces().get("north"),
+                new float[][]{{x1, y1, z1}, {x1, y2, z1}, {x2, y2, z1}, {x2, y1, z1}},
+                new float[][]{{0, 1}, {0, 0}, {1, 0}, {1, 1}}, 0, 0, -1, textureWidth, textureHeight);
+
+        emit(consumer, pose, packedLight, cube.faces().get("east"),
+                new float[][]{{x2, y1, z1}, {x2, y2, z1}, {x2, y2, z2}, {x2, y1, z2}},
+                new float[][]{{0, 1}, {0, 0}, {1, 0}, {1, 1}}, 1, 0, 0, textureWidth, textureHeight);
+
+        emit(consumer, pose, packedLight, cube.faces().get("south"),
+                new float[][]{{x2, y1, z2}, {x2, y2, z2}, {x1, y2, z2}, {x1, y1, z2}},
+                new float[][]{{1, 1}, {1, 0}, {0, 0}, {0, 1}}, 0, 0, 1, textureWidth, textureHeight);
+
+        emit(consumer, pose, packedLight, cube.faces().get("west"),
+                new float[][]{{x1, y1, z2}, {x1, y2, z2}, {x1, y2, z1}, {x1, y1, z1}},
+                new float[][]{{1, 1}, {1, 0}, {0, 0}, {0, 1}}, -1, 0, 0, textureWidth, textureHeight);
+
+        emit(consumer, pose, packedLight, cube.faces().get("up"),
+                new float[][]{{x1, y2, z1}, {x1, y2, z2}, {x2, y2, z2}, {x2, y2, z1}},
+                new float[][]{{0, 0}, {0, 1}, {1, 1}, {1, 0}}, 0, 1, 0, textureWidth, textureHeight);
+
+        emit(consumer, pose, packedLight, cube.faces().get("down"),
+                new float[][]{{x1, y1, z2}, {x1, y1, z1}, {x2, y1, z1}, {x2, y1, z2}},
+                new float[][]{{0, 1}, {0, 0}, {1, 0}, {1, 1}}, 0, -1, 0, textureWidth, textureHeight);
+    }
+
+    private static void emit(
+            final VertexConsumer consumer,
+            final PoseStack.Pose pose,
+            final int packedLight,
+            final TentacleModelData.Face face,
+            final float[][] positions,
+            final float[][] uvCorners,
+            final float normalX,
+            final float normalY,
+            final float normalZ,
+            final int textureWidth,
+            final int textureHeight
+    ) {
+        if (face == null) {
+            return;
+        }
+
+        final float u1 = face.u1() / textureWidth;
+        final float v1 = face.v1() / textureHeight;
+        final float u2 = face.u2() / textureWidth;
+        final float v2 = face.v2() / textureHeight;
+
+        for (int i = 0; i < 4; i++) {
+            final float textureU = uvCorners[i][0] == 0 ? u1 : u2;
+            final float textureV = uvCorners[i][1] == 0 ? v1 : v2;
+
+            consumer.addVertex(pose, positions[i][0], positions[i][1], positions[i][2])
+                    .setColor(255, 255, 255, 255)
+                    .setUv(textureU, textureV)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(packedLight)
+                    .setNormal(pose, normalX, normalY, normalZ);
+        }
+    }
+}
