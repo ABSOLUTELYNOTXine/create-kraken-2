@@ -291,3 +291,49 @@ Idle прототипа должен показывать поведение д�
 - необходимость отдельного client-only procedural mesh renderer или адаптера к модели владельца.
 
 Не заполняй эти пробелы предположениями, выдавая их за проверенные факты. Проведи точечное исследование перед реализацией.
+
+
+## 15. Actual first-prototype implementation
+
+The first implementation lives in the new independent modules:
+- `kraken/common`
+- `kraken/neoforge`
+
+The new mod id is `create_kraken`, and the first entity is `create_kraken:tentacle`. The NeoForge entrypoint registers a dedicated entity registry. The renderer is registered only on the client through the NeoForge mod event bus.
+
+### Blockbench data path
+
+The owner's original model is packaged at:
+`kraken/neoforge/src/main/resources/assets/create_kraken/models/entity/tentacle.bbmodel`
+
+It is a Blockbench 5.0 Free Model JSON file with a 512x512 embedded PNG. The model contains ten direct segment groups under `tentacle_root`, and forty-two cube elements in total. The group names begin with `segment_`; segment group origins are used as their pivots. Each cube face has an explicit UV rectangle, so the renderer reads face UVs rather than assuming a simple box-UV layout.
+
+The loader indexes the JSON `groups` and `elements` arrays by UUID, walks the root node's direct children in `outliner`, then resolves each segment group's cube children by UUID. The embedded texture is decoded from its data URI and registered as a client DynamicTexture. This keeps the delivered model and texture in one file.
+
+The group `tentacle_root` has an origin in the middle of the chain. It is only a container in the current model. The summon-space anchor is the origin of `segment_00_base`; the root group origin must not be substituted as the anchor. The user's hierarchy is intentionally ten sibling segment groups under the container, not a nested bone chain.
+
+### Current chain simulation
+
+`TentacleSimulation` stores eleven points for ten adjacent segments. The first point corresponds to the first segment's Pivot; the remaining points correspond to the following segment pivots and the model's final tip point. Rest lengths are taken from the model-space pivot distances and converted from Blockbench pixels to blocks at 16 pixels per block.
+
+The current idle implementation applies a deterministic, slowly varying target offset whose amplitude increases toward the tip. The chain retains momentum with damping and uses iterative length projection to keep adjacent points near their rest lengths. The first point is pinned. Client rendering interpolates between previous and current simulation positions.
+
+This is an initial lightweight chain approximation used to demonstrate continuous procedural motion. It is not yet a full XPBD solver, not a Sable rigid-body chain, and not a collision solver.
+
+### Current entity and render behavior
+
+`TentacleEntity` is registered under `MobCategory.MISC`. It disables gravity, vanilla movement and default collision for the prototype. It runs the idle chain update in entity tick. This is deliberately scoped to a visual test and does not yet attach to a physical SubLevel.
+
+`TentacleRenderer` draws each Blockbench cube relative to its group's own Pivot and rotates that segment from its rest direction toward the current chain direction. It uses the original per-face UV rectangles and the extracted texture. This implementation is a first custom renderer and still requires in-game checking for face winding, normal orientation, UV orientation, culling and segment seams.
+
+### Known current limitations
+
+- No Sable physics integration yet.
+- No collision with world blocks, ships, entities or players.
+- No attachment to a moving or rotating SubLevel.
+- No multiplayer-specific state synchronization for externally driven physical motion; current idle is computed locally from entity tick and UUID seed.
+- The entity's visual bounds are fixed to a prototype-sized bounding box and should be revisited after the owner reviews the model scale.
+- No dynamic model scaling.
+- No eight-tentacle orchestration or central body.
+
+Do not expand into ship interaction until the owner has reviewed the one-tentacle visual result and the chain update/render boundary is stable.
