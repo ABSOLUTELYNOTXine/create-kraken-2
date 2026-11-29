@@ -344,3 +344,19 @@ Do not expand into ship interaction until the owner has reviewed the one-tentacl
 Проверенный commit: `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`. GitHub Actions run [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640) успешно выполнил `:kraken:neoforge:build` на Java 21, Minecraft 1.21.1 и NeoForge 21.1.247. Скомпилированный JAR и sources JAR опубликованы как artifact `create-kraken-neoforge-1.21.1`; подробности и ограничения записаны в `docs/create-kraken/TEST_REPORT_001.md`.
 
 Успешная Gradle-сборка подтверждает компиляцию и упаковку, но не подтверждает запуск игры, корректность рендера, UV, визуальную гладкость стыков или точность idle. До теста владельца не объявляй прототип игровым образом принятым.
+
+
+
+## 17. Segment Collision Rig — следующий архитектурный этап
+
+Владелец подтвердил визуальный прототип в игре и хочет отдельный хитбокс на каждый сегмент, а также возможность иметь несколько дочерних хитбоксов/сенсоров внутри группы сегмента. Рабочее название: **Segment Collision Rig** (segment-attached compound collider rig). Спецификация: `docs/create-kraken/COLLISION_RIG_DESIGN.md`.
+
+Основной контракт: `TentacleSimulation` должен выдавать общий `SegmentPose` для каждого из десяти сегментов. И renderer, и `SegmentCollisionRig` используют один и тот же результат. Нельзя вычислять ориентацию модели и ориентацию коллайдера разными независимыми формулами.
+
+На первом шаге каждый из десяти сегментов получает `SegmentColliderGroup` с одной основной capsule/contact shape. Группа может иметь дополнительные локальные формы для HURTBOX, INTERACTION_SENSOR, SUCKER_SENSOR и будущего ATTACK_HITBOX. Каналы имеют разные игровые назначения и не должны автоматически объединяться.
+
+Коллайдеры остаются логическими структурами внутри одной `TentacleEntity`; не создавать по одной Minecraft Entity на сегмент. Общий vanilla AABB сущности остаётся broad-phase областью и не заменяет точные сегментные формы.
+
+Порядок: общий SegmentPose → перевод renderer на SegmentPose без изменения idle → десять data-only collider groups → debug visualization → отдельные игровые hit queries → исследование collision pipeline Sable/SubLevel → физические контакты. Не утверждать, что в Sable найден универсальный публичный API произвольного capsule-vs-SubLevel query: просмотренные исходники этого пока не доказывают.
+
+Владелец одобрил текущий idle. Не менять его амплитуду, частоту, damping или модельную иерархию в том же изменении, где добавляются коллизии.
