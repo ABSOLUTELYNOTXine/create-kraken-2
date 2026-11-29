@@ -216,8 +216,8 @@ Current Java classes:
 - `CreateKraken` — mod id constant;
 - `CreateKrakenNeoForge` — NeoForge entrypoint and registry hookup;
 - `KrakenEntityTypes` — summonable `tentacle` entity type;
-- `TentacleEntity` — non-gravity prototype entity; runs the authoritative segment-contact scan on the logical server;
-- `TentacleSimulation` — ten-segment idle chain state and shared segment-pose calculation;
+- `TentacleEntity` — non-gravity entity with server-authoritative soft-chain simulation, synchronized node state, and server contact snapshots;
+- `TentacleSimulation` — eleven-node XPBD soft chain with gravity, water response, muscle drive, and shared segment-pose calculation;
 - `SegmentPose` — common local start/end/orientation for one segment, consumed by renderer and hitbox rig;
 - `AccurateHitbox` / `SegmentHitboxGroup` — one local-space box per Blockbench cube, grouped by segment;
 - `SegmentCollisionRig` — server-safe source of 42 oriented hitboxes, block/entity overlap checks, and exact ray-segment queries;
@@ -232,9 +232,13 @@ It is the owner's uploaded `tentacleprop2.bbmodel`, preserved as the original JS
 
 ### Current physics boundary
 
-The simulation remains the accepted local visual idle prototype: ten chain intervals, eleven rest nodes, inertial/spring motion and iterative length projection. Its base node is anchored to the first segment pivot. The `tentacle_root` container pivot is intentionally not used as the summon anchor because it is positioned in the middle of the model.
+The accepted procedural drive remains in place, but `TentacleSimulation` is now a soft-body chain solver rather than a position-only spring preview. It has eleven dynamic nodes for ten intervals, a pinned base, compliant XPBD distance and bend constraints, four physics substeps per game tick, gravity, water buoyancy/drag, and the low-frequency procedural muscle drive. The Blockbench mesh still uses the same ten segment groups and the same shared `SegmentPose`.
 
-A server-side `SegmentCollisionRig` now performs geometric overlap detection against Minecraft block collision shapes and other entity AABBs using the model-derived 42 OBBs. It stores contact snapshots and exposes precise overlap/ray queries. The entity still uses `noPhysics`, so this is **detection only**: there is no penetration resolution, pushing, damage, player/projectile targeting, ship force or Sable/SubLevel integration. Do not describe it as ship-ready physical collision.
+During solver iterations, `SegmentCollisionRig` transforms the same 42 model-part OBBs and resolves their contacts against actual Minecraft block collision `VoxelShape` components using a separating-axis minimum-translation vector. Contact correction is distributed to adjacent chain nodes with low restitution and tangential friction. This is deliberately a soft chain: segments are not independent rigid bodies, and collision does not freeze or rotate the whole entity as one solid block.
+
+The logical server owns the simulation. It publishes the eleven node positions through synchronized entity data; clients only interpolate those positions. The chain state is also saved to entity NBT. The entity still keeps `noPhysics` and the vanilla AABB as engine bookkeeping/culling bounds; they are not used as the custom physical shape.
+
+**Current scope:** static Minecraft block collision, gravity, water response, procedural motion, and server-to-client chain sync. Entity contacts are still detected and recorded but do not yet apply a physical response. Sable/SubLevel ships, moving contraptions, ship forces, player/projectile hit registration, damage, and severing are not implemented. Runtime behavior still needs owner testing; a successful CI build is not a physics acceptance test.
 
 ### Current verification status
 
@@ -263,3 +267,20 @@ Next runtime check: press F3+B with a summoned tentacle and verify that the 42 c
 
 
 The latest debug-control build is compile-verified on source commit `8de29f28a1a7201c92b85d12e4ae328db6b2f965`: GitHub Actions run [46324432259](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46324432259), artifact ID `15334399619`. K toggle classes and translations are removed; custom outlines now follow vanilla F3+B. See `docs/create-kraken/TEST_REPORT_006_F3B_DEBUG.md`. The new F3+B runtime behavior still needs owner testing.
+
+
+## 14. Soft Tentacle Physics 001
+
+The current physics stage is implemented in code on the working branch:
+
+- 11 dynamic chain nodes / 10 links; node 0 is pinned to the summon anchor.
+- XPBD distance constraints retain segment lengths with compliance; second-neighbour bend constraints resist sharp kinks while remaining soft.
+- Four substeps per game tick and six solver iterations per substep.
+- Gravity acts on each free node; water reduces effective gravity and increases damping.
+- The previous slow procedural wave is retained as a low-frequency muscle/drive force instead of directly overwriting node positions.
+- The 42 model-derived OBBs resolve contacts against Minecraft block collision VoxelShapes. The minimum separating axis gives a correction that is applied to adjacent nodes; low restitution and tangential friction prevent a bouncy, rigid feel.
+- The server simulates the chain, synchronizes node positions using vanilla compound-tag entity data, and saves the chain state to NBT. Clients interpolate only.
+
+The first build of the soft-chain solver succeeded on commit `d9a09ea4acacc9884797df65e94d13e165f6ffb2` (workflow [46325182099](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46325182099)). The follow-up commit adds server-authoritative synchronization and is being build-verified; the final report will be `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`.
+
+**Do not treat as complete physics integration yet:** this stage resolves static Minecraft block collision only. Contact with other entities is currently detection-only. Sable/SubLevel/ship collision is the next distinct integration stage after in-game tests confirm that the chain remains flexible and stable.
