@@ -216,31 +216,46 @@ Idle должен быть процедурным. Не используй за�
 Владелец должен иметь возможность быстро проверить прототип без ручного размещения блоков, крафта предметов или настройки корабля.
 
 
-## 12. Current implementation snapshot
+## 12. Текущий снимок реализации
 
-The first implementation pass is now present in branch `feature/kraken-tentacle-prototype`.
+Первая реализация находится в ветке `feature/kraken-tentacle-prototype`.
 
-The mod id is `create_kraken`; entity id is `create_kraken:tentacle`. Intended summon command:
+- mod id: `create_kraken`;
+- entity id: `create_kraken:tentacle`;
+- команда вызова: `/summon create_kraken:tentacle`.
 
-`/summon create_kraken:tentacle`
+Исходная модель владельца лежит в ресурсах по пути `assets/create_kraken/models/entity/tentacle.bbmodel`. Это оригинальный Blockbench-файл с десятью соседними группами сегментов под `tentacle_root`, 42 кубами и встроенной текстурой 512x512. Загрузчик читает Pivot каждой группы и индивидуальные UV-прямоугольники граней.
 
-The owner's Blockbench file is packaged as `assets/create_kraken/models/entity/tentacle.bbmodel`. It contains ten sibling segment groups below `tentacle_root`, forty-two cubes and a 512x512 embedded PNG. The model parser uses each segment group's own origin and the per-face UV rectangles.
+Первая симуляция цепи хранит 11 точек для 10 промежутков между сегментами. Основание закреплено. Idle использует детерминированные низкочастотные цели, инерцию/затухание и итеративную коррекцию длины соседних звеньев. Это начальная процедурная модель для визуального теста, а не производственный solver столкновений и не физика корабля.
 
-The first chain simulation stores eleven points across ten segment intervals. It uses a pinned base, deterministic low-frequency idle targets, inertia/damping and iterative rest-length projection. This is an initial approximation for visual testing, not a production collision or ship-physics solution.
+У сущности отключены гравитация и столкновения. Idle пересчитывается в entity tick; клиентский renderer отображает десять групп по точкам цепи. Интеграции с Sable/SubLevel пока нет.
 
-The entity has no gravity and no collision in this pass. The idle is calculated in entity tick; the client renderer draws the ten groups according to the calculated chain points. There is no Sable/SubLevel integration yet.
+### Проверка сборки: пройдена
 
-### Verification is not yet complete
+GitHub Actions workflow находится в корне репозитория: `.github/workflows/kraken-build.yml`.
 
-A GitHub Actions workflow has been added at the repository root: `.github/workflows/kraken-build.yml`. It builds `:kraken:neoforge:build` and publishes the JAR as an Actions artifact. Confirm the workflow run before marking the Java/Gradle implementation as compiled.
+- Workflow run: [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640).
+- Проверенный commit: `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`.
+- Задача: `:kraken:neoforge:build`.
+- Результат: `BUILD SUCCESSFUL`.
+- JAR и sources JAR собраны и загружены в artifact `create-kraken-neoforge-1.21.1`.
+- [Скачать Actions artifact](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640/artifacts/15333520740).
 
-Even after a successful build, the prototype is not accepted until the owner tests it in Minecraft and checks:
-- whether all geometry appears;
-- whether the embedded texture loads correctly;
-- whether all face UVs are oriented correctly;
-- whether the model is anchored at `segment_00_base`;
-- whether the visible size and entity bounds are sensible;
-- whether the idle motion is clearly visible and smooth;
-- whether the ten model groups bend without obvious gaps or severe overlaps.
+Подробности находятся в `docs/create-kraken/TEST_REPORT_001.md`.
 
-No ship collision, physical ship forces, player grabbing, destruction, severing, eight-tentacle system or kraken body is included in this version.
+### Что пока не проверено
+
+CI не запускал Minecraft client или dedicated server. Команда summon и внешний вид в игре ещё не подтверждены владельцем.
+
+Владелец должен проверить:
+- `/summon create_kraken:tentacle`;
+- загрузку модели и встроенной текстуры;
+- направление UV и освещение граней;
+- привязку основания к `segment_00_base`;
+- видимый масштаб и размер hitbox/culling bounds;
+- силу и плавность idle;
+- стыки десяти сегментов, щели и чрезмерные пересечения.
+
+В compileJava остались два предупреждения о deprecated `EventBusSubscriber.bus()` / `Bus` в `KrakenClientEvents`. Они не мешают сборке, но регистрацию renderer стоит перевести на актуальный способ при следующем проходе по NeoForge event API. Gradle также сообщил об устаревших возможностях общей сборки, которые могут стать несовместимыми с Gradle 10.
+
+В этой версии отсутствуют столкновения с кораблём, физические силы на корабль, захват игроков, разрушение, отрыв щупалец, восемь экземпляров и центральное тело кракена.
