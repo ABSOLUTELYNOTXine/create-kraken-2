@@ -239,7 +239,7 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 - [ ] проверить в игре свободное провисание, сохранение гибкости, контакт с полом/стеной/углами и поведение в воде;
 - [ ] измерить стоимость collision resolution на одном щупальце и проверить отсутствие дрожания/залипания.
 
-Сборка soft solver без chain sync прошла на workflow `46325182099`; финальный вариант с серверной синхронизацией проходит отдельную проверку. Runtime не подтверждён CI.
+Финальная сборка с серверной синхронизацией прошла: workflow [46325318272](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46325318272), code commit `c8ab91bcf344983a1e8f3d82bd8c83a5ff6d3f1d`, artifact ID `15334784503`. Полный отчёт: `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`. Runtime не подтверждён CI.
 
 **Границы текущего этапа:** физически разрешаются блоки статического Minecraft мира. Entity overlap по-прежнему собирается в contact snapshot, но не отталкивает сущности. Sable/SubLevel и движущиеся корабли пока не подключены.
 
