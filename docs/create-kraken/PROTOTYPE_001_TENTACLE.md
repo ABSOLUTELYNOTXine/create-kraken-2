@@ -269,3 +269,17 @@ CI не запускал Minecraft client или dedicated server. Команд�
 В compileJava остались два предупреждения о deprecated `EventBusSubscriber.bus()` / `Bus` в `KrakenClientEvents`. Они не мешают сборке, но регистрацию renderer стоит перевести на актуальный способ при следующем проходе по NeoForge event API. Gradle также сообщил об устаревших возможностях общей сборки, которые могут стать несовместимыми с Gradle 10.
 
 В этой версии отсутствуют столкновения с кораблём, физические силы на корабль, захват игроков, разрушение, отрыв щупалец, восемь экземпляров и центральное тело кракена.
+
+
+## 14. Общая SegmentPose — следующая техническая опора
+
+После визуальной приёмки исходного idle в код добавлен общий `SegmentPose`:
+- локальная начальная точка сегмента;
+- локальная конечная точка;
+- ориентация сегмента.
+
+`TentacleSimulation.getSegmentPose(segmentIndex, partialTick)` формирует эту позу из уже существующих интерполированных узлов. `TentacleRenderer` теперь использует этот результат вместо самостоятельного вычисления вращения.
+
+Idle update loop и его параметры не менялись. Сборка прошла: [workflow 46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332), проверенный code commit `9c234237c58757a8b1acfb3b147864d4bdf4ccc8`. Артефакт `create-kraken-neoforge-1.21.1`, ID `15334435755`. Подробный отчёт: `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`.
+
+Владелец ещё должен проверить визуально, что renderer после перехода на общий SegmentPose сохранил ранее одобренное движение. После этого можно добавить десять data-only collider groups и отладочную визуализацию согласно `docs/create-kraken/COLLISION_RIG_DESIGN.md`.
