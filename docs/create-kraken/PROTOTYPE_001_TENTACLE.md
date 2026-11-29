@@ -323,3 +323,20 @@ The K keybinding used in the first hitbox overlay prototype has been removed. `T
 F3+B also continues to draw the white vanilla entity AABB around the whole entity. That outer box is retained for engine indexing and culling; the 42 OBBs remain the custom narrow-phase geometry. The change affects only debug visibility and does not alter collision scanning or idle motion.
 
 See `docs/create-kraken/TEST_REPORT_006_F3B_DEBUG.md`.
+
+
+## 18. Soft Tentacle Physics 001
+
+The chain now uses an XPBD-style soft-body solver:
+- eleven nodes for ten links, with the base pinned;
+- compliant distance constraints and softer second-neighbour bend constraints;
+- four substeps and six solver iterations per game tick;
+- gravity, water buoyancy/drag, and the original slow procedural drive as a muscle force;
+- 42 model-derived OBBs resolve contact against block collision VoxelShapes through SAT minimum-translation corrections;
+- low restitution and friction preserve soft contact rather than rigid bouncing.
+
+The logical server owns the physics state, synchronizes all eleven nodes to clients, and saves them in entity NBT. Clients interpolate server snapshots and do not independently simulate physics.
+
+This stage only resolves static Minecraft block collision. Entity contact remains detection-only; Sable/SubLevel ships and forces are not connected. The solver must still pass owner in-game testing for flexible motion, gravity, water behavior, contact stability and performance.
+
+See `docs/create-kraken/COLLISION_RIG_DESIGN.md` and the forthcoming `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`.
