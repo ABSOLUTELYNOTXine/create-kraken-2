@@ -438,3 +438,6 @@ The logical server advances the solver and publishes the 11 node positions throu
 ### Current boundaries
 
 Only static Minecraft block collision is physically resolved. Entity overlap remains detection-only. Moving SubLevels/ships, Sable rigid-body forces, player/projectile hits, damage and severing are separate future stages. The first runtime acceptance must verify that gravity, water response and block contacts do not make the approved tentacle look like a rigid mechanical chain or cause contact jitter.
+
+
+Build verification for Soft Tentacle Physics 001: **BUILD SUCCESSFUL**, workflow [46325318272](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46325318272), code commit `c8ab91bcf344983a1e8f3d82bd8c83a5ff6d3f1d`, artifact ID `15334784503`. See `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`. Runtime acceptance is still pending.
