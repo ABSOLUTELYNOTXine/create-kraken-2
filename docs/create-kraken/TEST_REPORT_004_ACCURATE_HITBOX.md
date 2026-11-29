@@ -69,17 +69,15 @@ GitHub Actions run: [46322150689](https://github.com/ABSOLUTELYNOTXine/create-kr
 - The entity renderer can draw the per-cube contours using the same segment transform as the model.
 - The mod packages successfully.
 
-## What this does not confirm
+## Owner runtime review
 
-No Minecraft client run was performed by CI. The owner must inspect the overlay in-game and confirm:
-- K toggles the overlay on/off;
-- green primary boxes fit each segment's main body;
-- amber details fit the smaller model pieces;
-- boxes follow idle motion without lag or pivot drift;
-- no part hitbox is missing or visibly offset;
-- line rendering remains readable from different viewing angles.
+The owner subsequently tested the overlay in Minecraft and confirmed that it is flawless: all 42 contours fit the model and follow the procedural idle correctly. This approves the visual hitbox geometry and its renderer alignment.
 
-This implementation is currently a client-side model-derived hitbox rig and debug preview. It does **not** yet perform server-side entity/block collision queries, player hit registration, damage, physical contact, ship collision, Sable/SubLevel integration or collision response.
+## What this build alone does not confirm
+
+The CI run did not launch a Minecraft client or dedicated server. The owner review confirms the visible overlay, but it does not by itself prove server-side entity/block collision queries, player hit registration, damage, physical contact, ship collision, Sable/SubLevel integration or collision response.
+
+Server-side model-derived overlap queries were added in the next milestone. See `TEST_REPORT_005_AUTHORITATIVE_HITBOX.md`.
 
 ## Next step
 
