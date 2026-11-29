@@ -162,3 +162,49 @@ Renderer отвечает за отображение рассчитанного
 5. Актуальные Gradle-конфиги и исходные файлы интеграции, которые относятся к текущей задаче.
 
 Если документация расходится с более поздним прямым решением владельца, не скрывай конфликт. Обнови документацию после подтверждения решения и объясни, какое правило изменилось.
+
+
+## 11. Implementation state — first prototype
+
+The first implementation pass has now started in the working branch. The current code is a prototype scaffold, not yet a verified playable release.
+
+Gradle modules added under the nested project root:
+- `kraken/common`
+- `kraken/neoforge`
+
+The root settings include both modules, and the root build script loads `kraken/gradle.properties` using the existing per-mod configuration function.
+
+Current mod metadata:
+- mod id: `create_kraken`
+- entity id: `create_kraken:tentacle`
+- required environment: Minecraft 1.21.1, NeoForge, Create, Sable, Simulated, Aeronautics
+
+Current Java classes:
+- `CreateKraken` — mod id constant;
+- `CreateKrakenNeoForge` — NeoForge entrypoint and registry hookup;
+- `KrakenEntityTypes` — summonable `tentacle` entity type;
+- `TentacleEntity` — non-gravity, non-colliding prototype entity;
+- `TentacleSimulation` — ten-segment idle chain state;
+- `TentacleModelData` — reads Blockbench JSON, maps UUIDs to groups/elements, extracts the embedded PNG texture;
+- `TentacleRenderer` — renders each segment using the group's own Pivot and face UV rectangles;
+- `KrakenClientEvents` — client renderer registration.
+
+The model is stored at:
+`kraken/neoforge/src/main/resources/assets/create_kraken/models/entity/tentacle.bbmodel`
+
+It is the owner's uploaded `tentacleprop2.bbmodel`, preserved as the original JSON with the embedded 512x512 texture. The parser expects ten direct segment children beneath `tentacle_root`, named with the `segment_` prefix. This is exactly the owner's current hierarchy. Do not turn it into nested segment-to-segment groups.
+
+### Current physics boundary
+
+The initial simulation is a local visual idle prototype: ten chain intervals, eleven rest nodes, inertial/spring motion and iterative length projection. The base node is anchored to the first segment pivot. The `tentacle_root` container pivot is intentionally not used as the summon anchor because it is positioned in the middle of the model. The first segment pivot is the model-space anchor.
+
+This first pass does **not** yet perform Sable collision queries, ship forces, SubLevel attachment, block collision or player collision. Entity physics is disabled intentionally while visual shape and animation are being validated. Do not describe this as ship-ready physical collision.
+
+### Current verification status
+
+The GitHub Actions workflow is:
+`Simulated-Project-main/Simulated-Project-main/.github/workflows/kraken-build.yml`
+
+It builds `:kraken:neoforge:build` on a GitHub-hosted runner and uploads the produced JAR. A source commit is not evidence of a successful build; check the workflow run and artifact before saying it compiles.
+
+The project owner must still test the model in Minecraft. The renderer's face winding, UV orientation, apparent size, base alignment and idle amplitude require in-game visual confirmation.
