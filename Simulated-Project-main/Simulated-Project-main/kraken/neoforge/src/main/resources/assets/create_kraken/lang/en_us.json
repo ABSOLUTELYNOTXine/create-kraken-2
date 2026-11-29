@@ -1,6 +1,3 @@
 {
-  "entity.create_kraken.tentacle": "Kraken Tentacle",
-  "key.create_kraken.toggle_hitboxes": "Toggle tentacle accurate hitboxes",
-  "message.create_kraken.hitboxes_enabled": "Tentacle hitboxes: ON",
-  "message.create_kraken.hitboxes_disabled": "Tentacle hitboxes: OFF"
+  "entity.create_kraken.tentacle": "Kraken Tentacle"
 }
