@@ -202,9 +202,8 @@ This first pass does **not** yet perform Sable collision queries, ship forces, S
 
 ### Current verification status
 
-The GitHub Actions workflow is at the repository root:
-`.github/workflows/kraken-build.yml`
+The GitHub Actions workflow is at the repository root: `.github/workflows/kraken-build.yml`.
 
-It builds `:kraken:neoforge:build` on a GitHub-hosted runner and uploads the produced JAR. A source commit is not evidence of a successful build; check the workflow run and artifact before saying it compiles.
+The first complete Gradle build has passed on commit `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`. Workflow run: [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640). It successfully ran `:kraken:neoforge:build` and uploaded the mod JAR and sources JAR as artifact `create-kraken-neoforge-1.21.1` (artifact ID `15333520740`). See `docs/create-kraken/TEST_REPORT_001.md` for the exact result and limits.
 
-The project owner must still test the model in Minecraft. The renderer's face winding, UV orientation, apparent size, base alignment and idle amplitude require in-game visual confirmation.
+This confirms compilation and packaging only. The project owner must still test the model in Minecraft. The renderer's face winding, UV orientation, apparent size, base alignment and idle amplitude require in-game visual confirmation.
