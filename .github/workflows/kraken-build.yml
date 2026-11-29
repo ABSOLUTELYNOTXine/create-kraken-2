@@ -1,0 +1,41 @@
+name: create-kraken-build
+
+on:
+  push:
+    branches:
+      - feature/kraken-tentacle-prototype
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Create Kraken
+        working-directory: Simulated-Project-main/Simulated-Project-main
+        env:
+          local_maven_user: ${{ secrets.MAVEN_USERNAME }}
+          local_maven_token: ${{ secrets.MAVEN_TOKEN }}
+        run: ./gradlew :kraken:neoforge:build --no-daemon
+
+      - name: Upload Create Kraken jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: create-kraken-neoforge-1.21.1
+          path: Simulated-Project-main/Simulated-Project-main/kraken/neoforge/build/libs/*.jar
+          if-no-files-found: error
