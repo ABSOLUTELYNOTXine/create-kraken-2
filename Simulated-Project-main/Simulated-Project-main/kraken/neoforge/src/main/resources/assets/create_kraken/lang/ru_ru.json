@@ -1,6 +1,3 @@
 {
-  "entity.create_kraken.tentacle": "Щупальце кракена",
-  "key.create_kraken.toggle_hitboxes": "Показать точные хитбоксы щупальца",
-  "message.create_kraken.hitboxes_enabled": "Хитбоксы щупальца: ВКЛ",
-  "message.create_kraken.hitboxes_disabled": "Хитбоксы щупальца: ВЫКЛ"
+  "entity.create_kraken.tentacle": "Щупальце кракена"
 }
