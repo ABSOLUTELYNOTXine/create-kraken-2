@@ -168,22 +168,31 @@ Renderer отвечает за отображение рассчитанного
 
 ## 11. Current accepted state and next stage
 
-The owner has tested the first tentacle build in Minecraft and explicitly approved the visual result: the summoned tentacle works, the procedural idle sway is visible, and the movement looks high quality. See `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`.
+The owner tested and approved the original one-tentacle procedural idle in Minecraft. See `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`.
 
-The successful build is still the code baseline at commit `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`, with artifact `create-kraken-neoforge-1.21.1`. Build verification is in `docs/create-kraken/TEST_REPORT_001.md`.
+The shared `SegmentPose` refactor is implemented and build-verified. See `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`.
 
-The next development stage is **Segment Collision Rig**:
-- one collider group for each of the ten model segments;
-- one primary body/contact shape per segment;
-- optional child colliders/sensors for damage, interaction or future sucker contacts;
-- no extra Minecraft Entity per segment;
-- collider transforms must use the same `SegmentPose` as the renderer;
-- debug visualization must be completed before physical collision response is enabled.
+The first **Accurate Hitbox** implementation is now present and build-verified on commit `b45834c74240b56b0901b5b31a66a34403e3ac60`. It maps every Blockbench cube element to its own box hitbox, grouped under the corresponding segment:
+- 10 `SegmentHitboxGroup` instances;
+- 42 `AccurateHitbox` parts total;
+- 10 BODY parts (one primary cube per group);
+- 32 DETAIL parts;
+- debug overlay toggled by K;
+- green outlines for BODY and amber outlines for DETAIL.
 
-Read `docs/create-kraken/COLLISION_RIG_DESIGN.md` before implementing this stage. The shared `SegmentPose` extraction is now implemented and compiled. `TentacleSimulation.getSegmentPose(...)` returns each segment's local start, end and rotation; `TentacleRenderer` consumes that same result. See `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md` and workflow [46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332). The owner still needs to recheck the visual idle in this updated renderer build. After approval, add data-only collider groups and a debug view. Do not jump directly into ship contact, player grabbing, eight tentacles or destruction.
+The current overlay is generated from the exact `from/to` bounds of each Blockbench cube relative to its segment Pivot and rendered using the same `SegmentPose` transform as the model. Details and build artifact are in `docs/create-kraken/TEST_REPORT_004_ACCURATE_HITBOX.md`.
 
-The current approved visual baseline must be preserved. Any changes to idle amplitude, frequency, damping, model hierarchy or segment appearance require a separate owner review.
+**Important boundary:** this is a client-side model-derived hitbox rig and debug preview. It does not yet execute authoritative collision queries against Minecraft blocks/entities or Sable/SubLevels. No damage, ship force, player grabbing or collision response is enabled.
 
+The immediate task is owner runtime review:
+1. install the latest artifact;
+2. summon `create_kraken:tentacle`;
+3. press K to toggle hitbox outlines;
+4. confirm all green and amber boxes fit the corresponding model parts while the tentacle sways.
+
+After visual approval, the next engineering task is to make the hitbox geometry available on both server and client, then add accurate server-side overlap/raycast queries against block collision shapes and entity AABBs. Keep hit detection separate from damage and physical response. Do not start ship force, SubLevel attachment, eight tentacles or destruction yet.
+
+Keep the previously approved idle unchanged while testing hitboxes. Any intentional change to its motion needs a separate owner review.
 ## 12. Implementation details — first prototype
 
 The first one-tentacle prototype is implemented, compiled, and visually approved by the owner. It is a tested baseline, not a ship-physics implementation. The newer shared-pose refactor described below is a follow-up code change whose build and in-game visual equivalence still need verification.
@@ -205,7 +214,10 @@ Current Java classes:
 - `KrakenEntityTypes` — summonable `tentacle` entity type;
 - `TentacleEntity` — non-gravity, non-colliding prototype entity;
 - `TentacleSimulation` — ten-segment idle chain state and shared segment-pose calculation;
-- `SegmentPose` — common local start/end/orientation for one segment, consumed by both renderer and future collision rig;
+- `SegmentPose` — common local start/end/orientation for one segment, consumed by renderer and hitbox rig;
+- `AccurateHitbox` / `SegmentHitboxGroup` — one box per Blockbench cube, grouped by segment;
+- `TentacleHitboxRig` — builds the ten groups and 42 model-part boxes;
+- `TentacleHitboxKeybind` / `TentacleHitboxDebugEvents` — K toggle for visual debug outlines;
 - `TentacleModelData` — reads Blockbench JSON, maps UUIDs to groups/elements, extracts the embedded PNG texture;
 - `TentacleRenderer` — renders each segment using the group's own Pivot and face UV rectangles;
 - `KrakenClientEvents` — client renderer registration.
