@@ -216,11 +216,11 @@ Current Java classes:
 - `CreateKraken` — mod id constant;
 - `CreateKrakenNeoForge` — NeoForge entrypoint and registry hookup;
 - `KrakenEntityTypes` — summonable `tentacle` entity type;
-- `TentacleEntity` — non-gravity, non-colliding prototype entity;
+- `TentacleEntity` — non-gravity prototype entity; runs the authoritative segment-contact scan on the logical server;
 - `TentacleSimulation` — ten-segment idle chain state and shared segment-pose calculation;
 - `SegmentPose` — common local start/end/orientation for one segment, consumed by renderer and hitbox rig;
-- `AccurateHitbox` / `SegmentHitboxGroup` — one box per Blockbench cube, grouped by segment;
-- `TentacleHitboxRig` — builds the ten groups and 42 model-part boxes;
+- `AccurateHitbox` / `SegmentHitboxGroup` — one local-space box per Blockbench cube, grouped by segment;
+- `SegmentCollisionRig` — server-safe source of 42 oriented hitboxes, block/entity overlap checks, and exact ray-segment queries;
 - `TentacleHitboxKeybind` / `TentacleHitboxDebugEvents` — K toggle for visual debug outlines;
 - `TentacleModelData` — reads Blockbench JSON, maps UUIDs to groups/elements, extracts the embedded PNG texture;
 - `TentacleRenderer` — renders each segment using the group's own Pivot and face UV rectangles;
@@ -233,9 +233,9 @@ It is the owner's uploaded `tentacleprop2.bbmodel`, preserved as the original JS
 
 ### Current physics boundary
 
-The initial simulation is a local visual idle prototype: ten chain intervals, eleven rest nodes, inertial/spring motion and iterative length projection. The base node is anchored to the first segment pivot. The `tentacle_root` container pivot is intentionally not used as the summon anchor because it is positioned in the middle of the model. The first segment pivot is the model-space anchor.
+The simulation remains the accepted local visual idle prototype: ten chain intervals, eleven rest nodes, inertial/spring motion and iterative length projection. Its base node is anchored to the first segment pivot. The `tentacle_root` container pivot is intentionally not used as the summon anchor because it is positioned in the middle of the model.
 
-This first pass does **not** yet perform Sable collision queries, ship forces, SubLevel attachment, block collision or player collision. Entity physics is disabled intentionally while visual shape and animation are being validated. Do not describe this as ship-ready physical collision.
+A server-side `SegmentCollisionRig` now performs geometric overlap detection against Minecraft block collision shapes and other entity AABBs using the model-derived 42 OBBs. It stores contact snapshots and exposes precise overlap/ray queries. The entity still uses `noPhysics`, so this is **detection only**: there is no penetration resolution, pushing, damage, player/projectile targeting, ship force or Sable/SubLevel integration. Do not describe it as ship-ready physical collision.
 
 ### Current verification status
 
@@ -245,4 +245,6 @@ The baseline implementation was built successfully on commit `0af5951cbf7477650e
 
 The owner tested that baseline in Minecraft and approved the visible procedural idle. See `docs/create-kraken/TEST_REPORT_002_OWNER_VISUAL_REVIEW.md`.
 
-The shared `SegmentPose` refactor is now build-verified on commit `9c234237c58757a8b1acfb3b147864d4bdf4ccc8`. Workflow run: [46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332). Artifact ID `15334435755`. See `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`. The owner still needs to recheck the visual idle in this updated renderer build.
+The shared `SegmentPose` refactor is build-verified on commit `9c234237c58757a8b1acfb3b147864d4bdf4ccc8`. Workflow run: [46321373332](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46321373332). Artifact ID `15334435755`. See `docs/create-kraken/TEST_REPORT_003_SEGMENT_POSE.md`.
+
+The owner visually approved the 42-part overlay in-game: the contours fit the model and follow its idle correctly. The server-side collision implementation and removal of the obsolete client rig build successfully on code commit `78722ab92e3f9889ac7177e60008b14786b765aa`. Workflow run: [46323787832](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46323787832). Final artifact ID `15335440027`. See `docs/create-kraken/TEST_REPORT_004_ACCURATE_HITBOX.md` and `docs/create-kraken/TEST_REPORT_005_AUTHORITATIVE_HITBOX.md`. The server collision scan itself still requires in-game/dedicated-server runtime validation.
