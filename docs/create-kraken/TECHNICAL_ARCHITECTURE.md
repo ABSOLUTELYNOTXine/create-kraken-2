@@ -337,3 +337,10 @@ This is an initial lightweight chain approximation used to demonstrate continuou
 - No eight-tentacle orchestration or central body.
 
 Do not expand into ship interaction until the owner has reviewed the one-tentacle visual result and the chain update/render boundary is stable.
+
+
+## 16. Результат первой сборки
+
+Проверенный commit: `0af5951cbf7477650ec69b3ca7dc13d2478eb7f8`. GitHub Actions run [46319098640](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46319098640) успешно выполнил `:kraken:neoforge:build` на Java 21, Minecraft 1.21.1 и NeoForge 21.1.247. Скомпилированный JAR и sources JAR опубликованы как artifact `create-kraken-neoforge-1.21.1`; подробности и ограничения записаны в `docs/create-kraken/TEST_REPORT_001.md`.
+
+Успешная Gradle-сборка подтверждает компиляцию и упаковку, но не подтверждает запуск игры, корректность рендера, UV, визуальную гладкость стыков или точность idle. До теста владельца не объявляй прототип игровым образом принятым.
