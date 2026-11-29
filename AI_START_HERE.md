@@ -182,17 +182,21 @@ The first **Accurate Hitbox** implementation is now present and build-verified o
 
 The current overlay is generated from the exact `from/to` bounds of each Blockbench cube relative to its segment Pivot and rendered using the same `SegmentPose` transform as the model. Details and build artifact are in `docs/create-kraken/TEST_REPORT_004_ACCURATE_HITBOX.md`.
 
-**Important boundary:** this is a client-side model-derived hitbox rig and debug preview. It does not yet execute authoritative collision queries against Minecraft blocks/entities or Sable/SubLevels. No damage, ship force, player grabbing or collision response is enabled.
+The owner has now confirmed that the 42-part green/amber outline in the latest build matches the model perfectly and follows the procedural idle without visible errors.
 
-The immediate task is owner runtime review:
-1. install the latest artifact;
-2. summon `create_kraken:tentacle`;
-3. press K to toggle hitbox outlines;
-4. confirm all green and amber boxes fit the corresponding model parts while the tentacle sways.
+The next code milestone moved the geometry into the server-safe `entity.hitbox.SegmentCollisionRig`. It loads the same packaged Blockbench resource without client-only APIs and creates 42 oriented box shapes (OBBs) grouped into ten segments. Every transform consumes the same `SegmentPose` as the renderer.
 
-After visual approval, the next engineering task is to make the hitbox geometry available on both server and client, then add accurate server-side overlap/raycast queries against block collision shapes and entity AABBs. Keep hit detection separate from damage and physical response. Do not start ship force, SubLevel attachment, eight tentacles or destruction yet.
+Server-side detection now runs from `TentacleEntity.tick()`:
+- entity contacts: broad-phase candidate lookup followed by exact OBB-vs-AABB separating-axis tests;
+- block contacts: query each overlapping block's actual collision `VoxelShape`, then test its component boxes against the OBB;
+- contact results are retained in `collisionSnapshot()`;
+- exact overlap and ray-segment helpers are exposed through `intersectsHitboxes()` and `clipHitboxes()`.
 
-Keep the previously approved idle unchanged while testing hitboxes. Any intentional change to its motion needs a separate owner review.
+**Important AABB boundary:** Minecraft 1.21.1 keeps one final vanilla entity AABB for engine indexing and renderer culling. It cannot be replaced with a list of 42 boxes. That box is now only the outer broad-phase envelope for the prototype; the custom server overlap checks use the segment OBBs as the narrow phase. The green/amber parts are no longer just a client preview.
+
+**Not implemented yet:** collision resolution or movement response, player/projectile targeting, damage, ship forces, Sable/SubLevel collision, or destruction. `noPhysics` and the existing idle behavior remain unchanged. This is deliberate: detection is isolated from response until runtime contacts have been validated.
+
+Build and implementation details: `docs/create-kraken/TEST_REPORT_005_AUTHORITATIVE_HITBOX.md`. Keep the approved idle unchanged.
 ## 12. Implementation details — first prototype
 
 The first one-tentacle prototype is implemented, compiled, and visually approved by the owner. It is a tested baseline, not a ship-physics implementation. The newer shared-pose refactor described below is a follow-up code change whose build and in-game visual equivalence still need verification.
