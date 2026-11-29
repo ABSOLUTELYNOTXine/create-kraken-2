@@ -404,3 +404,37 @@ The renderer uses the same `SegmentCollisionRig` groups and `SegmentPose` transf
 Minecraft's own white entity AABB outline is still drawn by the vanilla dispatcher during F3+B. It is the single broad-phase/culling envelope required by Entity and is intentionally separate from the 42 segment OBBs. This change does not suppress or alter vanilla debug rendering.
 
 The exact implementation and build result are in `docs/create-kraken/TEST_REPORT_006_F3B_DEBUG.md`.
+
+
+## 20. Soft Tentacle Physics 001
+
+The visual idle chain has been extended into a force-driven soft-body simulation without introducing ten rigid bodies.
+
+### Chain state
+
+- 11 dynamic nodes represent the base, nine intermediate joints, and the tip.
+- Node 0 remains pinned to the entity's summon anchor.
+- Ten distance constraints use small XPBD compliance to retain link length without a hard lock.
+- Nine second-neighbour constraints resist sharp kinks with much higher compliance, so the chain can still bend.
+- The solver uses four substeps and six constraint iterations per game tick.
+
+### Forces and procedural drive
+
+- Gravity accelerates every free node.
+- Water reduces effective gravity and applies stronger velocity damping, giving a buoyant, slower response.
+- The previous low-frequency sine wave is retained as a spring-like muscle drive. It contributes acceleration; it no longer directly sets a node's position.
+- Existing model hierarchy, Blockbench texture/UV data, and renderer transforms remain unchanged.
+
+### Block collision response
+
+Each solver contact pass builds world-space OBBs from the same 42 Blockbench cube parts and shared `SegmentPose`. Nearby block collision `VoxelShape` components are converted to world AABBs. OBB-vs-AABB SAT finds a minimum translation direction and penetration depth. The deepest contact per segment is resolved by moving its adjacent chain nodes; incoming normal velocity is damped with low restitution and tangential friction.
+
+This is a soft-chain contact solver, not a collection of rigid segment bodies. The entity's vanilla `noPhysics` flag and broad-phase AABB remain unchanged; they are not used for the custom segment-level block response.
+
+### Authority and synchronization
+
+The logical server advances the solver and publishes the 11 node positions through `EntityDataSerializers.COMPOUND_TAG`. The client reads the synchronized node snapshot and interpolates it for rendering; it does not run a second independent physics simulation. The same node state is persisted in entity NBT for chunk unload/reload.
+
+### Current boundaries
+
+Only static Minecraft block collision is physically resolved. Entity overlap remains detection-only. Moving SubLevels/ships, Sable rigid-body forces, player/projectile hits, damage and severing are separate future stages. The first runtime acceptance must verify that gravity, water response and block contacts do not make the approved tentacle look like a rigid mechanical chain or cause contact jitter.
