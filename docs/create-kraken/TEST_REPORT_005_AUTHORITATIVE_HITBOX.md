@@ -85,3 +85,8 @@ CI did not launch Minecraft client or a dedicated server. Compilation and packag
 - no idle jitter, visual displacement, or performance issue appears.
 
 The owner already approved the overlay itself in the preceding build. This milestone does not change that visual result or the idle simulation.
+
+
+## Debug visibility update
+
+The K key mapping from the first overlay version has since been removed. Custom outlines now use the same vanilla debug state as F3+B through `EntityRenderDispatcher.shouldRenderHitBoxes()`. The exact renderer change and its build result are tracked in `TEST_REPORT_006_F3B_DEBUG.md`.
