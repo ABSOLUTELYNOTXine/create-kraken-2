@@ -314,3 +314,12 @@ The vanilla entity AABB remains an engine-required broad-phase/culling envelope.
 This stage detects contacts only. It does not resolve overlap, move entities, deal damage, enable player/projectile targeting, or apply ship/Sable forces. The entity's previous no-physics idle behavior is unchanged.
 
 See `docs/create-kraken/TEST_REPORT_005_AUTHORITATIVE_HITBOX.md` for implementation and build status.
+
+
+## 17. Vanilla F3+B debug visualization
+
+The K keybinding used in the first hitbox overlay prototype has been removed. `TentacleRenderer` now checks the vanilla `EntityRenderDispatcher.shouldRenderHitBoxes()` flag and draws the same 42 green/amber model-part outlines while F3+B is enabled.
+
+F3+B also continues to draw the white vanilla entity AABB around the whole entity. That outer box is retained for engine indexing and culling; the 42 OBBs remain the custom narrow-phase geometry. The change affects only debug visibility and does not alter collision scanning or idle motion.
+
+See `docs/create-kraken/TEST_REPORT_006_F3B_DEBUG.md`.
