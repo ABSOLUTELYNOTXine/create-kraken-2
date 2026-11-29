@@ -1,6 +1,8 @@
 package dev.ryanhcode.createkraken.entity;
 
 import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.world.phys.Vec3;
 
 public final class TentacleSimulation {
@@ -90,6 +92,24 @@ public final class TentacleSimulation {
     public Vec3 getRestDirection(final int segmentIndex) {
         final int safeIndex = Mth.clamp(segmentIndex, 0, SEGMENT_COUNT - 1);
         return REST_NODES[safeIndex + 1].subtract(REST_NODES[safeIndex]);
+    }
+
+    public SegmentPose getSegmentPose(final int segmentIndex, final float partialTick) {
+        final int safeIndex = Mth.clamp(segmentIndex, 0, SEGMENT_COUNT - 1);
+        final Vec3 start = this.getNode(safeIndex, partialTick);
+        final Vec3 end = this.getNode(safeIndex + 1, partialTick);
+        final Vec3 currentDirection = end.subtract(start);
+        final Vec3 restDirection = this.getRestDirection(safeIndex);
+
+        final Quaternionf rotation = new Quaternionf();
+        if (currentDirection.lengthSqr() > 1.0E-8 && restDirection.lengthSqr() > 1.0E-8) {
+            rotation.rotationTo(
+                    new Vector3f((float) restDirection.x, (float) restDirection.y, (float) restDirection.z).normalize(),
+                    new Vector3f((float) currentDirection.x, (float) currentDirection.y, (float) currentDirection.z).normalize()
+            );
+        }
+
+        return new SegmentPose(start, end, rotation);
     }
 
     private static Vec3[] createRestNodes() {
