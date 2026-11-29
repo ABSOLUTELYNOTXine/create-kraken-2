@@ -27,6 +27,7 @@ def configureModSubprojects(String modName) {
 configureModSubprojects('simulated')
 configureModSubprojects('aeronautics')
 configureModSubprojects('offroad')
+configureModSubprojects('kraken')
 
 subprojects {
     repositories {
