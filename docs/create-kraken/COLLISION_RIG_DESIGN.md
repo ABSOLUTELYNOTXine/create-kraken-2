@@ -41,9 +41,9 @@ Renderer и collision system не должны независимо вычисл
 
 Общий неизменяемый `SegmentPose` уже реализован. Он содержит локальные start/end точки и rotation для одного сегмента. `TentacleRenderer` использует эту структуру при отображении модели.
 
-Первая версия `TentacleHitboxRig` также строит контуры деталей, привязывая каждый part к той же `SegmentPose`. Для каждого куба из Blockbench берутся локальные границы относительно Pivot группы сегмента. При отображении к ним применяется та же последовательность start translation и segment rotation, что и к самой модели.
+`SegmentCollisionRig` строит общие серверно-безопасные формы для всех 42 частей, а renderer рисует те же локальные bounds относительно Pivot группы сегмента. При отображении к ним применяется та же последовательность start translation и segment rotation, что и к самой модели.
 
-Таким образом, renderer и debug-hitbox preview используют один трансформ сегмента. Это пока не серверная физическая коллизия и не запросы столкновений к Sable.
+Таким образом, renderer, server-side overlap queries и debug visualization используют один набор геометрии и общий `SegmentPose`. Проверки против Minecraft block collision shapes и entity AABBs реализованы; физическая реакция и запросы к Sable/SubLevels ещё не подключены.
 
 Целевой поток данных:
 
@@ -197,8 +197,9 @@ BODY_CONTACT, HURTBOX и INTERACTION_SENSOR имеют разные назнач
 
 ### Step 2.3 — debug visualization (реализовано и визуально принято владельцем)
 
-- [x] добавить переключение отладки клавишей K;
 - [x] показывать контуры 10 групп и всех 42 part boxes;
+- [x] привязать видимость custom contours к ванильному флагу `EntityRenderDispatcher.shouldRenderHitBoxes()` (F3+B);
+- [x] удалить отдельный K keybind и client tick toggle;
 - [x] различать основные BODY и дополнительные DETAIL формы;
 - [x] владелец проверил overlay в Minecraft и подтвердил точное совпадение контуров с моделью;
 - [x] владелец подтвердил, что контуры правильно следуют за idle без заметного смещения или дрейфа.
@@ -248,3 +249,8 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 - в документации отдельно зафиксированы результаты in-game проверки.
 
 До выполнения этих критериев не объявлять коллизию щупальца готовой и не переходить к восьми щупальцам.
+
+
+### Step 2.3.1 — vanilla debug integration
+
+The custom per-part outlines now follow Minecraft 1.21.1's own F3+B state via `EntityRenderDispatcher.shouldRenderHitBoxes()`. The K mapping and custom toggle handler are removed. F3+B continues to show the vanilla white outer AABB; the green/amber outlines are drawn alongside it. The white envelope remains the engine broad-phase/culling bounds, not the custom narrow-phase geometry.
