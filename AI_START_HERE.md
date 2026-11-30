@@ -747,3 +747,34 @@ See `docs/create-kraken/TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY
 - Sources JAR SHA-256: `cb31b2e84a316792b1f8d24730ce5882827682be9a773a95f506c6faa1ec724f`
 
 The downloaded ZIP and both JARs were inspected. The Sources JAR contains torso-height targeting, terminal OBB contact capture, target-push exclusion, shared model-scaled lift, outward-flight collision filtering, smoothed base yaw and cached culling bounds. Compile/package success is not Minecraft runtime approval.
+
+
+## 39. Build #124 — terminal segment grip, absolute height cap, Player movement bridge and proportional yaw
+
+Build #124 supersedes the Build #117 lift formula and angular-velocity yaw tuning. The owner reported Build #117 as close to ideal, with the remaining requests being a segment-7 grip point, a non-stretching 10-block absolute height limit for `tentacle_small`, Player lift, and smoother base yaw.
+
+### Terminal grip topology
+
+The last three real model links remain segments 7–9. Counted from the tip, segment 9 is link 1, segment 8 is link 2, and segment 7 is link 3. Segment 7 is the supporting/anchor side. The target now follows the actual world-space midpoint of segment 7 against the target AABB support surface; segments 8 and 9 form the remaining triangular wrap. This is not a tip mount, passenger mount or teleport.
+
+### Height is absolute from the root, not an extra offset
+
+For `tentacle_small`, the final target feet height is capped at root Y + 10 blocks, subject to horizontal distance and the usable length of the first seven links. The last three links are reserved for the triangle. The brain computes a model-derived safe reach, uses the remaining vertical component after horizontal distance, subtracts half target height to derive the maximum feet Y, then requests only `max(0, maxFootY - currentFootY)`. A target beginning 5 blocks above the base therefore cannot be lifted to 15 blocks above it. Big scales the nominal height cap proportionally to its model scale. During lift the target follows the actual segment-7 midpoint, not a separate vertical waypoint.
+
+The wrap solver uses the original capture AABB plus the planned smooth lift offset. It must not use the live moved target AABB as the next wrap reference; that would feed the previous displacement back into the next solver goal. The 24-tick smooth-step phase and 0.65-block-per-tick manager clamp remain.
+
+### Player movement bridge
+
+Build #124 registers `ServerPlayerCaptureMixin`. At the end of a captured `ServerPlayer.tick`, it issues one normal `Entity.move(MoverType.PLAYER, Vec3.ZERO)` call. The existing Entity movement Mixin substitutes the captured manager's desired displacement, exactly as for other LivingEntity targets. No `setPos`, passenger mount or teleport controller is added.
+
+This remains a runtime verification item: Minecraft 1.21.1 also accepts position updates through `ServerGamePacketListenerImpl`. The owner must confirm that client movement packets do not snap the Player back after the server-side move. Do not increase lift strength if the Player is being reset by the networking path; inspect position authority and synchronization first.
+
+### Proportional yaw
+
+The old 1.2-degree/tick angular-velocity cap is replaced by a proportional wrapped-angle step based on the reference class `SmoothBodyRotationControl` from the owner's `ancient_nature-0.1.1.jar`: clamp angle difference to ±30 degrees and apply a 0.36 follow factor. Idle scan retains the 0.12-degree/tick sweep; yaw remains locked during capture/release. The reference JAR SHA-256 is recorded in Test Report 024.
+
+### Verification
+
+See `docs/create-kraken/TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`.
+
+Build #124 compile/package verification: **SUCCESS**, Actions [46526499956](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46526499956), artifact ID `15428859870`, code commit `a0741b173f3d88dcc2f6fa2c517aa3f97cb74e95`. ZIP SHA-256: `dcaffebe87b607575d2f940bb4dbfefdccb1642893314feab21194baea7d5cee`; mod JAR SHA-256: `c8b3cf0d0324a43f9185fed41e66ddfa9c00a03edfce3178c06c0c7e05509201`; Sources JAR SHA-256: `9aa649e20365d46df66bd8fd4a2dcc1893512976e884c75fc1c9ad36b9987819`. Runtime owner approval remains pending.
