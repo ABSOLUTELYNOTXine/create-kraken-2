@@ -33,9 +33,22 @@ Unchanged:
 - segment hitbox geometry and contact response;
 - task ownership/assignment rules.
 
-## Verification
+## Build verification
 
-This change is committed and queued for GitHub Actions verification. It must pass `:kraken:neoforge:build` before an artifact is delivered.
+**BUILD SUCCESSFUL.**
+
+GitHub Actions run [#96](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46455086954) passed `:kraken:neoforge:build` for code commit `eaf959cd77723176f0b1fd4f76093f207730b0e1`.
+
+- Artifact ID: `15396596298`
+- ZIP SHA-256: `45f813ab8f3f22954bd589a9c329384fe646f9978f2c727b113f55af578e41e4`
+- Mod JAR: `create_kraken-neoforge-1.21.1-1.3.3.jar`
+- JAR SHA-256: `199bde187208cf4ba450f0904ad2c4ed008d5689c89826abb98e3bade0d0a316`
+
+The downloaded JAR was inspected and contains the updated `TentacleSimulation.class` and `TentacleBrain.class`. CI confirms compilation and packaging only.
+
+## Runtime verification
+
+Minecraft runtime validation is still required. Check that the tip and middle chain pull toward a moving Mob with visibly stronger intent, that it does not snap or oscillate violently at close range, and that the idle baseline remains unchanged when no target is assigned.
 
 Minecraft runtime validation is also required. Check that the tip and middle chain pull toward a moving Mob with visibly stronger intent, that it does not snap or oscillate violently at close range, and that the idle baseline remains unchanged when no target is assigned.
 
