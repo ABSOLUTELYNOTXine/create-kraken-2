@@ -48,7 +48,20 @@ This supports Sable-backed Aeronautics ship SubLevels. It does not yet cover arb
 
 ## Build status
 
-**Not yet independently confirmed in this report.** Record the final GitHub Actions run and artifact here after the code commits have completed CI. A passing Gradle build confirms compile and packaging only, not Minecraft runtime behavior.
+**BUILD SUCCESSFUL.** GitHub Actions workflow run [#64](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548) completed successfully for code commit `429d161d0efd6c5d4aa2b8728e82d6d66553a818`.
+
+- Workflow: `create-kraken-build`
+- Task: `:kraken:neoforge:build`
+- Job: `build`, completed successfully
+- Artifact: [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548/artifacts/15338665957)
+- Artifact ID: `15338665957`
+- ZIP size: `116600` bytes
+- Artifact ZIP SHA-256: `041f253ce536af0e3934a06c211cce54c401811e62077975958c3357a4ed8dc5`
+- Mod JAR: `create_kraken-neoforge-1.21.1-1.3.3.jar`
+- Mod JAR size: `85757` bytes
+- Mod JAR SHA-256: `e240d82579c3bd147bbbb03abce0e458f951360f4c95c85e7fddf41c46bc0ae0`
+
+This confirms compilation, packaging and artifact upload. It does not launch Minecraft or verify collision behavior in-game.
 
 ## Owner runtime checklist
 
