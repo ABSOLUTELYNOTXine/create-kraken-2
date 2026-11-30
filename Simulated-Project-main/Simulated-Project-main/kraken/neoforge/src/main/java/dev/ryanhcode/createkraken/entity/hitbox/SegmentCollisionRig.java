@@ -267,11 +267,11 @@ public final class SegmentCollisionRig {
             for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
                 blocksTested++;
                 final BlockPos blockPos = mutablePos.immutable();
-                final BlockPos storagePos = toStoragePosition(subLevel, blockPos);
-                final BlockState state = subLevel.getLevel().getBlockState(storagePos);
+                // toLocalBounds() already returns Sable plot-storage coordinates via logicalPose().
+                final BlockState state = subLevel.getLevel().getBlockState(blockPos);
                 final VoxelShape shape = state.getCollisionShape(
                         subLevel.getLevel(),
-                        storagePos,
+                        blockPos,
                         CollisionContext.empty()
                 );
                 if (shape.isEmpty()) {
@@ -525,18 +525,6 @@ public final class SegmentCollisionRig {
         }
 
         return result;
-    }
-
-    private static BlockPos toStoragePosition(
-            final ServerSubLevel subLevel,
-            final BlockPos localPosition
-    ) {
-        final ChunkPos globalChunk = subLevel.getPlot().toGlobal(new ChunkPos(localPosition));
-        return new BlockPos(
-                globalChunk.getMinBlockX() + (localPosition.getX() & 15),
-                localPosition.getY(),
-                globalChunk.getMinBlockZ() + (localPosition.getZ() & 15)
-        );
     }
 
     private static AABB toLocalBounds(final ServerSubLevel subLevel, final AABB worldBounds) {
