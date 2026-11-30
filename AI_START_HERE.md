@@ -334,3 +334,33 @@ Current solver tuning:
 Gravity, water buoyancy/damping, inverse mass gradient, procedural wave and muscle drive remain unchanged. Player contact is one-way: player OBB overlap is still detected, but the player is excluded from chain-node correction and receives a stronger bounded push. Non-player pushable entities retain their previous two-way contact response.
 
 This tuning has not yet been tested in a running Minecraft client. The next owner test is to check that the tentacle is firm against player contact, still flexes naturally under gravity and at the tip, and does not jitter at block contacts. Broader physical-object interaction remains a separate next stage, to be defined after this feel review.
+
+## 23. Firm contact, player crushing and stronger Aeronautics response
+
+The latest physics pass is committed on the prototype branch. The previous accepted solver was still too yielding in owner testing, so the current pass applies a moderate additional increase in structural stiffness:
+
+- 10 constraint iterations per substep (previously 8).
+- Distance compliance: `0.0004` (previously `0.0005`).
+- Second-neighbour bend compliance: `0.025` (previously `0.035`).
+- Idle muscle-drive strength: `0.024` (previously `0.018`).
+- Four substeps, gravity, water buoyancy/damping, mass gradient, model pivots, rest lengths, and idle wave amplitudes remain unchanged.
+
+### Player contact
+
+Player contacts remain one-way: the player never corrects the tentacle's chain nodes. Instead, the server attempts a collision-aware outward displacement using `Player.move(MoverType.SELF, ...)`, then applies the existing outward velocity impulse.
+
+Crushing is separate from contact. The solver increments a per-player timer only when the requested outward movement is substantially blocked by world collision and the player still intersects the exact tentacle OBB rig after the move. After 10 consecutive ticks in that blocked state, the player receives 6 points of `cramming` damage every 10 ticks. If the player can move clear, or the overlap ends, the timer resets. A normal brush against the tentacle does not deal damage.
+
+### Debug impulse tool
+
+The existing debug-stick impulse path now multiplies external impulses by 3.5. It still applies to the selected segment's neighbouring nodes through the solver; it does not directly teleport or rotate the rendered model.
+
+### Create Aeronautics / Sable ships
+
+The Kraken-side SubLevel contact path remains the supported Aeronautics ship integration. It tests the 42 exact tentacle OBBs against block collision shapes stored in Sable plot storage, transforms those shapes through the SubLevel logical pose, and applies an impulse at the contact point to the ship's `RigidBodyHandle`. The contact impulse was increased (cap 0.65 -> 0.95; base 0.12 -> 0.18; penetration scale 1.4 -> 1.8).
+
+This is ship-body interaction through Sable's physical SubLevels, not generic support for every arbitrary non-block body or independent kinematic child. Relative ship velocity response and continuous collision detection remain outstanding. No source files in Aeronautics or Simulated were modified.
+
+### Verification boundary
+
+Code commits: `9a5c3e955d635c67bc7590504c9267a21732653c` (solver/player response) and `429d161d0efd6c5d4aa2b8728e82d6d66553a818` (ship impulse). Build and runtime status must be recorded separately. See `docs/create-kraken/TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
