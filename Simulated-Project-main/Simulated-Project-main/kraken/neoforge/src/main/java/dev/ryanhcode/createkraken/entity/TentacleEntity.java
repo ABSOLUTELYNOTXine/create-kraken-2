@@ -28,12 +28,8 @@ public final class TentacleEntity extends Entity {
     private static final float MAX_TARGET_YAW_STEP = 30.0F;
     private static final EntityDataAccessor<Boolean> CAPTURE_PASSENGER_LOCK =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Double> CAPTURE_PASSENGER_X =
-            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> CAPTURE_PASSENGER_Y =
-            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> CAPTURE_PASSENGER_Z =
-            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<CompoundTag> CAPTURE_PASSENGER_ANCHOR =
+            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final float SEARCH_BASE_TURN_SPEED = 0.12F;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
@@ -62,9 +58,7 @@ public final class TentacleEntity extends Entity {
     protected void defineSynchedData(final SynchedEntityData.Builder builder) {
         builder.define(CHAIN_STATE, new TentacleSimulation(TentacleModelScale.BIG_SCALE).writeSyncState());
         builder.define(CAPTURE_PASSENGER_LOCK, false);
-        builder.define(CAPTURE_PASSENGER_X, 0.0);
-        builder.define(CAPTURE_PASSENGER_Y, 0.0);
-        builder.define(CAPTURE_PASSENGER_Z, 0.0);
+        builder.define(CAPTURE_PASSENGER_ANCHOR, new CompoundTag());
     }
 
     @Override
@@ -241,16 +235,19 @@ public final class TentacleEntity extends Entity {
         if (position == null) {
             return;
         }
-        this.entityData.set(CAPTURE_PASSENGER_X, position.x);
-        this.entityData.set(CAPTURE_PASSENGER_Y, position.y);
-        this.entityData.set(CAPTURE_PASSENGER_Z, position.z);
+        final CompoundTag anchor = new CompoundTag();
+        anchor.putDouble("X", position.x);
+        anchor.putDouble("Y", position.y);
+        anchor.putDouble("Z", position.z);
+        this.entityData.set(CAPTURE_PASSENGER_ANCHOR, anchor);
     }
 
     public Vec3 getCapturePassengerAnchor() {
+        final CompoundTag anchor = this.entityData.get(CAPTURE_PASSENGER_ANCHOR);
         return new Vec3(
-                this.entityData.get(CAPTURE_PASSENGER_X),
-                this.entityData.get(CAPTURE_PASSENGER_Y),
-                this.entityData.get(CAPTURE_PASSENGER_Z)
+                anchor.getDouble("X"),
+                anchor.getDouble("Y"),
+                anchor.getDouble("Z")
         );
     }
 
