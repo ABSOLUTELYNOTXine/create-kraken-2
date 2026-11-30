@@ -779,7 +779,7 @@ See `docs/create-kraken/TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMEN
 
 Build #124 compile/package verification: **SUCCESS**, Actions [46526499956](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46526499956), artifact ID `15428859870`, code commit `a0741b173f3d88dcc2f6fa2c517aa3f97cb74e95`. ZIP SHA-256: `dcaffebe87b607575d2f940bb4dbfefdccb1642893314feab21194baea7d5cee`; mod JAR SHA-256: `c8b3cf0d0324a43f9185fed41e66ddfa9c00a03edfce3178c06c0c7e05509201`; Sources JAR SHA-256: `9aa649e20365d46df66bd8fd4a2dcc1893512976e884c75fc1c9ad36b9987819`. Runtime owner approval remains pending.
 
-## 40. Build #135 — vertical support triangle, Player passenger anchor and stationary yaw
+## 40. Build #138 — vertical support triangle, Player passenger anchor and stationary yaw
 
 This section supersedes the Build #124 capture topology and Player movement description where they conflict with the current branch state. Exact implementation and checks are in `docs/create-kraken/TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
 
@@ -801,4 +801,4 @@ The root is stationary, so use the Ancient Nature stationary follow factor: wrap
 
 ### Verification boundary
 
-GitHub Actions run #135 passed on code commit `65cb8dac6cccc32980f44762a18586a2e801bceb`, run [46533756976](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46533756976), artifact ID `15432558804`. ZIP SHA-256: `488e67e04331e287ffaab5234642b549c20c2ae5543c1ab56e9deafc1d501467`; Mod JAR SHA-256: `4743ad09675c562c33f6a4c7df6d23fb978c16cafde38c37b21a5d7f13a12b19`; Sources JAR SHA-256: `e31f4d72fed965e57e885bf54f7bc10a3f5d42c8a1a14877534d37f4028f2633`. The artifact was downloaded and inspected. This is compile/package verification only; Minecraft runtime approval remains pending.
+GitHub Actions run #138 passed on code commit `a908281e7d05376297970d980e51ebcbd6d7c050`, run [46534167089](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46534167089), artifact ID `15433103746`. ZIP SHA-256: `86b8b35cdfd5803652650092bf5226966ab8fbf8452e0bea6decea95f73c0e0e`; Mod JAR SHA-256: `af7d8cbbf91f62cf0692f819833d1d7611c8bfd13a9bd12c5370b587fb0aa4ba`; Sources JAR SHA-256: `87bd295f57dc458121b9f3cf8194e699916e3e42607945a63c511dac46bb36ad`. The artifact was downloaded and inspected. This is compile/package verification only; Minecraft runtime approval remains pending.
