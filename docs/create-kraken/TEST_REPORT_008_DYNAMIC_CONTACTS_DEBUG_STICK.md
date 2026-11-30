@@ -1,7 +1,7 @@
 # Test Report 008 — Dynamic Contacts, Debug Stick and Block-Break Cue
 
 **Date:** 2026-11-30  
-**Code commit:** `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f`  
+**Code commit:** `0d68261aa3dcca133c928b36e0ed3ee8670c787e`  
 **Branch:** `feature/kraken-tentacle-prototype`  
 **Minecraft:** 1.21.1  
 **NeoForge:** 21.1.247
@@ -10,11 +10,11 @@
 
 <badge>BUILD SUCCESSFUL</badge>
 
-GitHub Actions workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174) completed the `:kraken:neoforge:build` task and uploaded the standalone JAR.
+GitHub Actions workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781) completed the `:kraken:neoforge:build` task and uploaded the standalone JAR.
 
-- Artifact: [create-kraken-neoforge-1.21.1](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174/artifacts/15335997987)
-- Artifact ID: `15335997987`
-- SHA-256: `a54d22e90ce248c745f31fd7ce8122d41714060d69c5d0d6a226592337f67b6a`
+- Artifact: [create-kraken-neoforge-1.21.1](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781/artifacts/15336389356)
+- Artifact ID: `15336389356`
+- SHA-256: `d918af924e43295512101df8948dd07809b4fce9eded3b74b7ac355b2c7b6b6e`
 
 This verifies compilation and packaging only. Minecraft was not launched by CI, and no runtime acceptance is claimed for the new interactions in this report.
 
@@ -45,7 +45,8 @@ This is a Kraken-owned collision pass. No Aeronautics or Simulated source files 
 - Added the `debug_stick` item.
 - It is added to the Tools & Utilities creative tab and has a permanent enchantment glint.
 - The item does not deal damage.
-- Right-click raycasts the 42 segment OBBs and selects the nearest exact hit; the selected segment receives a lateral impulse through `TentacleSimulation.applyExternalImpulse`.
+- Right-click raycasts the 42 segment OBBs within six blocks and selects the nearest exact hit across nearby tentacles; only that segment receives a lateral impulse through `TentacleSimulation.applyExternalImpulse`.
+- The tool does not use or override vanilla attack input.
 - The impulse is applied to adjacent chain nodes, preserving the soft solver rather than moving the rendered model directly.
 
 ### 4. Block-break sound selection
