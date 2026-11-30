@@ -26,12 +26,12 @@ public final class TentacleSimulation {
     private static final double WATER_GRAVITY_SCALE = 0.18;
     private static final double DISTANCE_COMPLIANCE = 0.0004;
     private static final double BEND_COMPLIANCE = 0.025;
-    private static final double IDLE_MUSCLE_STRENGTH = 0.008;
+    private static final double IDLE_MUSCLE_STRENGTH = 0.024;
     private static final double TARGET_MUSCLE_STRENGTH = 0.14;
     private static final double TARGET_VELOCITY_DAMPING = 0.34;
     private static final double MAX_TARGET_ACCELERATION = 0.75;
     private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
-    private static final int FIRST_WRAP_NODE = 6;
+    private static final int FIRST_WRAP_NODE = 7;
     private static final double WRAP_MUSCLE_STRENGTH = 0.16;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
@@ -55,6 +55,8 @@ public final class TentacleSimulation {
     private final Vec3[] restNodes;
     private final double[] restLengths;
     private final double[] restBendLengths;
+    private final double[] wrapAngleSteps;
+    private final double wrapNaturalRadius;
     private final Vec3[] positions;
     private final Vec3[] previousPositions;
     private final Vec3[] renderPreviousPositions;
@@ -65,6 +67,35 @@ public final class TentacleSimulation {
         this.restNodes = createRestNodes(modelScale);
         this.restLengths = createRestLengths(this.restNodes);
         this.restBendLengths = createRestBendLengths(this.restNodes);
+
+        final double sideA = this.restLengths[FIRST_WRAP_NODE];
+        final double sideB = this.restLengths[FIRST_WRAP_NODE + 1];
+        final double sideC = this.restLengths[FIRST_WRAP_NODE + 2];
+        final double semiPerimeter = (sideA + sideB + sideC) * 0.5;
+        final double areaSquared = semiPerimeter * (semiPerimeter - sideA)
+                * (semiPerimeter - sideB) * (semiPerimeter - sideC);
+        if (areaSquared > 1.0E-10) {
+            this.wrapNaturalRadius = sideA * sideB * sideC / (4.0 * Math.sqrt(areaSquared));
+            final double angleA = Math.acos(Mth.clamp(
+                    (sideB * sideB + sideC * sideC - sideA * sideA) / (2.0 * sideB * sideC),
+                    -1.0, 1.0
+            ));
+            final double angleB = Math.acos(Mth.clamp(
+                    (sideA * sideA + sideC * sideC - sideB * sideB) / (2.0 * sideA * sideC),
+                    -1.0, 1.0
+            ));
+            final double angleC = Math.PI - angleA - angleB;
+            this.wrapAngleSteps = new double[]{2.0 * angleA, 2.0 * angleB, 2.0 * angleC};
+        } else {
+            final double averageSide = (sideA + sideB + sideC) / 3.0;
+            this.wrapNaturalRadius = averageSide / Math.sqrt(3.0);
+            this.wrapAngleSteps = new double[]{
+                    Math.PI * 2.0 / 3.0,
+                    Math.PI * 2.0 / 3.0,
+                    Math.PI * 2.0 / 3.0
+            };
+        }
+
         this.positions = this.restNodes.clone();
         this.previousPositions = this.restNodes.clone();
         this.renderPreviousPositions = this.restNodes.clone();
@@ -105,7 +136,7 @@ public final class TentacleSimulation {
 
             for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
                 this.solveDistanceConstraints(deltaTime, distanceLambdas);
-                this.solveBendConstraints(deltaTime, bendLambdas);
+                this.solveBendConstraints(deltaTime, bendLambdas, wrapProgress);
 
                 if (iteration == 1 || iteration == 3 || iteration == SOLVER_ITERATIONS - 1) {
                     SegmentCollisionRig.instance().resolveBlockContacts(entity, this);
@@ -163,8 +194,8 @@ public final class TentacleSimulation {
 
             final double weight = i / (double) SEGMENT_COUNT;
             final double weightSquared = weight * weight;
-            final double xWave = Math.sin(time * 0.38 - i * 0.43 + phase) * 0.55 * this.modelScale * weightSquared;
-            final double zWave = Math.cos(time * 0.31 - i * 0.35 + phase * 1.17) * 0.35 * this.modelScale * weightSquared;
+            final double xWave = Math.sin(time * 0.76 - i * 0.43 + phase) * 1.35 * this.modelScale * weightSquared;
+            final double zWave = Math.cos(time * 0.63 - i * 0.35 + phase * 1.17) * 0.90 * this.modelScale * weightSquared;
             final Vec3 proceduralTarget = this.restNodes[i].add(xWave, 0.0, zWave);
             final Vec3 muscleAcceleration = proceduralTarget.subtract(current).scale(IDLE_MUSCLE_STRENGTH);
             final double targetInfluence = weight * (0.35 + 0.65 * weight);
@@ -205,9 +236,24 @@ public final class TentacleSimulation {
         }
     }
 
-    private void solveBendConstraints(final double deltaTime, final double[] lambdas) {
+    private void solveBendConstraints(
+            final double deltaTime,
+            final double[] lambdas,
+            final double wrapProgress
+    ) {
         for (int i = 0; i < SEGMENT_COUNT - 1; i++) {
-            this.solveConstraint(i, i + 2, this.restBendLengths[i], BEND_COMPLIANCE, deltaTime, lambdas, i);
+            final double terminalSoftening = i >= FIRST_WRAP_NODE - 1
+                    ? Math.max(0.0, wrapProgress) * 0.18
+                    : 0.0;
+            this.solveConstraint(
+                    i,
+                    i + 2,
+                    this.restBendLengths[i],
+                    BEND_COMPLIANCE + terminalSoftening,
+                    deltaTime,
+                    lambdas,
+                    i
+            );
         }
     }
 
@@ -500,26 +546,34 @@ public final class TentacleSimulation {
             final int nodeIndex
     ) {
         final Vec3 center = targetBounds.getCenter();
-        Vec3 rootDirection = entity.position().subtract(center);
-        rootDirection = new Vec3(rootDirection.x, 0.0, rootDirection.z);
-        if (rootDirection.lengthSqr() < 1.0E-8) rootDirection = new Vec3(1.0, 0.0, 0.0);
-        final double startAngle = Math.atan2(rootDirection.z, rootDirection.x);
-        final double direction = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
-        final double t = (nodeIndex - FIRST_WRAP_NODE) / (double) (SEGMENT_COUNT - FIRST_WRAP_NODE);
-        double remainingCoilLength = 0.0;
-        for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
-            remainingCoilLength += this.restLengths[i];
+        Vec3 towardBase = entity.position().subtract(center);
+        towardBase = new Vec3(towardBase.x, 0.0, towardBase.z);
+        if (towardBase.lengthSqr() < 1.0E-8) {
+            towardBase = new Vec3(1.0, 0.0, 0.0);
         }
-        final int wrapSegmentCount = SEGMENT_COUNT - FIRST_WRAP_NODE;
-        final double targetHalfWidth = Math.max(targetBounds.getXsize(), targetBounds.getZsize()) * 0.5;
-        final double radius = Math.max(
-                targetHalfWidth + this.modelScale * 0.24,
-                remainingCoilLength / (wrapSegmentCount * Math.sqrt(2.0))
+        towardBase = towardBase.normalize();
+
+        final double startAngle = Math.atan2(towardBase.z, towardBase.x);
+        final double winding = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
+        double angleOffset = 0.0;
+        for (int i = FIRST_WRAP_NODE; i < nodeIndex; i++) {
+            angleOffset += this.wrapAngleSteps[i - FIRST_WRAP_NODE];
+        }
+
+        final double targetSupportRadius = Math.hypot(
+                targetBounds.getXsize() * 0.5,
+                targetBounds.getZsize() * 0.5
         );
-        final double angle = startAngle + direction * t * Math.PI * 2.0;
-        final double verticalRange = Math.min(targetBounds.getYsize() * 0.42, remainingCoilLength * 0.10);
-        final double y = center.y + (t - 0.5) * verticalRange;
-        return new Vec3(center.x + Math.cos(angle) * radius, y, center.z + Math.sin(angle) * radius);
+        final double radius = Math.max(
+                this.wrapNaturalRadius,
+                targetSupportRadius + this.modelScale * 0.10
+        );
+        final double angle = startAngle + winding * angleOffset;
+        return new Vec3(
+                center.x + Math.cos(angle) * radius,
+                center.y,
+                center.z + Math.sin(angle) * radius
+        );
     }
 
     private static Vec3 clampLength(final Vec3 value, final double maximumLength) {

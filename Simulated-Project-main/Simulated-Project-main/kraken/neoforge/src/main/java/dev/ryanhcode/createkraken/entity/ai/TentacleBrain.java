@@ -233,7 +233,9 @@ public final class TentacleBrain {
             outward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
         }
         this.throwDirection = outward.normalize();
-        this.liftHeight = Math.max(1.8, this.target.getBbHeight() * 1.1);
+        this.liftHeight = this.target instanceof Player
+                ? Math.max(2.4, this.target.getBbHeight() * 1.35)
+                : Math.max(1.8, this.target.getBbHeight() * 1.1);
         this.backSwingDistance = Math.max(1.2, averageLinkLength(tentacle) * 0.75);
 
         this.state = State.WRAPPING;

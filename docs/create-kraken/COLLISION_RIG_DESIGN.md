@@ -399,3 +399,16 @@ Build #77 passes compilation and packaging. No runtime acceptance is claimed.
 - [ ] confirm ship/Sable interaction remains unchanged.
 
 The player collision envelope uses axis-aligned bounds around the 42 OBB parts because vanilla VoxelShape movement collision is axis-aligned. Strongly rotated parts may therefore have a larger solid envelope than the visual OBB. No actual world blocks are placed. See `TEST_REPORT_014_BLOCKLIKE_PLAYER_COLLIDERS.md`.
+
+
+### Step 2.6.8 — Root AABB separation and model-derived render bounds (Build #104 restart)
+
+- [x] retain root Entity `noPhysics` and explicitly keep it non-pushable;
+- [x] keep the root Entity AABB for engine indexing and broad-phase queries only;
+- [x] retain the 42 model-derived OBB segment shapes as physical tentacle geometry;
+- [x] build renderer culling bounds from the union of all 42 OBB bounds over previous/current chain poses;
+- [x] expand culling bounds for yaw interpolation;
+- [x] move light sampling near the base rather than the high default eye-height;
+- [ ] owner-test root-vs-segment collision behavior, lighting under a roof and rendering while the chain bends outside the root AABB.
+
+The large root AABB is deliberately retained for engine indexing and AI broad-phase search. It is not the physical tentacle collider. See `TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`.

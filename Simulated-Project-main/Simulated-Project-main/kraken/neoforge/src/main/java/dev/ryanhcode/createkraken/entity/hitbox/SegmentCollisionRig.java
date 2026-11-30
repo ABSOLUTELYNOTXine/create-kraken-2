@@ -70,6 +70,35 @@ public final class SegmentCollisionRig {
         return this.groups.stream().mapToInt(group -> group.parts().size()).sum();
     }
 
+    public AABB cullingBounds(final TentacleEntity entity) {
+        AABB bounds = null;
+        for (final float partialTick : new float[]{0.0F, 1.0F}) {
+            for (final WorldHitbox hitbox : this.transform(entity, partialTick)) {
+                final AABB partBounds = hitbox.bounds();
+                if (bounds == null) {
+                    bounds = partBounds;
+                } else {
+                    bounds = new AABB(
+                            Math.min(bounds.minX, partBounds.minX),
+                            Math.min(bounds.minY, partBounds.minY),
+                            Math.min(bounds.minZ, partBounds.minZ),
+                            Math.max(bounds.maxX, partBounds.maxX),
+                            Math.max(bounds.maxY, partBounds.maxY),
+                            Math.max(bounds.maxZ, partBounds.maxZ)
+                    );
+                }
+            }
+        }
+
+        if (bounds == null) {
+            return entity.getBoundingBox();
+        }
+
+        final double yawDelta = Math.toRadians(Math.abs(Mth.wrapDegrees(entity.getYRot() - entity.yRotO)));
+        final double rotationMargin = entity.simulation().maximumReach() * Math.sin(yawDelta);
+        return bounds.inflate(0.30 + rotationMargin);
+    }
+
     public List<WorldHitbox> transform(final TentacleEntity entity, final float partialTick) {
         final List<WorldHitbox> result = new ArrayList<>(this.partCount());
         final Quaternionf yawRotation = new Quaternionf()

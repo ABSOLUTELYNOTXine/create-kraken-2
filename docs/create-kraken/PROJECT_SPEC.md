@@ -316,3 +316,14 @@ The target motor is now damped and rate-limited: target gain `0.035`, search gai
 The first procedural capture chain is now implemented for Mobs and Players: `WRAPPING` over 24 ticks, target restraint through the capture manager, variable `HOLDING` for 55–145 ticks, then a 14-tick `THROWING`/uncoil phase with release velocity derived partly from the actual tip velocity, followed by 18 ticks of `RECOVERING`. No passenger mounting or teleportation is used, and this pass applies no damage.
 
 Slam, damage, severing/ragdoll and block-breaking escape remain unimplemented. Runtime testing is required for coil placement, player restraint, variable hold, throw direction and settling. See `TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIANTS.md`.
+
+
+## 22. Build #104 restart foundation — triangular terminal wrap, visible lift, rotating base and culling
+
+The active restart branch `rebuild/build104-foundation` is based directly on Build #104 commit `f9d8f1f7c94a3a948d7750e4844e1c476265077a`. The Build #104 capture manager and Player/Mob Entity.move Mixin remain unchanged. No passenger mount, Player post-tick controller, repeated teleport correction or scripted throw controller is introduced.
+
+The final three physical model links (segment indices 7–9) are guided into a closed triangle. Their angular steps are computed from the actual link rest lengths. Only adjacent terminal bend constraints soften while wrapping; link-distance constraints remain active. Player lift is raised to `max(2.4 blocks, 1.35 × Player height)`, while Mob lift remains at the Build #104 rule.
+
+The pinned root now slowly sweeps yaw while searching and turns smoothly toward a selected target at a capped 2.4 degrees per tick; yaw is held during capture phases. The root Entity remains non-physical and non-pushable, with the original large AABB retained only for indexing and broad-phase search. Physical geometry remains the 42 model-derived segment OBBs. The light probe samples near the base, and culling bounds are derived from the full OBB silhouette rather than the root Entity AABB.
+
+The early Build #99 wave shape and idle muscle are restored while retaining Build #104 damping and node speed limits. See `TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`.

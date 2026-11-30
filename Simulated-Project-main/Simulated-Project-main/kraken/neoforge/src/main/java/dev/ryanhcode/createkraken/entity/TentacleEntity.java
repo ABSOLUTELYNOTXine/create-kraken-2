@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -22,6 +23,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class TentacleEntity extends Entity {
+    private static final float TARGET_BASE_TURN_SPEED = 2.4F;
+    private static final float SEARCH_BASE_TURN_SPEED = 0.32F;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation;
@@ -53,16 +56,61 @@ public final class TentacleEntity extends Entity {
     public void tick() {
         super.tick();
         this.setNoGravity(true);
+        this.noPhysics = true;
         this.setDeltaMovement(Vec3.ZERO);
         if (this.level().isClientSide) {
             this.simulation.readSyncState(this.entityData.get(CHAIN_STATE));
         } else {
             TentaclePhysicsHandler.track(this);
+            this.updateBaseRotation();
             this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(),
                     this.brain.captureBounds(), this.brain.wrapProgress(this.level().getGameTime()));
             this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }
+    }
+
+    private void updateBaseRotation() {
+        final TentacleBrain.State state = this.brain.state();
+        if (state == TentacleBrain.State.WRAPPING || state == TentacleBrain.State.LIFTING
+                || state == TentacleBrain.State.HOLDING || state == TentacleBrain.State.WINDUP
+                || state == TentacleBrain.State.THROWING || state == TentacleBrain.State.RECOVERING) {
+            return;
+        }
+
+        final float currentYaw = this.getYRot();
+        final var target = this.brain.target();
+        if (target == null || !target.isAlive() || target.isRemoved()) {
+            this.setYRot(currentYaw + SEARCH_BASE_TURN_SPEED);
+            return;
+        }
+
+        final Vec3 direction = target.getBoundingBox().getCenter().subtract(this.position());
+        if (direction.horizontalDistanceSqr() <= 1.0E-6) {
+            return;
+        }
+        final float targetYaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
+        final float yawDelta = Mth.clamp(
+                Mth.wrapDegrees(targetYaw - currentYaw),
+                -TARGET_BASE_TURN_SPEED,
+                TARGET_BASE_TURN_SPEED
+        );
+        this.setYRot(currentYaw + yawDelta);
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return SegmentCollisionRig.instance().cullingBounds(this);
+    }
+
+    @Override
+    public Vec3 getLightProbePosition(final float partialTick) {
+        return this.getPosition(partialTick).add(0.0, Math.max(0.12, this.modelScale * 0.20), 0.0);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
     }
 
     @Override

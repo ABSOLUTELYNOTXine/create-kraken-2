@@ -661,3 +661,38 @@ See `docs/create-kraken/TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIAN
 
 
 Build #101 compile/package verification: **SUCCESS** on code commit `757a7dd97f2ac28187733ea3bc917ebd58b096ad`, GitHub Actions run [46471039590](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46471039590), artifact ID `15402659735`. ZIP SHA-256: `981874400475d36491901a63f044872444d9da02cb592e2880a7498881c423e3`; JAR SHA-256: `15168b51f82ebc67832cababa8440c2048033dceac16a1f69c64416a2bb04a56`. The downloaded JAR and Sources JAR were inspected for the two entity registrations, scale constants, instance simulation, capture manager, brain phases and movement Mixin. This is compile/package verification only; owner runtime approval is pending.
+
+
+## 37. Owner reset — Build #104 foundation with triangular wrap, lift, rotating base and correct render bounds
+
+The active restart branch is `rebuild/build104-foundation`, created directly from Build #104 commit `f9d8f1f7c94a3a948d7750e4844e1c476265077a`. This is a deliberate near-reset. Do not bring the experimental Player movement/passenger/THROWN controller changes from the later Build #105–115 branch into this branch.
+
+### Preserve Build #104 capture
+
+`TentacleCaptureManager.java` and `EntityPlayerCollisionMixin.java` are unchanged byte-for-byte from Build #104. Player and Mob restraint continues through the original server-side `LivingEntity` capture claim and the original `Entity.move` Mixin substitution. There is no passenger mount, post-tick Player movement controller, repeated Player teleport correction, separate throw registry or scripted movement trajectory. Existing WRAPPING/LIFTING/HOLDING/WINDUP/THROWING/RECOVERING phases remain.
+
+The Player lift height is made more visible: `max(2.4 blocks, 1.35 × Player height)`. Mob lift retains the Build #104 rule.
+
+### Three actual terminal links make the triangle
+
+Only model segments 7, 8 and 9 participate in the terminal wrap. Chain nodes 7–10 are guided to the three vertices and closing endpoint. Triangle angles are precomputed from the actual rest lengths of the three terminal links using triangle geometry, so the closing node returns to the first vertex without assuming equal segment lengths or equal angles.
+
+The triangle is a spring goal for the real XPBD chain, not a second render mesh or an auxiliary hitbox. Only bend constraints adjacent to the final three links are softened during wrapping. Segment distance constraints remain active, and the proximal seven links retain their usual solver behavior.
+
+### Rotating base
+
+The pinned root remains at the same world position. With no target, the base slowly sweeps in yaw at 0.32 degrees per tick. With a target, it smoothly turns toward the target direction at a capped 2.4 degrees per tick. Rotation is held during wrap, lift, hold, wind-up, throw and recovery so the grip does not turn away from the held target. The existing yaw transform remains shared by simulation, renderer and OBB hitboxes.
+
+### Root AABB, light probe and culling
+
+The root Entity remains `noPhysics` and non-pushable. Its tall engine AABB stays available for indexing and AI broad-phase queries, but is not a physical tentacle collider; physical interaction remains the 42 model-derived segment OBBs.
+
+The renderer's culling box is now the union of all 42 OBB bounds over the previous/current chain poses, expanded for interpolation and the current yaw interpolation. The default frustum check therefore follows the visible tentacle silhouette rather than only the root Entity AABB.
+
+The light probe is sampled near the base instead of the high default eye-height position. A block covering the high eye-height should therefore not force the whole tall model to sample dark lighting.
+
+### Early idle motion
+
+The early Build #99 traveling-wave frequency and amplitude profile and its 0.024 idle muscle strength are restored, while Build #104 air/water damping and per-node speed limits are kept. This restores visible sway without reverting to the faster, weakly damped earlier solver.
+
+See `docs/create-kraken/TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`. Compile/package verification and owner runtime acceptance must be recorded separately.

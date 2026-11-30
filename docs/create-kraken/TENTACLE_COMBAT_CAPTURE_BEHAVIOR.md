@@ -138,3 +138,12 @@ The first capture loop is implemented for both Mobs and Players:
 This is not a passenger mount and does not teleport the target. No damage is applied. The wrapping path currently guides the distal four nodes around the target's horizontal body bounds; it is a first procedural hold, not the final whole-body multi-coil capture rig. Slam, block-breaking escape, severing and detached ragdoll remain unimplemented.
 
 The owner has changed the earlier persistent-capture escape requirement for this prototype: the initial behavior now releases and throws after a variable hold period. A future persistent hold mode may still use the severing/ragdoll counter, but it is not part of this pass.
+
+
+## 13. Build #104 restart — preserve capture while adding terminal visual triangle
+
+The Build #104 capture manager and Entity.move Mixin are retained unchanged. Player and Mob capture continues through the original LivingEntity claim and server movement substitution; this branch does not introduce passenger mounts, post-tick player controllers or scripted movement trajectories.
+
+The final three physical links (model segment indices 7–9) form a triangular enclosure during WRAPPING. Angular geometry comes from their actual rest lengths, while only neighboring terminal bend constraints soften. Link-distance constraints and proximal-chain physics remain active. Player lift is raised to 2.4 blocks or 1.35 times player height; Mob lift stays on the original Build #104 value.
+
+The base slowly rotates while searching, turns smoothly toward a target, then holds its yaw during all capture/release phases. Root entity collision is disabled; the root AABB remains a broad-phase/indexing envelope while the 42 model-derived OBBs remain the physical geometry. The model's light probe samples near the base, and renderer culling uses the union of model OBB bounds across the previous/current poses. See `TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`.
