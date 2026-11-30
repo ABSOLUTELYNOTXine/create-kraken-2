@@ -354,3 +354,15 @@ A new ServerPlayer tick Mixin gives captured Players an ordinary `Entity.move` c
 Target-facing yaw now uses a proportional angle-following step based on the owner's Ancient Nature reference: wrap the yaw difference, clamp it to ±30 degrees, multiply by 0.36. Idle sweep remains 0.12 degrees/tick.
 
 See `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compile/package passes; runtime approval remains pending.
+
+## 25. Vertical terminal grip and Player anchor passenger (Build #135)
+
+This section supersedes the Build #124 description in section 24 where it conflicts.
+
+The last three real links form a vertical triangle around the target. Segment index 7, the third link counted backward from the tip, is the lower support bar and target anchor. Segment 8 connects one end of the bar to the upper apex, and segment 9 closes the other side. The Player/Mob target follows the actual midpoint of segment 7 plus a small support clearance. The triangle dimensions are derived from the rest lengths of these three links. Capture-only bend compliance is softened progressively; segment-distance constraints remain active.
+
+Captured Players use the existing `TentacleEntity` as an invisible passenger position carrier. The synchronized CompoundTag anchor stores the desired world-space feet position as double-precision X/Y/Z and follows segment 7 during lift and hold. The client pose redirect suppresses the vanilla passenger check only while the synchronized capture lock is active, leaving the Player visually upright. Client and server both block `stopRiding` while the lock is active; the lock is cleared before intentional release. No visible Armor Stand, seat model, prompt or chat hint is created. The Player passenger path replaces the old ServerPlayer movement-only attempt; `ServerPlayerCaptureMixin` skips already-mounted Players to avoid double movement. Mobs retain the original capture-manager movement path.
+
+Root target-facing yaw uses the stationary Ancient Nature factor: wrapped error clamped to ±30 degrees, followed by 0.08 of that error per tick. Idle sweep remains 0.12 degrees per tick.
+
+See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. GitHub Actions run #135 passed compile/package; artifact ZIP and JAR hashes are recorded in the report. Minecraft runtime acceptance remains pending.
