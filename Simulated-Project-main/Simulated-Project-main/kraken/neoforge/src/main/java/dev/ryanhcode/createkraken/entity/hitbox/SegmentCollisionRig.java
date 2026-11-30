@@ -11,6 +11,7 @@ import dev.ryanhcode.createkraken.entity.TentacleSimulation;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.force.ForceTotal;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -176,7 +177,8 @@ public final class SegmentCollisionRig {
             final AABB hitboxBounds = hitbox.bounds();
             for (final Entity target : candidates) {
                 if (!target.isAlive() || target.isSpectator()
-                        || (!target.isPushable() && !(target instanceof Player))) {
+                        || target instanceof Player
+                        || !target.isPushable()) {
                     continue;
                 }
 
@@ -236,11 +238,7 @@ public final class SegmentCollisionRig {
         final Map<ServerSubLevel, Map<Integer, ShipContact>> contactsBySubLevel = new IdentityHashMap<>();
 
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
-            final ServerSubLevel subLevel = findContainingSubLevel(entity, hitbox);
-            if (subLevel == null) {
-                continue;
-            }
-
+            for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, hitbox.bounds())) {
             final AABB localBounds = toLocalBounds(subLevel, hitbox.bounds());
             final int minX = Mth.floor(localBounds.minX);
             final int minY = Mth.floor(localBounds.minY);
@@ -292,6 +290,7 @@ public final class SegmentCollisionRig {
                     segmentContacts.put(hitbox.segmentIndex(), deepest);
                 }
             }
+            }
         }
 
         for (final Map.Entry<ServerSubLevel, Map<Integer, ShipContact>> entry : contactsBySubLevel.entrySet()) {
@@ -335,12 +334,28 @@ public final class SegmentCollisionRig {
     }
 
     public boolean intersects(final TentacleEntity entity, final AABB targetBounds) {
+        return this.deepestPenetration(entity, targetBounds).isPresent();
+    }
+
+    public Optional<Penetration> deepestPenetration(
+            final TentacleEntity entity,
+            final AABB targetBounds
+    ) {
+        Penetration deepest = null;
+
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
-            if (hitbox.intersects(targetBounds)) {
-                return true;
+            if (!hitbox.bounds().intersects(targetBounds)) {
+                continue;
+            }
+
+            final Optional<Penetration> penetration = hitbox.penetration(targetBounds);
+            if (penetration.isPresent()
+                    && (deepest == null || penetration.get().depth() > deepest.depth())) {
+                deepest = penetration.get();
             }
         }
-        return false;
+
+        return Optional.ofNullable(deepest);
     }
 
     public Optional<WorldHitboxHit> clip(
@@ -441,27 +456,27 @@ public final class SegmentCollisionRig {
         return new CollisionSnapshot(worldHitboxes, List.copyOf(blockContacts), entityContacts);
     }
 
-    private static ServerSubLevel findContainingSubLevel(
+    private static List<ServerSubLevel> findIntersectingSubLevels(
             final TentacleEntity entity,
-            final WorldHitbox hitbox
+            final AABB worldBounds
     ) {
-        SubLevel containing = Sable.HELPER.getContaining(entity.level(), hitbox.center());
-        if (containing instanceof ServerSubLevel serverSubLevel) {
-            return serverSubLevel;
-        }
+        final BoundingBox3d queryBounds = new BoundingBox3d(
+                worldBounds.minX,
+                worldBounds.minY,
+                worldBounds.minZ,
+                worldBounds.maxX,
+                worldBounds.maxY,
+                worldBounds.maxZ
+        );
+        final List<ServerSubLevel> result = new ArrayList<>();
 
-        for (int x = -1; x <= 1; x += 2) {
-            for (int y = -1; y <= 1; y += 2) {
-                for (int z = -1; z <= 1; z += 2) {
-                    containing = Sable.HELPER.getContaining(entity.level(), hitbox.corner(x, y, z));
-                    if (containing instanceof ServerSubLevel serverSubLevel) {
-                        return serverSubLevel;
-                    }
-                }
+        for (final SubLevel candidate : Sable.HELPER.getAllIntersecting(entity.level(), queryBounds)) {
+            if (candidate instanceof ServerSubLevel serverSubLevel && !serverSubLevel.isRemoved()) {
+                result.add(serverSubLevel);
             }
         }
 
-        return null;
+        return result;
     }
 
     private static BlockPos toStoragePosition(
