@@ -50,7 +50,7 @@ public abstract class EntityPlayerCollisionMixin {
             final AABB movementBounds,
             final CallbackInfoReturnable<List<VoxelShape>> cir
     ) {
-        if (movingEntity instanceof LivingEntity living && TentacleCaptureManager.isCaptured(living)) {
+        if (movingEntity instanceof LivingEntity living && TentacleCaptureManager.isControlled(living)) {
             return;
         }
         if (!(movingEntity instanceof Player player) || !player.isAlive() || player.isSpectator()) {
@@ -110,7 +110,7 @@ public abstract class EntityPlayerCollisionMixin {
         final Entity movedEntity = (Entity) (Object) this;
         if (movedEntity instanceof LivingEntity living
                 && !living.level().isClientSide
-                && TentacleCaptureManager.isCaptured(living)) {
+                && TentacleCaptureManager.isControlled(living)) {
             return TentacleCaptureManager.movementForMove(living, requestedMovement);
         }
         return requestedMovement;
@@ -124,7 +124,12 @@ public abstract class EntityPlayerCollisionMixin {
     ) {
         final Entity movedEntity = (Entity) (Object) this;
         if (movedEntity instanceof LivingEntity living && TentacleCaptureManager.isCaptured(living)) {
+            TentacleCaptureManager.afterMove(living);
             living.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        if (movedEntity instanceof LivingEntity living && TentacleCaptureManager.isThrown(living)) {
+            TentacleCaptureManager.afterMove(living);
             return;
         }
         if (!(movedEntity instanceof Player player) || !player.isAlive() || player.isSpectator()) {

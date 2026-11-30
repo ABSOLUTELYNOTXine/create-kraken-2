@@ -8,19 +8,22 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class TentacleCaptureManager {
-    private static final double MAX_CAPTURE_MOVE_PER_TICK = 0.65;
+    private static final double MAX_CAPTURE_MOVE_PER_TICK = 0.85;
+    private static final double THROW_HORIZONTAL_DRAG = 0.98;
+    private static final double THROW_GRAVITY = 0.08;
     private static final Map<LivingEntity, CaptureData> CAPTURED = new WeakHashMap<>();
+    private static final Map<LivingEntity, ThrowData> THROWN = new WeakHashMap<>();
 
     private TentacleCaptureManager() {
     }
 
     public static boolean capture(final LivingEntity target, final TentacleEntity holder) {
         if (target == null || holder == null || target.isRemoved() || !target.isAlive()
-                || target.level().isClientSide || holder.level().isClientSide) {
+                || target.level().isClientSide || holder.level().isClientSide || getThrowData(target) != null) {
             return false;
         }
-        final CaptureData existing = CAPTURED.get(target);
-        if (existing != null && existing.holder().isAlive()) {
+        final CaptureData existing = getCaptureData(target);
+        if (existing != null) {
             return existing.holder() == holder;
         }
         CAPTURED.put(target, new CaptureData(holder, target.position()));
@@ -41,19 +44,76 @@ public final class TentacleCaptureManager {
     }
 
     public static Vec3 movementForMove(final LivingEntity target, final Vec3 requestedMovement) {
-        final CaptureData data = getCaptureData(target);
-        if (data == null) {
+        final CaptureData capture = getCaptureData(target);
+        if (capture != null) {
+            if (capture.lastMovementTick == target.tickCount) {
+                return Vec3.ZERO;
+            }
+            capture.lastMovementTick = target.tickCount;
+            capture.lastMovementStart = target.position();
+            capture.lastRequestedMovement = clampLength(
+                    capture.desiredPosition.subtract(target.position()),
+                    MAX_CAPTURE_MOVE_PER_TICK
+            );
+            return capture.lastRequestedMovement;
+        }
+
+        final ThrowData thrown = getThrowData(target);
+        if (thrown == null) {
             return requestedMovement;
         }
-        if (data.lastMovementTick == target.tickCount) {
+        if (thrown.lastMovementTick == target.tickCount) {
             return Vec3.ZERO;
         }
-        data.lastMovementTick = target.tickCount;
-        return clampLength(data.desiredPosition.subtract(target.position()), MAX_CAPTURE_MOVE_PER_TICK);
+        thrown.lastMovementTick = target.tickCount;
+        thrown.lastMovementStart = target.position();
+        thrown.lastRequestedMovement = thrown.velocity;
+        return thrown.velocity;
+    }
+
+    public static void afterMove(final LivingEntity target) {
+        final CaptureData capture = getCaptureData(target);
+        if (capture != null && capture.lastMovementTick == target.tickCount) {
+            target.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+
+        final ThrowData thrown = getThrowData(target);
+        if (thrown == null || thrown.lastMovementTick != target.tickCount
+                || thrown.lastUpdateTick == target.tickCount) {
+            return;
+        }
+
+        thrown.lastUpdateTick = target.tickCount;
+        final Vec3 actualMovement = target.position().subtract(thrown.lastMovementStart);
+        final double nextX = Math.abs(actualMovement.x - thrown.lastRequestedMovement.x) > 0.04
+                ? 0.0 : thrown.velocity.x * THROW_HORIZONTAL_DRAG;
+        final double nextZ = Math.abs(actualMovement.z - thrown.lastRequestedMovement.z) > 0.04
+                ? 0.0 : thrown.velocity.z * THROW_HORIZONTAL_DRAG;
+        final double nextY = Math.abs(actualMovement.y - thrown.lastRequestedMovement.y) > 0.04
+                ? 0.0 : thrown.velocity.y - THROW_GRAVITY;
+
+        thrown.velocity = new Vec3(nextX, nextY, nextZ);
+        thrown.remainingTicks--;
+        target.setDeltaMovement(thrown.velocity);
+        target.hurtMarked = true;
+
+        if (thrown.remainingTicks <= 0
+                || thrown.velocity.horizontalDistanceSqr() < 0.0025 && Math.abs(thrown.velocity.y) < 0.05) {
+            THROWN.remove(target);
+        }
     }
 
     public static boolean isCaptured(final LivingEntity target) {
         return getCaptureData(target) != null;
+    }
+
+    public static boolean isThrown(final LivingEntity target) {
+        return getThrowData(target) != null;
+    }
+
+    public static boolean isControlled(final LivingEntity target) {
+        return isCaptured(target) || isThrown(target);
     }
 
     public static void release(final LivingEntity target, final TentacleEntity holder, final Vec3 velocity) {
@@ -67,6 +127,23 @@ public final class TentacleCaptureManager {
             target.hurtMarked = true;
             target.hasImpulse = true;
         }
+    }
+
+    public static void throwEntity(
+            final LivingEntity target,
+            final TentacleEntity holder,
+            final Vec3 velocity,
+            final int durationTicks
+    ) {
+        final CaptureData data = getCaptureData(target);
+        if (data == null || data.holder() != holder || velocity == null || durationTicks <= 0) {
+            return;
+        }
+        CAPTURED.remove(target);
+        THROWN.put(target, new ThrowData(velocity, durationTicks));
+        target.setDeltaMovement(velocity);
+        target.hurtMarked = true;
+        target.hasImpulse = true;
     }
 
     public static void releaseAll(final TentacleEntity holder) {
@@ -102,6 +179,21 @@ public final class TentacleCaptureManager {
         return data;
     }
 
+    private static ThrowData getThrowData(final LivingEntity target) {
+        if (target == null) {
+            return null;
+        }
+        final ThrowData data = THROWN.get(target);
+        if (data == null) {
+            return null;
+        }
+        if (target.isRemoved() || !target.isAlive()) {
+            THROWN.remove(target);
+            return null;
+        }
+        return data;
+    }
+
     private static Vec3 clampLength(final Vec3 value, final double maximumLength) {
         final double length = value.length();
         return length > maximumLength && length > 1.0E-8 ? value.scale(maximumLength / length) : value;
@@ -110,6 +202,8 @@ public final class TentacleCaptureManager {
     private static final class CaptureData {
         private final TentacleEntity holder;
         private Vec3 desiredPosition;
+        private Vec3 lastMovementStart = Vec3.ZERO;
+        private Vec3 lastRequestedMovement = Vec3.ZERO;
         private int lastMovementTick = Integer.MIN_VALUE;
 
         private CaptureData(final TentacleEntity holder, final Vec3 initialPosition) {
@@ -119,6 +213,20 @@ public final class TentacleCaptureManager {
 
         private TentacleEntity holder() {
             return this.holder;
+        }
+    }
+
+    private static final class ThrowData {
+        private Vec3 velocity;
+        private Vec3 lastMovementStart = Vec3.ZERO;
+        private Vec3 lastRequestedMovement = Vec3.ZERO;
+        private int remainingTicks;
+        private int lastMovementTick = Integer.MIN_VALUE;
+        private int lastUpdateTick = Integer.MIN_VALUE;
+
+        private ThrowData(final Vec3 velocity, final int durationTicks) {
+            this.velocity = velocity;
+            this.remainingTicks = durationTicks;
         }
     }
 }

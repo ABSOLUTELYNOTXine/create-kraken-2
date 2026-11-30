@@ -32,7 +32,7 @@ public final class TentacleSimulation {
     private static final double MAX_TARGET_ACCELERATION = 0.75;
     private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
     private static final int FIRST_WRAP_NODE = 6;
-    private static final double WRAP_MUSCLE_STRENGTH = 0.16;
+    private static final double WRAP_MUSCLE_STRENGTH = 2.0;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
@@ -181,8 +181,9 @@ public final class TentacleSimulation {
                 final Vec3 wrapWorld = this.wrapNodeWorldPosition(entity, wrapBounds, i);
                 final Vec3 wrapLocal = rotate(wrapWorld.subtract(entity.position()),
                         new Quaternionf().rotationY((float) Math.toRadians(entity.getYRot())));
-                final double nodeInfluence = (i - FIRST_WRAP_NODE + 1.0)
-                        / (SEGMENT_COUNT - FIRST_WRAP_NODE + 1.0);
+                final double nodeProgress = (i - FIRST_WRAP_NODE)
+                        / (double) (SEGMENT_COUNT - FIRST_WRAP_NODE);
+                final double nodeInfluence = 0.82 + nodeProgress * 0.18;
                 final Vec3 desiredWrapNode = current.lerp(wrapLocal, Mth.clamp(wrapProgress, 0.0, 1.0));
                 wrapAcceleration = desiredWrapNode.subtract(current)
                         .scale(WRAP_MUSCLE_STRENGTH * nodeInfluence);
@@ -503,23 +504,50 @@ public final class TentacleSimulation {
         Vec3 rootDirection = entity.position().subtract(center);
         rootDirection = new Vec3(rootDirection.x, 0.0, rootDirection.z);
         if (rootDirection.lengthSqr() < 1.0E-8) rootDirection = new Vec3(1.0, 0.0, 0.0);
+
         final double startAngle = Math.atan2(rootDirection.z, rootDirection.x);
         final double direction = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
-        final double t = (nodeIndex - FIRST_WRAP_NODE) / (double) (SEGMENT_COUNT - FIRST_WRAP_NODE);
-        double remainingCoilLength = 0.0;
+
+        double totalLength = 0.0;
+        double maximumLink = 0.0;
         for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
-            remainingCoilLength += this.restLengths[i];
+            totalLength += this.restLengths[i];
+            maximumLink = Math.max(maximumLink, this.restLengths[i]);
         }
-        final int wrapSegmentCount = SEGMENT_COUNT - FIRST_WRAP_NODE;
-        final double targetHalfWidth = Math.max(targetBounds.getXsize(), targetBounds.getZsize()) * 0.5;
-        final double radius = Math.max(
-                targetHalfWidth + this.modelScale * 0.24,
-                remainingCoilLength / (wrapSegmentCount * Math.sqrt(2.0))
+
+        double lowRadius = maximumLink * 0.5 + 1.0E-4;
+        double highRadius = totalLength;
+        for (int iteration = 0; iteration < 28; iteration++) {
+            final double radius = (lowRadius + highRadius) * 0.5;
+            double totalAngle = 0.0;
+            for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
+                final double ratio = Mth.clamp(this.restLengths[i] / (2.0 * radius), 0.0, 1.0);
+                totalAngle += 2.0 * Math.asin(ratio);
+            }
+            if (totalAngle > Math.PI * 2.0) {
+                lowRadius = radius;
+            } else {
+                highRadius = radius;
+            }
+        }
+
+        final double targetRadius = Math.hypot(targetBounds.getXsize() * 0.5, targetBounds.getZsize() * 0.5)
+                + this.modelScale * 0.20;
+        final double radius = Math.max(highRadius, targetRadius);
+        double angleOffset = 0.0;
+        for (int i = FIRST_WRAP_NODE; i < nodeIndex; i++) {
+            final double ratio = Mth.clamp(this.restLengths[i] / (2.0 * radius), 0.0, 1.0);
+            angleOffset += 2.0 * Math.asin(ratio);
+        }
+
+        final double verticalAmplitude = Math.min(targetBounds.getYsize() * 0.16, this.modelScale * 0.22);
+        final double xzAngle = startAngle + direction * angleOffset;
+        final double y = center.y + Math.sin(angleOffset) * verticalAmplitude;
+        return new Vec3(
+                center.x + Math.cos(xzAngle) * radius,
+                y,
+                center.z + Math.sin(xzAngle) * radius
         );
-        final double angle = startAngle + direction * t * Math.PI * 2.0;
-        final double verticalRange = Math.min(targetBounds.getYsize() * 0.42, remainingCoilLength * 0.10);
-        final double y = center.y + (t - 0.5) * verticalRange;
-        return new Vec3(center.x + Math.cos(angle) * radius, y, center.z + Math.sin(angle) * radius);
     }
 
     private static Vec3 clampLength(final Vec3 value, final double maximumLength) {
