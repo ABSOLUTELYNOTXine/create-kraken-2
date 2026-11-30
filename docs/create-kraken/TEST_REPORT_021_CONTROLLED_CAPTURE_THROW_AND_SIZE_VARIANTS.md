@@ -66,3 +66,22 @@ The design borrows local contact/sensory feedback and distributed limb control f
 10. Repeat while moving on a Sable/Aeronautics ship deck; inspect any collision/coordinate differences.
 
 GitHub Actions build success and owner runtime acceptance must be recorded separately.
+
+
+## Build verification
+
+**BUILD SUCCESSFUL.** GitHub Actions Build #101 passed `:kraken:neoforge:build` on code commit `757a7dd97f2ac28187733ea3bc917ebd58b096ad`.
+
+- Workflow: [Build #101](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46471039590)
+- Artifact ID: `15402659735`
+- Artifact ZIP SHA-256: `981874400475d36491901a63f044872444d9da02cb592e2880a7498881c423e3`
+- Mod JAR SHA-256: `15168b51f82ebc67832cababa8440c2048033dceac16a1f69c64416a2bb04a56`
+- Sources JAR SHA-256: `145f40d958bba1786d4790be9e6998eed8b1f8cf1a3b901b7fd0045a62886e65`
+
+The downloaded JAR was inspected. It contains compiled classes for `TentacleCaptureManager`, `TentacleModelScale`, the LivingEntity `TentacleBrain`, `TentacleSimulation`, `KrakenEntityTypes`, renderer, collision rig and player collision Mixin. The Sources JAR confirms Small=0.5, Big=0.634, legacy `tentacle` alias, slower/damped motor, variable 55–145 tick hold and the procedural throw phases.
+
+Build #100 failed due generic inference in the new entity factory and two leftover static scale references in the rest-pivot table. Both were corrected in Build #101. Build #101 compile/package success does not prove runtime quality.
+
+## Owner runtime status
+
+No Minecraft runtime behavior is yet owner-approved. The in-game checklist above must be completed, especially visible coil placement, whether a Player remains restrained without being ejected, variable hold, procedural opening, throw impulse and rapid settling.

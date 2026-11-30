@@ -658,3 +658,6 @@ References:
 - Neuronal segmentation in cephalopod arms: https://www.nature.com/articles/s41467-024-55475-5
 
 See `docs/create-kraken/TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIANTS.md`.
+
+
+Build #101 compile/package verification: **SUCCESS** on code commit `757a7dd97f2ac28187733ea3bc917ebd58b096ad`, GitHub Actions run [46471039590](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46471039590), artifact ID `15402659735`. ZIP SHA-256: `981874400475d36491901a63f044872444d9da02cb592e2880a7498881c423e3`; JAR SHA-256: `15168b51f82ebc67832cababa8440c2048033dceac16a1f69c64416a2bb04a56`. The downloaded JAR and Sources JAR were inspected for the two entity registrations, scale constants, instance simulation, capture manager, brain phases and movement Mixin. This is compile/package verification only; owner runtime approval is pending.
