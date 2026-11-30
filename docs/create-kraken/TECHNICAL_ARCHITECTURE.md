@@ -495,13 +495,11 @@ The current solver uses ten constraint iterations per substep, distance complian
 
 ### Player collision and crushing
 
-Player contacts remain excluded from `deepestBySegment`, so player overlap never displaces tentacle nodes. `TentacleSimulation.applyPendingEntityImpacts` now attempts a world-collision-aware outward move of the player with `MoverType.SELF`, checks the actual movement against the requested separation, and re-tests the player AABB against the 42 model-derived OBBs.
+Player contacts are excluded from `deepestBySegment`, so player overlap never displaces tentacle nodes. The actual response is handled by `TentaclePlayerCollisionEvents` on `PlayerTickEvent.Post`, not from the tentacle's entity tick. This ordering is intentional: it resolves contact after the player's own movement has completed, avoiding the previous timing in which a later player tick could move the player back through the tentacle.
 
-A crush state is accumulated only when both conditions hold:
-1. World collision blocks most of the requested outward displacement.
-2. The player still overlaps the tentacle rig after the move.
+The post-player-tick event queries the player's current AABB against the exact 42-part OBB rig, takes the deepest penetration, and uses collision-aware `Player.move(MoverType.SELF, ...)` to separate them. Crush time is accumulated per player and per tentacle only when world collision blocks most of that movement and overlap remains after the move. After 10 consecutive blocked-overlap ticks, `DamageSources.cramming()` applies 6 damage every 10 ticks while pinned. Successful separation or loss of overlap clears the timer. Ordinary touch remains non-damaging.
 
-After 10 consecutive blocked-overlap ticks, `DamageSources.cramming()` applies 6 damage every 10 ticks while the player remains pinned. Successful separation or loss of overlap clears the timer. Ordinary touch is non-damaging.
+`TentacleSimulation.applyPendingEntityImpacts` now handles non-player pushable entities only; it no longer attempts to move players or manage their crush timers.
 
 ### Debug tool
 
