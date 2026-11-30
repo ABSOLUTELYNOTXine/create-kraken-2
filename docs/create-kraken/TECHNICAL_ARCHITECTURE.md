@@ -486,3 +486,33 @@ Player collision is now intentionally one-way. Player overlap is still detected 
 This is a tuning pass, not runtime-approved physics. Build success confirms compilation and packaging only. Owner testing must judge whether the chain now feels like a living tentacle rather than cotton or a rigid bar.
 
 Build verification: **BUILD SUCCESSFUL**, commit `2d20847d68734a6c2c69c4dccd1b9e127b05bc9d`, workflow [46328837118](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46328837118), artifact `15337425454`. Full runtime checklist: `TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`.
+
+## 23. Firm player collision, crushing and stronger ship impulse
+
+### Chain stiffness
+
+The current solver uses ten constraint iterations per substep, distance compliance `0.0004`, second-neighbour bend compliance `0.025`, and idle muscle-drive strength `0.024`. Four substeps and the existing gravity, buoyancy, damping, rest lengths, mass gradient, and idle wave frequencies/amplitudes are unchanged. This is a measured incremental increase over section 22, not a rigid-body conversion.
+
+### Player collision and crushing
+
+Player contacts remain excluded from `deepestBySegment`, so player overlap never displaces tentacle nodes. `TentacleSimulation.applyPendingEntityImpacts` now attempts a world-collision-aware outward move of the player with `MoverType.SELF`, checks the actual movement against the requested separation, and re-tests the player AABB against the 42 model-derived OBBs.
+
+A crush state is accumulated only when both conditions hold:
+1. World collision blocks most of the requested outward displacement.
+2. The player still overlaps the tentacle rig after the move.
+
+After 10 consecutive blocked-overlap ticks, `DamageSources.cramming()` applies 6 damage every 10 ticks while the player remains pinned. Successful separation or loss of overlap clears the timer. Ordinary touch is non-damaging.
+
+### Debug tool
+
+`TentacleSimulation.applyExternalImpulse` scales its current external impulse input by 3.5. At present the debug stick is the only caller. It still selects the exact OBB hit and injects velocity into adjacent chain nodes; it does not bypass the solver.
+
+### Aeronautics ship-body contact
+
+The Sable/SubLevel pass is the physical ship adapter. It uses each tentacle OBB to query the ship's stored block collision VoxelShapes, converts local shapes into world space through `logicalPose()`, corrects the chain at contact, and applies a point impulse through `ForceTotal.applyImpulseAtPoint` to the associated `RigidBodyHandle`.
+
+The impulse formula is now capped at 0.95 and uses a stronger base and penetration coefficient. This improves the physical response of actual Sable-backed ship SubLevels. It does not claim generic collision with unrelated physics-body types, non-block kinematic children, or independent moving objects. Relative linear/angular velocity and continuous collision detection remain future work.
+
+### Verification
+
+Implementation commits: `9a5c3e955d635c67bc7590504c9267a21732653c` and `429d161d0efd6c5d4aa2b8728e82d6d66553a818`. See `TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md` for the build state and owner test checklist. CI compilation is not runtime acceptance.
