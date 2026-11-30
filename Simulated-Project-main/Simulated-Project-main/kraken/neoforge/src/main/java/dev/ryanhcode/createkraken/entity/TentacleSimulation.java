@@ -55,8 +55,9 @@ public final class TentacleSimulation {
     private final Vec3[] restNodes;
     private final double[] restLengths;
     private final double[] restBendLengths;
-    private final double[] wrapAngleSteps;
-    private final double wrapNaturalRadius;
+    private final double wrapBaseHalfLength;
+    private final double wrapApexOffset;
+    private final double wrapApexHeight;
     private final Vec3[] positions;
     private final Vec3[] previousPositions;
     private final Vec3[] renderPreviousPositions;
@@ -71,30 +72,14 @@ public final class TentacleSimulation {
         final double sideA = this.restLengths[FIRST_WRAP_NODE];
         final double sideB = this.restLengths[FIRST_WRAP_NODE + 1];
         final double sideC = this.restLengths[FIRST_WRAP_NODE + 2];
-        final double semiPerimeter = (sideA + sideB + sideC) * 0.5;
-        final double areaSquared = semiPerimeter * (semiPerimeter - sideA)
-                * (semiPerimeter - sideB) * (semiPerimeter - sideC);
-        if (areaSquared > 1.0E-10) {
-            this.wrapNaturalRadius = sideA * sideB * sideC / (4.0 * Math.sqrt(areaSquared));
-            final double angleA = Math.acos(Mth.clamp(
-                    (sideB * sideB + sideC * sideC - sideA * sideA) / (2.0 * sideB * sideC),
-                    -1.0, 1.0
-            ));
-            final double angleB = Math.acos(Mth.clamp(
-                    (sideA * sideA + sideC * sideC - sideB * sideB) / (2.0 * sideA * sideC),
-                    -1.0, 1.0
-            ));
-            final double angleC = Math.PI - angleA - angleB;
-            this.wrapAngleSteps = new double[]{2.0 * angleA, 2.0 * angleB, 2.0 * angleC};
-        } else {
-            final double averageSide = (sideA + sideB + sideC) / 3.0;
-            this.wrapNaturalRadius = averageSide / Math.sqrt(3.0);
-            this.wrapAngleSteps = new double[]{
-                    Math.PI * 2.0 / 3.0,
-                    Math.PI * 2.0 / 3.0,
-                    Math.PI * 2.0 / 3.0
-            };
-        }
+        this.wrapBaseHalfLength = sideA * 0.5;
+        final double apexFromFirst = (sideA * sideA + sideC * sideC - sideB * sideB)
+                / (2.0 * sideA);
+        this.wrapApexOffset = apexFromFirst - this.wrapBaseHalfLength;
+        this.wrapApexHeight = Math.sqrt(Math.max(
+                0.0,
+                sideC * sideC - apexFromFirst * apexFromFirst
+        ));
 
         this.positions = this.restNodes.clone();
         this.previousPositions = this.restNodes.clone();
@@ -510,31 +495,12 @@ public final class TentacleSimulation {
                 this.getNode(FIRST_WRAP_NODE + 1, 1.0F),
                 worldRotation
         ));
-        final Vec3 sideMidpoint = first.add(second).scale(0.5);
-        final Vec3 targetCenter = targetBounds.getCenter();
-        Vec3 inward = new Vec3(
-                targetCenter.x - sideMidpoint.x,
-                0.0,
-                targetCenter.z - sideMidpoint.z
-        );
-        if (inward.lengthSqr() < 1.0E-8) {
-            inward = new Vec3(
-                    targetCenter.x - entity.getX(),
-                    0.0,
-                    targetCenter.z - entity.getZ()
-            );
-        }
-        if (inward.lengthSqr() < 1.0E-8) {
-            inward = new Vec3(1.0, 0.0, 0.0);
-        }
-        inward = inward.normalize();
-
-        final double supportRadius = Math.abs(inward.x) * targetBounds.getXsize() * 0.5
-                + Math.abs(inward.z) * targetBounds.getZsize() * 0.5;
+        final Vec3 supportMidpoint = first.add(second).scale(0.5);
+        final double supportClearance = Math.max(0.04, this.modelScale * 0.12);
         return new Vec3(
-                sideMidpoint.x + inward.x * supportRadius,
-                sideMidpoint.y,
-                sideMidpoint.z + inward.z * supportRadius
+                supportMidpoint.x,
+                supportMidpoint.y + targetBounds.getYsize() * 0.5 + supportClearance,
+                supportMidpoint.z
         );
     }
 
@@ -599,31 +565,27 @@ public final class TentacleSimulation {
         Vec3 towardBase = entity.position().subtract(center);
         towardBase = new Vec3(towardBase.x, 0.0, towardBase.z);
         if (towardBase.lengthSqr() < 1.0E-8) {
-            towardBase = new Vec3(1.0, 0.0, 0.0);
+            final double yaw = Math.toRadians(entity.getYRot());
+            towardBase = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
         }
         towardBase = towardBase.normalize();
+        final Vec3 supportAxis = new Vec3(-towardBase.z, 0.0, towardBase.x);
+        final double supportY = targetBounds.minY - this.modelScale * 0.08;
+        final double leftX = center.x - supportAxis.x * this.wrapBaseHalfLength;
+        final double leftZ = center.z - supportAxis.z * this.wrapBaseHalfLength;
+        final double rightX = center.x + supportAxis.x * this.wrapBaseHalfLength;
+        final double rightZ = center.z + supportAxis.z * this.wrapBaseHalfLength;
 
-        final double startAngle = Math.atan2(towardBase.z, towardBase.x);
-        final double winding = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
-        double angleOffset = 0.0;
-        for (int i = FIRST_WRAP_NODE; i < nodeIndex; i++) {
-            angleOffset += this.wrapAngleSteps[i - FIRST_WRAP_NODE];
-        }
-
-        final double targetSupportRadius = Math.hypot(
-                targetBounds.getXsize() * 0.5,
-                targetBounds.getZsize() * 0.5
-        );
-        final double radius = Math.max(
-                this.wrapNaturalRadius,
-                targetSupportRadius + this.modelScale * 0.10
-        );
-        final double angle = startAngle + winding * angleOffset;
-        return new Vec3(
-                center.x + Math.cos(angle) * radius,
-                center.y,
-                center.z + Math.sin(angle) * radius
-        );
+        return switch (nodeIndex) {
+            case FIRST_WRAP_NODE -> new Vec3(leftX, supportY, leftZ);
+            case FIRST_WRAP_NODE + 1 -> new Vec3(rightX, supportY, rightZ);
+            case FIRST_WRAP_NODE + 2 -> new Vec3(
+                    center.x + supportAxis.x * this.wrapApexOffset,
+                    supportY + this.wrapApexHeight,
+                    center.z + supportAxis.z * this.wrapApexOffset
+            );
+            default -> new Vec3(leftX, supportY, leftZ);
+        };
     }
 
     private static Vec3 clampLength(final Vec3 value, final double maximumLength) {
