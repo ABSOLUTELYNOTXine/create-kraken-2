@@ -366,3 +366,36 @@ This is ship-body interaction through Sable's physical SubLevels, not generic su
 ### Verification boundary
 
 Code commits: `9a5c3e955d635c67bc7590504c9267a21732653c` (solver/player response) and `429d161d0efd6c5d4aa2b8728e82d6d66553a818` (ship impulse). GitHub Actions run [#64](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548/artifacts/15338665957), ID `15338665957`. This confirms compilation and packaging only. Owner runtime testing is still required. Full record: `docs/create-kraken/TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
+
+## 24. Fix player collision timing and Sable world-space ship discovery
+
+The owner's runtime test found that the previous crush response could damage a pinned player, but ordinary player/tentacle collision did not reliably keep the player out of the tentacle. The physical ship adapter also failed to discover the ship in the owner's test.
+
+### Player collision
+
+The cause was tick ordering. Moving the player from `TentacleSimulation` during `TentacleEntity.tick()` happened before that player's own tick completed. The subsequent player movement could move the player back through the tentacle.
+
+Current implementation:
+- `TentaclePlayerCollisionEvents` handles `PlayerTickEvent.Post` on the logical server.
+- It gets tracked tentacles for the player's current level.
+- It tests the current player AABB against the 42 exact OBB parts and selects the deepest penetration.
+- It resolves the player after normal player movement with collision-aware `Player.move(MoverType.SELF, ...)`.
+- The tentacle chain remains one-way against players; player contact does not correct chain nodes.
+- Crush timing is tracked per player/per tentacle. It increments only if world collision blocks most of the outward movement and the player still overlaps after the move. Ten consecutive blocked-overlap ticks trigger 6 cramming damage, then another 6 every 10 ticks while still pinned.
+- The previous player/crush branch was removed from `TentacleSimulation.applyPendingEntityImpacts`; that method handles non-player pushable entities only.
+
+### Sable / Aeronautics ship lookup
+
+The old lookup used `Sable.HELPER.getContaining(level, worldPosition)`. In Sable this is a storage-plot lookup by chunk coordinates, not a query against a SubLevel's world-space collision bounds. That coordinate-space mismatch caused the ship query to return no containing SubLevel.
+
+The current query uses `Sable.HELPER.getAllIntersecting(level, BoundingBox3d)` with each tentacle OBB's world-space AABB. Sable's server helper delegates to `SubLevelPhysicsSystem.queryIntersecting`, which queries the actual SubLevel world bounds. The result is filtered to live `ServerSubLevel` instances. After discovery, the existing plot-local block storage mapping and `logicalPose()` transform are retained, then the contact impulse is applied to that SubLevel's `RigidBodyHandle`.
+
+This remains block-geometry contact for Sable-backed physical SubLevels. It does not yet cover arbitrary independent `ArbitraryPhysicsObject` instances or separately moving kinematic children. Relative ship velocity response and continuous collision detection remain future work.
+
+### Build and verification
+
+Current code HEAD: `90270e3f430619c976337f76eb97c5ee83747e11`.
+
+**BUILD SUCCESSFUL.** GitHub Actions workflow [#68](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783/artifacts/15338594964), ID `15338594964`. Artifact ZIP SHA-256: `ab00cd6708fa3f924b656d4013c964a08a58308b24f12602621527a2b62dde7f`. Mod JAR SHA-256: `ac6ee9b7fbceff225bb2ca49566b0f7bbd6bcb5dd1863f4e3858f0328d31cc31`. CI confirms compile and packaging only, not Minecraft runtime acceptance.
+
+Owner runtime approval is still pending. See `docs/create-kraken/TEST_REPORT_011_PLAYER_COLLISION_SABLE_WORLD_QUERY.md`.
