@@ -6,8 +6,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -53,7 +51,6 @@ public final class TentacleSimulation {
     private final Vec3[] previousPositions = REST_NODES.clone();
     private final Vec3[] renderPreviousPositions = REST_NODES.clone();
     private final Map<Entity, EntityImpact> pendingEntityImpacts = new IdentityHashMap<>();
-    private final Map<Player, Integer> crushingPlayerTicks = new IdentityHashMap<>();
 
     public void tick(final TentacleEntity entity) {
         final long seed = entity.getUUID().getLeastSignificantBits();
@@ -87,7 +84,7 @@ public final class TentacleSimulation {
         }
 
         this.pinBase();
-        this.applyPendingEntityImpacts(entity);
+        this.applyPendingEntityImpacts();
     }
 
     private void integrate(
@@ -231,9 +228,7 @@ public final class TentacleSimulation {
         }
     }
 
-    private void applyPendingEntityImpacts(final TentacleEntity tentacle) {
-        final Map<Player, Integer> activeCrushes = new IdentityHashMap<>();
-
+    private void applyPendingEntityImpacts() {
         for (final Map.Entry<Entity, EntityImpact> entry : this.pendingEntityImpacts.entrySet()) {
             final Entity target = entry.getKey();
             if (!target.isAlive() || target.isRemoved()) {
@@ -242,41 +237,6 @@ public final class TentacleSimulation {
 
             final EntityImpact impact = entry.getValue();
             final Vec3 pushDirection = impact.normal().scale(-1.0);
-
-            if (target instanceof Player player) {
-                final double separationDistance = Mth.clamp(
-                        impact.penetrationDepth() + 0.025,
-                        0.04,
-                        0.45
-                );
-                final Vec3 beforeMove = player.position();
-                player.move(MoverType.SELF, pushDirection.scale(separationDistance));
-                final double actualSeparation = player.position().subtract(beforeMove).dot(pushDirection);
-                final boolean movementBlocked = actualSeparation < separationDistance * 0.65;
-                final boolean stillOverlapping = SegmentCollisionRig.instance()
-                        .intersects(tentacle, player.getBoundingBox());
-
-                if (movementBlocked && stillOverlapping) {
-                    final int crushTicks = this.crushingPlayerTicks.getOrDefault(player, 0) + 1;
-                    activeCrushes.put(player, crushTicks);
-                    if (crushTicks >= 10 && crushTicks % 10 == 0) {
-                        player.hurt(player.damageSources().cramming(), 6.0F);
-                    }
-                }
-
-                final double strength = Mth.clamp(
-                        0.24 + impact.penetrationDepth() * 0.45,
-                        0.24,
-                        0.46
-                );
-                player.push(
-                        pushDirection.x * strength,
-                        pushDirection.y * strength,
-                        pushDirection.z * strength
-                );
-                continue;
-            }
-
             final double strength = Mth.clamp(
                     0.10 + impact.penetrationDepth() * 0.30,
                     0.10,
@@ -289,8 +249,6 @@ public final class TentacleSimulation {
             );
         }
 
-        this.crushingPlayerTicks.clear();
-        this.crushingPlayerTicks.putAll(activeCrushes);
         this.pendingEntityImpacts.clear();
     }
 
