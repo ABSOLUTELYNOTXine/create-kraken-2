@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,8 +24,16 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class TentacleEntity extends Entity {
-    private static final float TARGET_YAW_FOLLOW_FACTOR = 0.36F;
+    private static final float TARGET_YAW_FOLLOW_FACTOR = 0.08F;
     private static final float MAX_TARGET_YAW_STEP = 30.0F;
+    private static final EntityDataAccessor<Boolean> CAPTURE_PASSENGER_LOCK =
+            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Double> CAPTURE_PASSENGER_X =
+            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> CAPTURE_PASSENGER_Y =
+            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> CAPTURE_PASSENGER_Z =
+            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.DOUBLE);
     private static final float SEARCH_BASE_TURN_SPEED = 0.12F;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
@@ -52,6 +61,10 @@ public final class TentacleEntity extends Entity {
     @Override
     protected void defineSynchedData(final SynchedEntityData.Builder builder) {
         builder.define(CHAIN_STATE, new TentacleSimulation(TentacleModelScale.BIG_SCALE).writeSyncState());
+        builder.define(CAPTURE_PASSENGER_LOCK, false);
+        builder.define(CAPTURE_PASSENGER_X, 0.0);
+        builder.define(CAPTURE_PASSENGER_Y, 0.0);
+        builder.define(CAPTURE_PASSENGER_Z, 0.0);
     }
 
     @Override
@@ -100,6 +113,27 @@ public final class TentacleEntity extends Entity {
                 MAX_TARGET_YAW_STEP
         );
         this.setYRot(currentYaw + yawDifference * TARGET_YAW_FOLLOW_FACTOR);
+    }
+
+    @Override
+    protected boolean canAddPassenger(final Entity passenger) {
+        return passenger instanceof Player && this.getPassengers().isEmpty();
+    }
+
+    @Override
+    public Vec3 getPassengerRidingPosition(final Entity passenger) {
+        if (passenger instanceof Player && this.isCapturePassengerLocked()) {
+            return this.getCapturePassengerAnchor();
+        }
+        return super.getPassengerRidingPosition(passenger);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
+        if (passenger instanceof Player && this.hasPassenger(passenger)) {
+            return this.getCapturePassengerAnchor();
+        }
+        return super.getDismountLocationForPassenger(passenger);
     }
 
     @Override
@@ -193,6 +227,31 @@ public final class TentacleEntity extends Entity {
                     0.88F + this.getRandom().nextFloat() * 0.24F
             );
         }
+    }
+
+    public void setCapturePassengerLocked(final boolean locked) {
+        this.entityData.set(CAPTURE_PASSENGER_LOCK, locked);
+    }
+
+    public boolean isCapturePassengerLocked() {
+        return this.entityData.get(CAPTURE_PASSENGER_LOCK);
+    }
+
+    public void setCapturePassengerAnchor(final Vec3 position) {
+        if (position == null) {
+            return;
+        }
+        this.entityData.set(CAPTURE_PASSENGER_X, position.x);
+        this.entityData.set(CAPTURE_PASSENGER_Y, position.y);
+        this.entityData.set(CAPTURE_PASSENGER_Z, position.z);
+    }
+
+    public Vec3 getCapturePassengerAnchor() {
+        return new Vec3(
+                this.entityData.get(CAPTURE_PASSENGER_X),
+                this.entityData.get(CAPTURE_PASSENGER_Y),
+                this.entityData.get(CAPTURE_PASSENGER_Z)
+        );
     }
 
     public float getModelScale() { return this.modelScale; }
