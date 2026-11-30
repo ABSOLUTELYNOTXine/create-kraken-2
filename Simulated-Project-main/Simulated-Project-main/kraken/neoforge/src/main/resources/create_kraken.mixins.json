@@ -4,7 +4,8 @@
   "package": "dev.ryanhcode.createkraken.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "EntityPlayerCollisionMixin"
+    "EntityPlayerCollisionMixin",
+    "ServerPlayerCaptureMixin"
   ],
   "injectors": {
     "defaultRequire": 1
