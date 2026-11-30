@@ -134,7 +134,7 @@ public final class TentacleSimulation {
 
             for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
                 this.solveDistanceConstraints(deltaTime, distanceLambdas);
-                this.solveBendConstraints(deltaTime, bendLambdas);
+                this.solveBendConstraints(deltaTime, bendLambdas, wrapProgress);
 
                 if (iteration == 1 || iteration == 3 || iteration == SOLVER_ITERATIONS - 1) {
                     SegmentCollisionRig.instance().resolveBlockContacts(entity, this);
@@ -249,9 +249,17 @@ public final class TentacleSimulation {
         }
     }
 
-    private void solveBendConstraints(final double deltaTime, final double[] lambdas) {
+    private void solveBendConstraints(
+            final double deltaTime,
+            final double[] lambdas,
+            final double wrapProgress
+    ) {
         for (int i = 0; i < SEGMENT_COUNT - 1; i++) {
-            this.solveConstraint(i, i + 2, this.restBendLengths[i], BEND_COMPLIANCE, deltaTime, lambdas, i);
+            final double gripRelease = i >= FIRST_WRAP_NODE - 1
+                    ? Mth.clamp(wrapProgress, 0.0, 1.0)
+                    : 0.0;
+            final double compliance = BEND_COMPLIANCE + gripRelease * 2.0;
+            this.solveConstraint(i, i + 2, this.restBendLengths[i], compliance, deltaTime, lambdas, i);
         }
     }
 
@@ -576,35 +584,29 @@ public final class TentacleSimulation {
             final int nodeIndex
     ) {
         final Vec3 center = targetBounds.getCenter();
-        Vec3 rootDirection = entity.position().subtract(center);
-        rootDirection = new Vec3(rootDirection.x, 0.0, rootDirection.z);
-        if (rootDirection.lengthSqr() < 1.0E-8) rootDirection = new Vec3(1.0, 0.0, 0.0);
-
-        final double startAngle = Math.atan2(rootDirection.z, rootDirection.x);
-        final double direction = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
-
-        final double targetRadius = Math.hypot(targetBounds.getXsize() * 0.5, targetBounds.getZsize() * 0.5)
-                + this.modelScale * 0.20;
-        final double radius = Math.max(this.wrapNaturalRadius, targetRadius);
-        double angleOffset = 0.0;
-        for (int i = FIRST_WRAP_NODE; i < nodeIndex; i++) {
-            final double angleStep;
-            if (radius <= this.wrapNaturalRadius + 1.0E-5) {
-                angleStep = this.wrapAngleSteps[i - FIRST_WRAP_NODE];
-            } else {
-                final double ratio = Mth.clamp(this.restLengths[i] / (2.0 * radius), 0.0, 1.0);
-                angleStep = 2.0 * Math.asin(ratio);
-            }
-            angleOffset += angleStep;
+        Vec3 towardBase = entity.position().subtract(center);
+        towardBase = new Vec3(towardBase.x, 0.0, towardBase.z);
+        if (towardBase.lengthSqr() < 1.0E-8) {
+            towardBase = new Vec3(1.0, 0.0, 0.0);
         }
+        towardBase = towardBase.normalize();
 
-        final double verticalAmplitude = Math.min(targetBounds.getYsize() * 0.16, this.modelScale * 0.22);
-        final double xzAngle = startAngle + direction * angleOffset;
-        final double y = center.y + Math.sin(angleOffset) * verticalAmplitude;
+        final double startAngle = Math.atan2(towardBase.z, towardBase.x);
+        final double winding = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
+        final int vertex = Math.floorMod(nodeIndex - FIRST_WRAP_NODE, 3);
+        final double angle = startAngle + winding * vertex * (Math.PI * 2.0 / 3.0);
+
+        // The triangle's inradius encloses the player's half-width plus the limb's
+        // inner half-thickness; the three physical links remain at their model lengths.
+        final double bodyHalfWidth = Math.max(targetBounds.getXsize(), targetBounds.getZsize()) * 0.5;
+        final double limbHalfThickness = this.modelScale * 0.14;
+        final double inRadius = bodyHalfWidth + limbHalfThickness + 0.035;
+        final double radius = Math.max(this.wrapNaturalRadius, inRadius * 2.0);
+
         return new Vec3(
-                center.x + Math.cos(xzAngle) * radius,
-                y,
-                center.z + Math.sin(xzAngle) * radius
+                center.x + Math.cos(angle) * radius,
+                center.y,
+                center.z + Math.sin(angle) * radius
         );
     }
 

@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Iterator;
@@ -26,6 +27,11 @@ public final class TentacleCaptureManager {
         if (existing != null) {
             return existing.holder() == holder;
         }
+        if (target instanceof Player) {
+            if (target.isPassenger() || !holder.getPassengers().isEmpty() || !target.startRiding(holder, true)) {
+                return false;
+            }
+        }
         CAPTURED.put(target, new CaptureData(holder, target.position()));
         target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
@@ -41,6 +47,18 @@ public final class TentacleCaptureManager {
         if (data != null && data.holder() == holder && desiredPosition != null) {
             data.desiredPosition = desiredPosition;
         }
+    }
+
+    public static Vec3 positionForRider(final LivingEntity target, final TentacleEntity holder) {
+        final CaptureData capture = getCaptureData(target);
+        if (capture != null && capture.holder() == holder) {
+            return capture.desiredPosition;
+        }
+        final ThrowData thrown = getThrowData(target);
+        if (thrown != null && thrown.holder() == holder) {
+            return target.position().add(thrown.velocity);
+        }
+        return null;
     }
 
     public static Vec3 movementForMove(final LivingEntity target, final Vec3 requestedMovement) {
@@ -101,6 +119,10 @@ public final class TentacleCaptureManager {
         if (thrown.remainingTicks <= 0
                 || thrown.velocity.horizontalDistanceSqr() < 0.0025 && Math.abs(thrown.velocity.y) < 0.05) {
             THROWN.remove(target);
+            if (target.getVehicle() == thrown.holder()) {
+                target.stopRiding();
+            }
+            target.setDeltaMovement(Vec3.ZERO);
         }
     }
 
@@ -122,6 +144,9 @@ public final class TentacleCaptureManager {
             return;
         }
         CAPTURED.remove(target);
+        if (target.getVehicle() == holder) {
+            target.stopRiding();
+        }
         if (target.isAlive() && !target.isRemoved()) {
             target.setDeltaMovement(velocity);
             target.hurtMarked = true;
@@ -140,7 +165,7 @@ public final class TentacleCaptureManager {
             return;
         }
         CAPTURED.remove(target);
-        THROWN.put(target, new ThrowData(velocity, durationTicks));
+        THROWN.put(target, new ThrowData(holder, velocity, durationTicks));
         target.setDeltaMovement(velocity);
         target.hurtMarked = true;
         target.hasImpulse = true;
@@ -156,7 +181,26 @@ public final class TentacleCaptureManager {
             if (entry.getValue().holder() == holder) {
                 final LivingEntity target = entry.getKey();
                 iterator.remove();
-                if (target != null && target.isAlive() && !target.isRemoved()) {
+                if (target != null) {
+                    if (target.getVehicle() == holder) {
+                        target.stopRiding();
+                    }
+                    if (target.isAlive() && !target.isRemoved()) {
+                        target.setDeltaMovement(Vec3.ZERO);
+                        target.hurtMarked = true;
+                    }
+                }
+            }
+        }
+
+        final Iterator<Map.Entry<LivingEntity, ThrowData>> thrownIterator = THROWN.entrySet().iterator();
+        while (thrownIterator.hasNext()) {
+            final Map.Entry<LivingEntity, ThrowData> entry = thrownIterator.next();
+            if (entry.getValue().holder() == holder) {
+                final LivingEntity target = entry.getKey();
+                thrownIterator.remove();
+                if (target != null && target.getVehicle() == holder) {
+                    target.stopRiding();
                     target.setDeltaMovement(Vec3.ZERO);
                     target.hurtMarked = true;
                 }
@@ -217,6 +261,7 @@ public final class TentacleCaptureManager {
     }
 
     private static final class ThrowData {
+        private final TentacleEntity holder;
         private Vec3 velocity;
         private Vec3 lastMovementStart = Vec3.ZERO;
         private Vec3 lastRequestedMovement = Vec3.ZERO;
@@ -224,9 +269,14 @@ public final class TentacleCaptureManager {
         private int lastMovementTick = Integer.MIN_VALUE;
         private int lastUpdateTick = Integer.MIN_VALUE;
 
-        private ThrowData(final Vec3 velocity, final int durationTicks) {
+        private ThrowData(final TentacleEntity holder, final Vec3 velocity, final int durationTicks) {
+            this.holder = holder;
             this.velocity = velocity;
             this.remainingTicks = durationTicks;
+        }
+
+        private TentacleEntity holder() {
+            return this.holder;
         }
     }
 }
