@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -18,16 +19,17 @@ public final class TentacleSimulation {
     public static final int SEGMENT_COUNT = 10;
 
     private static final int SUBSTEPS = 4;
-    private static final int SOLVER_ITERATIONS = 8;
+    private static final int SOLVER_ITERATIONS = 10;
     private static final double GRAVITY = 0.08;
     private static final double AIR_DAMPING = 0.995;
     private static final double WATER_DAMPING = 0.93;
     private static final double WATER_GRAVITY_SCALE = 0.18;
-    private static final double DISTANCE_COMPLIANCE = 0.0005;
-    private static final double BEND_COMPLIANCE = 0.035;
-    private static final double IDLE_MUSCLE_STRENGTH = 0.018;
+    private static final double DISTANCE_COMPLIANCE = 0.0004;
+    private static final double BEND_COMPLIANCE = 0.025;
+    private static final double IDLE_MUSCLE_STRENGTH = 0.024;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
+    private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
 
     private static final double[][] MODEL_PIVOTS = {
             {0.0, -20.0, 2.0},
@@ -51,6 +53,7 @@ public final class TentacleSimulation {
     private final Vec3[] previousPositions = REST_NODES.clone();
     private final Vec3[] renderPreviousPositions = REST_NODES.clone();
     private final Map<Entity, EntityImpact> pendingEntityImpacts = new IdentityHashMap<>();
+    private final Map<Player, Integer> crushingPlayerTicks = new IdentityHashMap<>();
 
     public void tick(final TentacleEntity entity) {
         final long seed = entity.getUUID().getLeastSignificantBits();
@@ -84,7 +87,7 @@ public final class TentacleSimulation {
         }
 
         this.pinBase();
-        this.applyPendingEntityImpacts();
+        this.applyPendingEntityImpacts(entity);
     }
 
     private void integrate(
@@ -206,7 +209,7 @@ public final class TentacleSimulation {
 
         final Quaternionf worldToLocal = new Quaternionf()
                 .rotationY((float) Math.toRadians(entityYaw));
-        final Vec3 localImpulse = rotate(worldImpulse, worldToLocal);
+        final Vec3 localImpulse = rotate(worldImpulse.scale(EXTERNAL_IMPULSE_MULTIPLIER), worldToLocal);
 
         if (segmentIndex == 0) {
             this.applyNodeVelocityImpulse(1, localImpulse);
@@ -228,7 +231,9 @@ public final class TentacleSimulation {
         }
     }
 
-    private void applyPendingEntityImpacts() {
+    private void applyPendingEntityImpacts(final TentacleEntity tentacle) {
+        final Map<Player, Integer> activeCrushes = new IdentityHashMap<>();
+
         for (final Map.Entry<Entity, EntityImpact> entry : this.pendingEntityImpacts.entrySet()) {
             final Entity target = entry.getKey();
             if (!target.isAlive() || target.isRemoved()) {
@@ -237,9 +242,46 @@ public final class TentacleSimulation {
 
             final EntityImpact impact = entry.getValue();
             final Vec3 pushDirection = impact.normal().scale(-1.0);
-            final double strength = target instanceof Player
-                    ? Mth.clamp(0.24 + impact.penetrationDepth() * 0.45, 0.24, 0.46)
-                    : Mth.clamp(0.10 + impact.penetrationDepth() * 0.30, 0.10, 0.28);
+
+            if (target instanceof Player player) {
+                final double separationDistance = Mth.clamp(
+                        impact.penetrationDepth() + 0.025,
+                        0.04,
+                        0.45
+                );
+                final Vec3 beforeMove = player.position();
+                player.move(MoverType.SELF, pushDirection.scale(separationDistance));
+                final double actualSeparation = player.position().subtract(beforeMove).dot(pushDirection);
+                final boolean movementBlocked = actualSeparation < separationDistance * 0.65;
+                final boolean stillOverlapping = SegmentCollisionRig.instance()
+                        .intersects(tentacle, player.getBoundingBox());
+
+                if (movementBlocked && stillOverlapping) {
+                    final int crushTicks = this.crushingPlayerTicks.getOrDefault(player, 0) + 1;
+                    activeCrushes.put(player, crushTicks);
+                    if (crushTicks >= 10 && crushTicks % 10 == 0) {
+                        player.hurt(player.damageSources().cramming(), 6.0F);
+                    }
+                }
+
+                final double strength = Mth.clamp(
+                        0.24 + impact.penetrationDepth() * 0.45,
+                        0.24,
+                        0.46
+                );
+                player.push(
+                        pushDirection.x * strength,
+                        pushDirection.y * strength,
+                        pushDirection.z * strength
+                );
+                continue;
+            }
+
+            final double strength = Mth.clamp(
+                    0.10 + impact.penetrationDepth() * 0.30,
+                    0.10,
+                    0.28
+            );
             target.push(
                     pushDirection.x * strength,
                     pushDirection.y * strength,
@@ -247,6 +289,8 @@ public final class TentacleSimulation {
             );
         }
 
+        this.crushingPlayerTicks.clear();
+        this.crushingPlayerTicks.putAll(activeCrushes);
         this.pendingEntityImpacts.clear();
     }
 
