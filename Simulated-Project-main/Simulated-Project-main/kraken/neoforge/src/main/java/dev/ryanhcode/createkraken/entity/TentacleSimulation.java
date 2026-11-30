@@ -474,8 +474,8 @@ public final class TentacleSimulation {
         for (int i = 0; i <= SEGMENT_COUNT; i++) {
             result[i] = new Vec3(
                     (MODEL_PIVOTS[i][0] - baseX) / 16.0 * modelScale,
-                    (MODEL_PIVOTS[i][1] - baseY) / 16.0 * TentacleModelScale.MODEL_SCALE,
-                    (MODEL_PIVOTS[i][2] - baseZ) / 16.0 * TentacleModelScale.MODEL_SCALE
+                    (MODEL_PIVOTS[i][1] - baseY) / 16.0 * modelScale,
+                    (MODEL_PIVOTS[i][2] - baseZ) / 16.0 * modelScale
             );
         }
 

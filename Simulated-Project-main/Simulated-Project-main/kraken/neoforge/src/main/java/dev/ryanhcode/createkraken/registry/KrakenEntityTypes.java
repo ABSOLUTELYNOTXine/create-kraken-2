@@ -30,7 +30,7 @@ public final class KrakenEntityTypes {
             final float height
     ) {
         return ENTITY_TYPES.register(id, () -> EntityType.Builder
-                .of((type, level) -> new TentacleEntity(type, level, scale), MobCategory.MISC)
+                .<TentacleEntity>of((type, level) -> new TentacleEntity(type, level, scale), MobCategory.MISC)
                 .sized(width, height)
                 .clientTrackingRange(16)
                 .updateInterval(3)
