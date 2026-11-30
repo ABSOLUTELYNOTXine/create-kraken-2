@@ -191,12 +191,14 @@ public final class SegmentCollisionRig {
                 }
 
                 final Penetration contact = penetration.get();
-                final ContactCandidate segmentPrevious = deepestBySegment.get(hitbox.segmentIndex());
-                if (segmentPrevious == null || contact.depth() > segmentPrevious.penetrationDepth()) {
-                    deepestBySegment.put(
-                            hitbox.segmentIndex(),
-                            new ContactCandidate(contact.normal(), contact.depth())
-                    );
+                if (!(target instanceof Player)) {
+                    final ContactCandidate segmentPrevious = deepestBySegment.get(hitbox.segmentIndex());
+                    if (segmentPrevious == null || contact.depth() > segmentPrevious.penetrationDepth()) {
+                        deepestBySegment.put(
+                                hitbox.segmentIndex(),
+                                new ContactCandidate(contact.normal(), contact.depth())
+                        );
+                    }
                 }
 
                 final ContactCandidate entityPrevious = deepestByEntity.get(target);
