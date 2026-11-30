@@ -484,3 +484,5 @@ The current solver was tuned to feel firmer without becoming a straight rod:
 Player collision is now intentionally one-way. Player overlap is still detected by the 42 OBB rig, but Player contacts are excluded from chain-node correction. The player receives a stronger bounded push away from the tentacle. This means a player cannot shove the tentacle away simply by walking into it. Non-player pushable entities retain their existing two-way response, pending a separate physical-object interaction design.
 
 This is a tuning pass, not runtime-approved physics. Build success confirms compilation and packaging only. Owner testing must judge whether the chain now feels like a living tentacle rather than cotton or a rigid bar.
+
+Build verification: **BUILD SUCCESSFUL**, commit `2d20847d68734a6c2c69c4dccd1b9e127b05bc9d`, workflow [46328837118](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46328837118), artifact `15337425454`. Full runtime checklist: `TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`.
