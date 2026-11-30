@@ -450,3 +450,18 @@ Code HEAD: `dce66ea3b82fddfdbfd19c2192e907a27d36dc25`.
 **BUILD SUCCESSFUL.** GitHub Actions workflow [#75](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185/artifacts/15339602384), ID `15339602384`. Artifact ZIP SHA-256: `99c91a1fce7d509c44ee0671fb0cde93367f1ae711e85ec73147e57e6c4357a4`. Mod JAR SHA-256: `7d3c8ad15dbdd7ababb47d21c0ce9651fe84f0bf1ac2db02fe750a0aa6cb46c4`. CI confirms compile and packaging only; Minecraft runtime behavior is not verified.
 
 Owner runtime diagnosis is pending. See `docs/create-kraken/TEST_REPORT_012_COLLISION_PIPELINE_DIAGNOSTICS.md`.
+
+
+## 26. Sable plot-storage lookup correction and player response diagnostics
+
+The Build #75 runtime log confirmed player SAT overlap, but it did not record the result of the player separation attempt. Build #77 adds `separationPasses`, `blockedPasses`, `movedDistance`, `actualSeparation` and `remainingPenetration` to the collision probe. These are diagnostics only; player collision behavior and solver tuning are unchanged.
+
+The same log found a Sable SubLevel and tested hundreds of block positions, but every retrieved collision shape was empty. Source inspection found that `toLocalBounds` already returns SubLevel plot-storage coordinates through the inverse logical pose. The old follow-up `toStoragePosition` then called `LevelPlot.toGlobal` a second time, applying the plot offset twice. The extra conversion has been removed. The resolver now reads the block state directly at the already-transformed `blockPos`.
+
+The coordinate fix is code-committed at `42cedb7cdfcaeca9f3959d8e64f3691abdf143a2`. Player outcome diagnostics are at `2efb5cb11679dca0d6d58e356ebc13e8e27fa168`.
+
+Build #77: [GitHub Actions](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46430248788), successful; artifact ID `15382968551`. The build verifies compilation and packaging only. The next Minecraft runtime log must confirm that ship `nonEmptyBlockShapes` becomes nonzero and establish whether player separation actually moves the player clear.
+
+Important environment note: the project currently builds against NeoForge 21.1.247 and Sable 2.0.4-37, while the inspected runtime log used NeoForge 21.1.252 and Sable 2.0.6. Do not silently treat those environments as identical.
+
+Full findings and next checks: `docs/create-kraken/TEST_REPORT_013_SABLE_PLOT_STORAGE_COORDINATES.md`.
