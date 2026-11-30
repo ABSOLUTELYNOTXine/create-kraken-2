@@ -18,6 +18,7 @@ import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
@@ -249,8 +250,13 @@ public final class SegmentCollisionRig {
 
             for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
                 final BlockPos blockPos = mutablePos.immutable();
-                final BlockState state = subLevel.getBlockState(blockPos);
-                final VoxelShape shape = state.getCollisionShape(subLevel, blockPos, CollisionContext.empty());
+                final BlockPos storagePos = toStoragePosition(subLevel, blockPos);
+                final BlockState state = subLevel.getLevel().getBlockState(storagePos);
+                final VoxelShape shape = state.getCollisionShape(
+                        subLevel.getLevel(),
+                        storagePos,
+                        CollisionContext.empty()
+                );
                 if (shape.isEmpty()) {
                     continue;
                 }
@@ -454,6 +460,18 @@ public final class SegmentCollisionRig {
         }
 
         return null;
+    }
+
+    private static BlockPos toStoragePosition(
+            final ServerSubLevel subLevel,
+            final BlockPos localPosition
+    ) {
+        final ChunkPos globalChunk = subLevel.getPlot().toGlobal(new ChunkPos(localPosition));
+        return new BlockPos(
+                globalChunk.getMinBlockX() + (localPosition.getX() & 15),
+                localPosition.getY(),
+                globalChunk.getMinBlockZ() + (localPosition.getZ() & 15)
+        );
     }
 
     private static AABB toLocalBounds(final ServerSubLevel subLevel, final AABB worldBounds) {
