@@ -5,15 +5,18 @@ import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.TentaclePhysicsHandler;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
@@ -21,13 +24,20 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
 @Mixin(Entity.class)
 public abstract class EntityPlayerCollisionMixin {
     @Unique
-    private static final Map<Player, Integer> LAST_PLAYER_PROBE_TICK = new WeakHashMap<>();
+    private static final int CREATE_KRAKEN$MAX_SAT_CORRECTION_PASSES = 4;
+    @Unique
+    private static final double CREATE_KRAKEN$SAT_CORRECTION_EPSILON = 1.0E-4;
+    @Unique
+    private static final Map<Player, Integer> CREATE_KRAKEN$LAST_PLAYER_COLLIDER_PROBE_TICK = new WeakHashMap<>();
+    @Unique
+    private static final Map<Player, Integer> CREATE_KRAKEN$LAST_PLAYER_SAT_PROBE_TICK = new WeakHashMap<>();
 
     @Inject(method = "collectColliders", at = @At("RETURN"), cancellable = true, remap = false)
     private static void create_kraken$addTentacleColliders(
@@ -41,12 +51,10 @@ public abstract class EntityPlayerCollisionMixin {
             return;
         }
 
-        final Set<TentacleEntity> tentacles = Collections.newSetFromMap(new IdentityHashMap<>());
-        tentacles.addAll(TentaclePhysicsHandler.getTracked(level));
-        tentacles.addAll(level.getEntitiesOfClass(
-                TentacleEntity.class,
+        final Set<TentacleEntity> tentacles = create_kraken$findTentacles(
+                player,
                 movementBounds.inflate(40.0)
-        ));
+        );
         if (tentacles.isEmpty()) {
             return;
         }
@@ -75,8 +83,11 @@ public abstract class EntityPlayerCollisionMixin {
         if (addedShapes > 0) {
             cir.setReturnValue(collisions);
             if (!level.isClientSide && player.tickCount % 20 == 0
-                    && LAST_PLAYER_PROBE_TICK.getOrDefault(player, Integer.MIN_VALUE) != player.tickCount) {
-                LAST_PLAYER_PROBE_TICK.put(player, player.tickCount);
+                    && CREATE_KRAKEN$LAST_PLAYER_COLLIDER_PROBE_TICK.getOrDefault(
+                    player,
+                    Integer.MIN_VALUE
+            ) != player.tickCount) {
+                CREATE_KRAKEN$LAST_PLAYER_COLLIDER_PROBE_TICK.put(player, player.tickCount);
                 CreateKraken.LOGGER.info(
                         "[Create Kraken player collision shapes] player={} nearbyTentacles={} addedVoxelShapes={} movementBounds={}",
                         player.getGameProfile().getName(),
@@ -86,5 +97,152 @@ public abstract class EntityPlayerCollisionMixin {
                 );
             }
         }
+    }
+
+    @Inject(method = "move", at = @At("TAIL"), remap = false)
+    private void create_kraken$resolveTentacleCornerPenetration(
+            final MoverType moverType,
+            final Vec3 requestedMovement,
+            final CallbackInfo ci
+    ) {
+        final Entity movedEntity = (Entity) (Object) this;
+        if (!(movedEntity instanceof Player player) || !player.isAlive() || player.isSpectator()) {
+            return;
+        }
+
+        final Level level = player.level();
+        final Set<TentacleEntity> tentacles = create_kraken$findTentacles(
+                player,
+                player.getBoundingBox().inflate(40.0)
+        );
+        if (tentacles.isEmpty()) {
+            return;
+        }
+
+        final SegmentCollisionRig rig = SegmentCollisionRig.instance();
+        int correctionPasses = 0;
+        int blockedCandidates = 0;
+        double correctionDistance = 0.0;
+
+        for (int pass = 0; pass < CREATE_KRAKEN$MAX_SAT_CORRECTION_PASSES; pass++) {
+            final AABB playerBounds = player.getBoundingBox();
+            PenetrationCorrection bestCorrection = null;
+
+            for (final TentacleEntity tentacle : tentacles) {
+                if (tentacle.isRemoved() || !tentacle.isAlive()) {
+                    continue;
+                }
+
+                for (final SegmentCollisionRig.WorldHitbox hitbox : rig.transform(tentacle, 1.0F)) {
+                    if (!hitbox.bounds().intersects(playerBounds)) {
+                        continue;
+                    }
+
+                    final Optional<SegmentCollisionRig.Penetration> overlap =
+                            hitbox.penetration(playerBounds);
+                    if (overlap.isEmpty()
+                            || overlap.get().depth() <= CREATE_KRAKEN$SAT_CORRECTION_EPSILON) {
+                        continue;
+                    }
+
+                    // The SAT normal points from the player toward the hitbox; move in the opposite direction.
+                    final Vec3 outward = overlap.get().normal().scale(
+                            -(overlap.get().depth() + CREATE_KRAKEN$SAT_CORRECTION_EPSILON)
+                    );
+                    final AABB candidateBounds = playerBounds.move(outward);
+                    if (!level.noCollision(player, candidateBounds)) {
+                        blockedCandidates++;
+                        continue;
+                    }
+
+                    if (bestCorrection == null
+                            || overlap.get().depth() > bestCorrection.depth()) {
+                        bestCorrection = new PenetrationCorrection(
+                                overlap.get().normal(),
+                                outward,
+                                overlap.get().depth()
+                        );
+                    }
+                }
+            }
+
+            if (bestCorrection == null) {
+                break;
+            }
+
+            player.setPos(
+                    player.getX() + bestCorrection.offset().x,
+                    player.getY() + bestCorrection.offset().y,
+                    player.getZ() + bestCorrection.offset().z
+            );
+
+            final Vec3 velocity = player.getDeltaMovement();
+            final double velocityIntoHitbox = velocity.dot(bestCorrection.normal());
+            if (velocityIntoHitbox > 0.0) {
+                player.setDeltaMovement(
+                        velocity.subtract(bestCorrection.normal().scale(velocityIntoHitbox))
+                );
+            }
+
+            correctionPasses++;
+            correctionDistance += bestCorrection.offset().length();
+        }
+
+        if (!level.isClientSide && player.tickCount % 20 == 0
+                && CREATE_KRAKEN$LAST_PLAYER_SAT_PROBE_TICK.getOrDefault(
+                player,
+                Integer.MIN_VALUE
+        ) != player.tickCount) {
+            CREATE_KRAKEN$LAST_PLAYER_SAT_PROBE_TICK.put(player, player.tickCount);
+            final int remainingContacts = create_kraken$countPlayerOverlaps(player, tentacles, rig);
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken player SAT resolver] player={} nearbyTentacles={} correctionPasses={} blockedCandidates={} correctionDistance={} remainingContacts={}",
+                    player.getGameProfile().getName(),
+                    tentacles.size(),
+                    correctionPasses,
+                    blockedCandidates,
+                    correctionDistance,
+                    remainingContacts
+            );
+        }
+    }
+
+    @Unique
+    private static Set<TentacleEntity> create_kraken$findTentacles(
+            final Player player,
+            final AABB searchBounds
+    ) {
+        final Set<TentacleEntity> tentacles = Collections.newSetFromMap(new IdentityHashMap<>());
+        tentacles.addAll(TentaclePhysicsHandler.getTracked(player.level()));
+        tentacles.addAll(player.level().getEntitiesOfClass(TentacleEntity.class, searchBounds));
+        return tentacles;
+    }
+
+    @Unique
+    private static int create_kraken$countPlayerOverlaps(
+            final Player player,
+            final Set<TentacleEntity> tentacles,
+            final SegmentCollisionRig rig
+    ) {
+        final AABB playerBounds = player.getBoundingBox();
+        int contacts = 0;
+
+        for (final TentacleEntity tentacle : tentacles) {
+            if (tentacle.isRemoved() || !tentacle.isAlive()) {
+                continue;
+            }
+            for (final SegmentCollisionRig.WorldHitbox hitbox : rig.transform(tentacle, 1.0F)) {
+                if (hitbox.bounds().intersects(playerBounds)
+                        && hitbox.penetration(playerBounds).isPresent()) {
+                    contacts++;
+                }
+            }
+        }
+
+        return contacts;
+    }
+
+    @Unique
+    private record PenetrationCorrection(Vec3 normal, Vec3 offset, double depth) {
     }
 }
