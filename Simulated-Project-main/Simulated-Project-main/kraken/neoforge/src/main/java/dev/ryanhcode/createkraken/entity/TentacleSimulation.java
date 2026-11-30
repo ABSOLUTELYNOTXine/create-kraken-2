@@ -1,13 +1,17 @@
 package dev.ryanhcode.createkraken.entity;
 
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 public final class TentacleSimulation {
     public static final int SEGMENT_COUNT = 10;
@@ -45,11 +49,13 @@ public final class TentacleSimulation {
     private final Vec3[] positions = REST_NODES.clone();
     private final Vec3[] previousPositions = REST_NODES.clone();
     private final Vec3[] renderPreviousPositions = REST_NODES.clone();
+    private final Map<Entity, EntityImpact> pendingEntityImpacts = new IdentityHashMap<>();
 
     public void tick(final TentacleEntity entity) {
         final long seed = entity.getUUID().getLeastSignificantBits();
         final double phase = ((seed >>> 12) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
 
+        this.pendingEntityImpacts.clear();
         System.arraycopy(this.positions, 0, this.renderPreviousPositions, 0, this.positions.length);
 
         for (int substep = 0; substep < SUBSTEPS; substep++) {
@@ -68,11 +74,16 @@ public final class TentacleSimulation {
                     SegmentCollisionRig.instance().resolveBlockContacts(entity, this);
                 }
 
+                if (iteration == SOLVER_ITERATIONS - 1) {
+                    SegmentCollisionRig.instance().resolveEntityContacts(entity, this);
+                }
+
                 this.pinBase();
             }
         }
 
         this.pinBase();
+        this.applyPendingEntityImpacts();
     }
 
     private void integrate(
@@ -157,15 +168,6 @@ public final class TentacleSimulation {
         this.positions[secondIndex] = second.add(direction.scale(secondWeight * deltaLambda));
     }
 
-    private static double inverseMass(final int nodeIndex) {
-        if (nodeIndex == 0) {
-            return 0.0;
-        }
-
-        final double tipWeight = nodeIndex / (double) SEGMENT_COUNT;
-        return 0.65 + tipWeight * 0.75;
-    }
-
     public void applyBlockContact(
             final int segmentIndex,
             final Vec3 worldNormal,
@@ -192,6 +194,59 @@ public final class TentacleSimulation {
         this.pinBase();
     }
 
+    public void applyExternalImpulse(
+            final int segmentIndex,
+            final Vec3 worldImpulse,
+            final float entityYaw
+    ) {
+        if (segmentIndex < 0 || segmentIndex >= SEGMENT_COUNT || worldImpulse.lengthSqr() < 1.0E-10) {
+            return;
+        }
+
+        final Quaternionf worldToLocal = new Quaternionf()
+                .rotationY((float) Math.toRadians(entityYaw));
+        final Vec3 localImpulse = rotate(worldImpulse, worldToLocal);
+
+        if (segmentIndex == 0) {
+            this.applyNodeVelocityImpulse(1, localImpulse);
+            return;
+        }
+
+        this.applyNodeVelocityImpulse(segmentIndex, localImpulse.scale(0.45));
+        this.applyNodeVelocityImpulse(segmentIndex + 1, localImpulse.scale(0.55));
+    }
+
+    public void queueEntityImpact(final Entity target, final Vec3 normal, final double penetrationDepth) {
+        if (target == null || !target.isAlive() || penetrationDepth <= 0.0) {
+            return;
+        }
+
+        final EntityImpact previous = this.pendingEntityImpacts.get(target);
+        if (previous == null || penetrationDepth > previous.penetrationDepth()) {
+            this.pendingEntityImpacts.put(target, new EntityImpact(normal.normalize(), penetrationDepth));
+        }
+    }
+
+    private void applyPendingEntityImpacts() {
+        for (final Map.Entry<Entity, EntityImpact> entry : this.pendingEntityImpacts.entrySet()) {
+            final Entity target = entry.getKey();
+            if (!target.isAlive() || target.isRemoved()) {
+                continue;
+            }
+
+            final EntityImpact impact = entry.getValue();
+            final Vec3 pushDirection = impact.normal().scale(-1.0);
+            final double strength = Mth.clamp(0.10 + impact.penetrationDepth() * 0.30, 0.10, 0.28);
+            target.push(
+                    pushDirection.x * strength,
+                    pushDirection.y * strength,
+                    pushDirection.z * strength
+            );
+        }
+
+        this.pendingEntityImpacts.clear();
+    }
+
     private void applyNodeContact(final int nodeIndex, final Vec3 correction, final Vec3 normal) {
         if (nodeIndex <= 0 || nodeIndex > SEGMENT_COUNT) {
             return;
@@ -210,6 +265,24 @@ public final class TentacleSimulation {
         final Vec3 resolvedVelocity = tangentVelocity.add(resolvedNormalVelocity);
 
         this.previousPositions[nodeIndex] = this.positions[nodeIndex].subtract(resolvedVelocity);
+    }
+
+    private void applyNodeVelocityImpulse(final int nodeIndex, final Vec3 impulse) {
+        if (nodeIndex <= 0 || nodeIndex > SEGMENT_COUNT) {
+            return;
+        }
+
+        this.previousPositions[nodeIndex] = this.previousPositions[nodeIndex]
+                .subtract(impulse.scale(inverseMass(nodeIndex)));
+    }
+
+    private static double inverseMass(final int nodeIndex) {
+        if (nodeIndex == 0) {
+            return 0.0;
+        }
+
+        final double tipWeight = nodeIndex / (double) SEGMENT_COUNT;
+        return 0.65 + tipWeight * 0.75;
     }
 
     private void pinBase() {
@@ -326,5 +399,8 @@ public final class TentacleSimulation {
         );
         rotation.transform(transformed);
         return new Vec3(transformed.x, transformed.y, transformed.z);
+    }
+
+    private record EntityImpact(Vec3 normal, double penetrationDepth) {
     }
 }
