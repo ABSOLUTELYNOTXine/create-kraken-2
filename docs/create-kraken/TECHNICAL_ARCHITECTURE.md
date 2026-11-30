@@ -491,7 +491,7 @@ Build verification: **BUILD SUCCESSFUL**, commit `2d20847d68734a6c2c69c4dccd1b9e
 
 ### Chain stiffness
 
-The current solver uses ten constraint iterations per substep, distance compliance `0.0004`, second-neighbour bend compliance `0.025`, and idle muscle-drive strength `0.024`. Four substeps and the existing gravity, buoyancy, damping, rest lengths, mass gradient, and idle wave frequencies/amplitudes are unchanged. This is a measured incremental increase over section 22, not a rigid-body conversion.
+The current solver uses ten constraint iterations per substep, distance compliance `0.0004`, second-neighbour bend compliance `0.0555`, and idle muscle-drive strength `0.0554`. Four substeps and the existing gravity, buoyancy, damping, rest lengths, mass gradient, and idle wave frequencies/amplitudes are unchanged. This is a measured incremental increase over section 22, not a rigid-body conversion.
 
 ### Player collision and crushing
 
@@ -719,6 +719,6 @@ This only modifies target-seeking drive. The accepted idle drive, XPBD constrain
 
 The selected waypoint is retained while the first leg remains clear, preventing per-tick direction thrashing. A substantial target displacement or a newly blocked waypoint causes replanning. If every candidate is rejected, the brain enters `BLOCKED`, returns the current tip position as its desired goal (zero target-directed error), and retries after a short delay. New states are `NAVIGATING` and `BLOCKED`.
 
-`TARGET_MUSCLE_STRENGTH` is now `0.02`, replacing Build #96's `0.075`. This parameter affects target-seeking acceleration only. Idle drive, XPBD compliance/iterations, environmental forces, block/entity contact solvers and shared segment poses are untouched.
+`TARGET_MUSCLE_STRENGTH` is now `0.055`, replacing Build #96's `0.075`. This parameter affects target-seeking acceleration only. Idle drive, XPBD compliance/iterations, environmental forces, block/entity contact solvers and shared segment poses are untouched.
 
 Limit: this is a local first-obstacle waypoint planner. It does not guarantee a route through complex multi-room geometry or narrow spaces that cannot accommodate the chain. The physical XPBD chain and block contact solver remain authoritative; the planner proposes a tip goal and never writes node positions. See `TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.

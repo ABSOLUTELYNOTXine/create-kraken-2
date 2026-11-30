@@ -7,13 +7,13 @@ Minecraft: 1.21.1 / NeoForge
 
 ## Owner request
 
-The Build #96 target pull used strength `0.075`, which the owner asked to reduce to approximately `0.015`–`0.02`. The tentacle should also reason about movement instead of continuously pressing its tip into a wall or an impossible bend.
+The Build #96 target pull used strength `0.075`, which the owner asked to reduce to approximately `0.015`–`0.055`. The tentacle should also reason about movement instead of continuously pressing its tip into a wall or an impossible bend.
 
 ## Changes
 
 ### Target pull
 
-- `TARGET_MUSCLE_STRENGTH`: `0.075` → `0.02`.
+- `TARGET_MUSCLE_STRENGTH`: `0.075` → `0.055`.
 - The parameter only scales target-driven acceleration.
 - Idle muscle, XPBD distance/bend constraints, damping, gravity and collision solving are unchanged.
 
@@ -43,3 +43,8 @@ No player targeting, wrapping, restraint, slam, throw, block breaking, severing 
 6. Verify pull is softer than Build #96 and idle movement remains visually unchanged.
 
 GitHub Actions compile/package verification and owner Minecraft runtime approval must be recorded separately.
+
+
+## Correction after owner clarification
+
+The previous wording interpreted the requested reduction incorrectly. The owner meant subtract 0.020 from 0.075, resulting in **0.055**, not set the strength to 0.020. Build #98 supersedes the erroneous 0.020 tuning. The obstacle-aware waypoint planning from this report is unchanged.

@@ -287,4 +287,4 @@ The owner reported that the first Mob approach was too weak. Target-driven muscl
 
 The first target approach pass now uses block-aware local route selection. Before steering directly toward a Mob, the brain ray-tests the path against block collision shapes. On obstruction, it evaluates nearby detour waypoints around the first blocking shape and scores them for distance, line-of-sight beyond the waypoint and chain turn smoothness. It follows the selected waypoint until it is reached or invalidated. If no usable waypoint exists, it pauses target-directed pull and retries rather than repeatedly pushing into the block.
 
-Target muscle strength is reduced from the Build #96 value of `0.075` to `0.02`. The original idle behavior and XPBD physical solver remain unchanged. This is local obstacle avoidance, not a complete global 3D pathfinder. See `TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.
+Target muscle strength is reduced from the Build #96 value of `0.075` to `0.055`. The original idle behavior and XPBD physical solver remain unchanged. This is local obstacle avoidance, not a complete global 3D pathfinder. See `TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.

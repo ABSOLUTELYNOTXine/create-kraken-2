@@ -341,8 +341,8 @@ The latest physics pass is committed on the prototype branch. The previous accep
 
 - 10 constraint iterations per substep (previously 8).
 - Distance compliance: `0.0004` (previously `0.0005`).
-- Second-neighbour bend compliance: `0.025` (previously `0.035`).
-- Idle muscle-drive strength: `0.024` (previously `0.018`).
+- Second-neighbour bend compliance: `0.0555` (previously `0.035`).
+- Idle muscle-drive strength: `0.0554` (previously `0.018`).
 - Four substeps, gravity, water buoyancy/damping, mass gradient, model pivots, rest lengths, and idle wave amplitudes remain unchanged.
 
 ### Player contact
@@ -553,7 +553,7 @@ The owner reported that the first target-driven approach was too weak. In code c
 
 The owner reported that the Build #96 pull was stronger than needed and that a tentacle must reason about its route instead of pushing its tip blindly into bends or solid blocks.
 
-The current target muscle strength is now `0.02`, superseding Build #96's `0.075`. Idle muscle, XPBD constraints, gravity, damping and collision resolution are unchanged.
+The current target muscle strength is now `0.055`, superseding Build #96's `0.075`. Idle muscle, XPBD constraints, gravity, damping and collision resolution are unchanged.
 
 `TentacleBrain` now checks the block-collision ray between the current tip and the Mob target. If the direct route is blocked, it evaluates candidate waypoints around the first obstructing block's actual collision-shape bounds. Candidate scoring accounts for route length, visibility of the target beyond the waypoint, the current tip tangent and the turn required at the waypoint. The clearance and reach checks derive from the chain's rest lengths.
 
