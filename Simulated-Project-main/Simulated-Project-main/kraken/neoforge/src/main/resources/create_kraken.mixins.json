@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.ryanhcode.createkraken.mixin",
+  "refmap": "create_kraken.refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityPlayerCollisionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
