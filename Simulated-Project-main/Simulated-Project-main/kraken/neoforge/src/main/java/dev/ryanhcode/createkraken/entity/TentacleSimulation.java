@@ -488,6 +488,56 @@ public final class TentacleSimulation {
         return reach;
     }
 
+    public double maximumReachBeforeTerminalWrap() {
+        double reach = 0.0;
+        for (int i = 0; i < FIRST_WRAP_NODE; i++) {
+            reach += this.restLengths[i];
+        }
+        return reach;
+    }
+
+    public Vec3 getTerminalAttachmentWorldPosition(
+            final TentacleEntity entity,
+            final AABB targetBounds
+    ) {
+        final Quaternionf worldRotation = new Quaternionf()
+                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Vec3 first = entity.position().add(rotate(
+                this.getNode(FIRST_WRAP_NODE, 1.0F),
+                worldRotation
+        ));
+        final Vec3 second = entity.position().add(rotate(
+                this.getNode(FIRST_WRAP_NODE + 1, 1.0F),
+                worldRotation
+        ));
+        final Vec3 sideMidpoint = first.add(second).scale(0.5);
+        final Vec3 targetCenter = targetBounds.getCenter();
+        Vec3 inward = new Vec3(
+                targetCenter.x - sideMidpoint.x,
+                0.0,
+                targetCenter.z - sideMidpoint.z
+        );
+        if (inward.lengthSqr() < 1.0E-8) {
+            inward = new Vec3(
+                    targetCenter.x - entity.getX(),
+                    0.0,
+                    targetCenter.z - entity.getZ()
+            );
+        }
+        if (inward.lengthSqr() < 1.0E-8) {
+            inward = new Vec3(1.0, 0.0, 0.0);
+        }
+        inward = inward.normalize();
+
+        final double supportRadius = Math.abs(inward.x) * targetBounds.getXsize() * 0.5
+                + Math.abs(inward.z) * targetBounds.getZsize() * 0.5;
+        return new Vec3(
+                sideMidpoint.x + inward.x * supportRadius,
+                targetCenter.y,
+                sideMidpoint.z + inward.z * supportRadius
+        );
+    }
+
     public Vec3 getRestDirection(final int segmentIndex) {
         final int safeIndex = Mth.clamp(segmentIndex, 0, SEGMENT_COUNT - 1);
         return this.restNodes[safeIndex + 1].subtract(this.restNodes[safeIndex]);
