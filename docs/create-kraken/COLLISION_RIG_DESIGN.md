@@ -444,3 +444,19 @@ The Player flight filter requires horizontal speed of at least 1.2 blocks/tick a
 - [ ] check that the proximal seven links retain visible reserve rather than stretching fully.
 
 The exact algorithm and Build #124 test boundary are recorded in `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 passes compile/package only; runtime acceptance is pending.
+
+### Step 2.6.11 — vertical support triangle and passenger anchor (Build #135)
+
+- [x] place segment index 7 as the lower support bar under the captured target;
+- [x] use segment indices 8 and 9 as the two upper sides that meet at the apex and close the vertical triangle;
+- [x] derive apex offset/height from the actual rest lengths of links 7–9;
+- [x] position the target feet from the actual world-space midpoint of segment 7, with a small clearance;
+- [x] soften only the terminal bend constraints as capture progresses while retaining the ordinary segment-distance constraints;
+- [x] mount a captured Player to the existing TentacleEntity as a hidden synchronized position carrier, with a double-precision CompoundTag world anchor derived from segment 7;
+- [x] keep the Player's rendered pose upright by redirecting the passenger check in HumanoidModel.setupAnim while the synchronized capture lock is active;
+- [x] block manual `stopRiding` on client and server while capture is locked; clear the lock before intentional release;
+- [ ] verify in Minecraft that a Player's feet follow segment 7 through LIFTING/HOLDING, without snapback, sitting pose or manual dismount;
+- [ ] verify the same vertical geometry with Mob targets and both tentacle scales;
+- [ ] verify release clears the passenger state and throw velocity is applied normally.
+
+Build #135 (Actions run [46533756976](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46533756976)) passed compile/package. Runtime acceptance remains pending. See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
