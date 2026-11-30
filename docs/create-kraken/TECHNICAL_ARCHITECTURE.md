@@ -864,3 +864,18 @@ See `docs/create-kraken/TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY
 - Sources JAR SHA-256: `cb31b2e84a316792b1f8d24730ce5882827682be9a773a95f506c6faa1ec724f`
 
 The downloaded ZIP and both JARs were inspected. The Sources JAR contains torso-height targeting, terminal OBB contact capture, target-push exclusion, shared model-scaled lift, outward-flight collision filtering, smoothed base yaw and cached culling bounds. Compile/package success is not Minecraft runtime approval.
+
+
+## 39. Build #124 — terminal anchor, reach budget, ServerPlayer movement and yaw controller
+
+The terminal wrap remains three actual XPBD links, model segment indices 7–9. Counted from the tip, segment 9 is the first link, segment 8 the second, and segment 7 the third. Segment 7 is now the target-supporting link. The controller obtains its current world-space midpoint from nodes 7 and 8, projects the target AABB support surface along the inward horizontal direction, and places the target center at that support point. The target feet therefore follow the physical segment-7 pose. Segments 8 and 9 complete the triangle around it.
+
+The old target lift request was a displacement cap and did not account for starting elevation. Build #124 derives an absolute maximum final feet Y from the root, the horizontal root-to-target-center distance, and only the first seven rest lengths. For Small (scale 0.5), the nominal root-relative cap is 10 blocks. Usable reach is `0.95 × sum(restLength[0..6])`; horizontal distance consumes part of this reach budget, and half target height is subtracted to convert the allowed center height to feet height. Requested lift is the positive difference between that maximum feet Y and the original target feet Y. Big scales the nominal vertical cap by its model-scale ratio. If the target is already at/above the cap or horizontal distance leaves no vertical reach, requested lift is zero.
+
+During LIFTING the triangle's solver goal uses the stored initial capture AABB translated by the smooth lift offset. Reusing the live moved target AABB would add the old target displacement again and could create positive feedback. The actual target position is then derived from the current segment-7 support midpoint. The 24-tick smooth-step and 0.65-block-per-tick capture manager clamp remain in force.
+
+For Players, `ServerPlayerCaptureMixin` issues one ordinary `Entity.move(MoverType.PLAYER, Vec3.ZERO)` call at the end of each captured ServerPlayer entity tick. The existing Entity.move substitution redirects that call through the same capture manager used by Mobs. This is intended to provide a movement opportunity even when a stationary Player has not sent a changing position packet. It is not a teleport or passenger. Runtime testing must verify the Player's client-visible position and confirm that `ServerGamePacketListenerImpl` does not reconcile it back to an older client position.
+
+Root yaw now follows a proportional wrapped-angle rule: clamp target-angle error to ±30 degrees, then apply 0.36 of that error per tick. The idle sweep remains 0.12 degrees per tick. The inspiration is the decompiled `SmoothBodyRotationControl` from `ancient_nature-0.1.1.jar`; the dependency itself is not added to this mod.
+
+Implementation and test matrix: `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compile/package succeeds, but runtime acceptance remains pending.
