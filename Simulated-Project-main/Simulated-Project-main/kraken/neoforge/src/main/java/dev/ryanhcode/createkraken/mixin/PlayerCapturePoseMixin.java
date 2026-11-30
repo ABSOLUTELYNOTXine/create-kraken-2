@@ -11,11 +11,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(HumanoidModel.class)
 public abstract class PlayerCapturePoseMixin {
     @Redirect(
-            method = "setupAnim*",
+            method = "setupAnim",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;isPassenger()Z"
-            )
+                    target = "Lnet/minecraft/world/entity/Entity;isPassenger()Z",
+                    remap = false
+            ),
+            remap = false
     )
     private boolean create_kraken$keepCapturedPlayerUpright(final Entity entity) {
         if (entity instanceof Player player
