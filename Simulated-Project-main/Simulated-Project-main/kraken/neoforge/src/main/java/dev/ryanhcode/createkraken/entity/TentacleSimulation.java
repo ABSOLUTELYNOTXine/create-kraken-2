@@ -31,8 +31,9 @@ public final class TentacleSimulation {
     private static final double TARGET_VELOCITY_DAMPING = 0.34;
     private static final double MAX_TARGET_ACCELERATION = 0.75;
     private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
-    private static final int FIRST_WRAP_NODE = 6;
+    private static final int FIRST_WRAP_NODE = 7;
     private static final double WRAP_MUSCLE_STRENGTH = 2.0;
+    private static final double ARM_POSE_MUSCLE_STRENGTH = 1.25;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
@@ -59,6 +60,7 @@ public final class TentacleSimulation {
     private final double[] wrapAngleSteps;
     private final Vec3[] positions;
     private final Vec3[] previousPositions;
+    private Vec3[] capturePoseNodes;
     private final Vec3[] renderPreviousPositions;
     private final Map<Entity, EntityImpact> pendingEntityImpacts = new IdentityHashMap<>();
 
@@ -73,6 +75,14 @@ public final class TentacleSimulation {
         this.positions = this.restNodes.clone();
         this.previousPositions = this.restNodes.clone();
         this.renderPreviousPositions = this.restNodes.clone();
+    }
+
+    public void beginCapturePose() {
+        this.capturePoseNodes = this.positions.clone();
+    }
+
+    public void endCapturePose() {
+        this.capturePoseNodes = null;
     }
 
     public void tick(final TentacleEntity entity) {
@@ -94,6 +104,17 @@ public final class TentacleSimulation {
             final AABB wrapBounds,
             final double wrapProgress
     ) {
+        this.tick(entity, desiredTipPosition, steeringStrength, wrapBounds, wrapProgress, Vec3.ZERO);
+    }
+
+    public void tick(
+            final TentacleEntity entity,
+            final Vec3 desiredTipPosition,
+            final double steeringStrength,
+            final AABB wrapBounds,
+            final double wrapProgress,
+            final Vec3 armPoseOffset
+    ) {
         final long seed = entity.getUUID().getLeastSignificantBits();
         final double phase = ((seed >>> 12) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
 
@@ -106,7 +127,10 @@ public final class TentacleSimulation {
             final double[] distanceLambdas = new double[SEGMENT_COUNT];
             final double[] bendLambdas = new double[SEGMENT_COUNT - 1];
 
-            this.integrate(entity, time, phase, deltaTime, desiredTipPosition, steeringStrength, wrapBounds, wrapProgress);
+            this.integrate(
+                    entity, time, phase, deltaTime, desiredTipPosition, steeringStrength,
+                    wrapBounds, wrapProgress, armPoseOffset
+            );
 
             for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
                 this.solveDistanceConstraints(deltaTime, distanceLambdas);
@@ -136,17 +160,20 @@ public final class TentacleSimulation {
             final Vec3 desiredTipPosition,
             final double steeringStrength,
             final AABB wrapBounds,
-            final double wrapProgress
+            final double wrapProgress,
+            final Vec3 armPoseOffset
     ) {
         final Quaternionf worldRotation = new Quaternionf()
                 .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf worldToLocal = new Quaternionf()
+                .rotationY((float) Math.toRadians(entity.getYRot()));
+        final Vec3 localArmPoseOffset = armPoseOffset == null
+                ? Vec3.ZERO : rotate(armPoseOffset, worldToLocal);
 
         final Vec3 targetSteeringError;
         if (desiredTipPosition == null) {
             targetSteeringError = Vec3.ZERO;
         } else {
-            final Quaternionf worldToLocal = new Quaternionf()
-                    .rotationY((float) Math.toRadians(entity.getYRot()));
             final Vec3 localTarget = rotate(desiredTipPosition.subtract(entity.position()), worldToLocal);
             final Vec3 error = localTarget.subtract(this.positions[SEGMENT_COUNT]);
             final double maxSteeringError = this.maximumReach() * 0.55;
@@ -180,6 +207,16 @@ public final class TentacleSimulation {
                             .subtract(tipVelocity.scale(TARGET_VELOCITY_DAMPING)),
                     MAX_TARGET_ACCELERATION
             ).scale(targetInfluence);
+            Vec3 armPoseAcceleration = Vec3.ZERO;
+            if (this.capturePoseNodes != null && i < FIRST_WRAP_NODE
+                    && localArmPoseOffset.lengthSqr() > 1.0E-8) {
+                final double proximalWeight = i / (double) (FIRST_WRAP_NODE - 1);
+                final double distributedWeight = proximalWeight * proximalWeight;
+                final Vec3 desiredArmNode = this.capturePoseNodes[i]
+                        .add(localArmPoseOffset.scale(distributedWeight));
+                armPoseAcceleration = desiredArmNode.subtract(current)
+                        .scale(ARM_POSE_MUSCLE_STRENGTH * (0.55 + 0.45 * proximalWeight));
+            }
             final Vec3 environmentalAcceleration = new Vec3(0.0, -GRAVITY * gravityScale, 0.0);
             Vec3 wrapAcceleration = Vec3.ZERO;
             if (wrapBounds != null && wrapProgress > 0.001 && i >= FIRST_WRAP_NODE) {
@@ -197,7 +234,8 @@ public final class TentacleSimulation {
             final Vec3 acceleration = environmentalAcceleration
                     .add(muscleAcceleration.scale(idleScale))
                     .add(targetAcceleration)
-                    .add(wrapAcceleration);
+                    .add(wrapAcceleration)
+                    .add(armPoseAcceleration);
 
             this.positions[i] = current
                     .add(velocity.scale(damping))

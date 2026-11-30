@@ -58,8 +58,15 @@ public final class TentacleEntity extends Entity {
             this.simulation.readSyncState(this.entityData.get(CHAIN_STATE));
         } else {
             TentaclePhysicsHandler.track(this);
-            this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(),
-                    this.brain.captureBounds(), this.brain.wrapProgress(this.level().getGameTime()));
+            final long gameTime = this.level().getGameTime();
+            this.simulation.tick(
+                    this,
+                    this.brain.desiredTipPosition(this),
+                    this.brain.steeringStrength(),
+                    this.brain.captureBounds(),
+                    this.brain.wrapProgress(gameTime),
+                    this.brain.armPoseOffset(gameTime)
+            );
             this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }

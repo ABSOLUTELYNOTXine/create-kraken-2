@@ -178,6 +178,24 @@ public final class TentacleBrain {
         };
     }
 
+    public Vec3 armPoseOffset(final long gameTime) {
+        final long age = Math.max(0L, gameTime - this.capturePhaseStartTick);
+        final Vec3 liftedOffset = new Vec3(0.0, this.liftHeight, 0.0);
+        final Vec3 backSwingOffset = liftedOffset.subtract(this.throwDirection.scale(this.backSwingDistance));
+        final Vec3 strikeOffset = liftedOffset.add(this.throwDirection.scale(1.0));
+
+        return switch (this.state) {
+            case LIFTING -> new Vec3(0.0, this.liftHeight * smoothStep(age / 12.0), 0.0);
+            case HOLDING -> liftedOffset;
+            case WINDUP -> liftedOffset.subtract(
+                    this.throwDirection.scale(this.backSwingDistance * smoothStep(age / 10.0))
+            );
+            case THROWING -> backSwingOffset.lerp(strikeOffset, smoothStep(age / 6.0));
+            case RECOVERING -> strikeOffset.scale(1.0 - smoothStep(age / 16.0));
+            default -> Vec3.ZERO;
+        };
+    }
+
     public Vec3 desiredTipPosition(final TentacleEntity tentacle) {
         if (this.isCaptureSequence()) return this.tickCaptureSequence(tentacle);
         if (this.target == null || this.target.isRemoved() || !this.target.isAlive()
@@ -253,6 +271,7 @@ public final class TentacleBrain {
             } else {
                 TentacleCaptureManager.setDesiredPosition(this.target, tentacle, this.captureStartPosition);
                 if (gameTime - this.capturePhaseStartTick >= 18L) {
+                    tentacle.simulation().beginCapturePose();
                     final long seed = this.target.getUUID().getMostSignificantBits()
                             ^ tentacle.getUUID().getLeastSignificantBits() ^ gameTime;
                     this.holdDurationTicks = 4L + Math.floorMod(seed, 5L);
@@ -359,6 +378,7 @@ public final class TentacleBrain {
         this.backSwingDistance = 0.0;
         this.liftedPosition = null;
         this.backSwingPosition = null;
+        tentacle.simulation().endCapturePose();
         if (clearTarget) this.target = null;
         this.state = State.SEARCHING;
         this.capturePhaseStartTick = 0L;
