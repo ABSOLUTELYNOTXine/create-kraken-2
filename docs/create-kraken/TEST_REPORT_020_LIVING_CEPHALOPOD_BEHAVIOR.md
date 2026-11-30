@@ -47,3 +47,17 @@ This implementation borrows behavior primitives rather than claiming to simulate
 9. Verify the 0.5 scale did not produce a gap between simulated segment joins or misalign the model root.
 
 CI compile/package success and owner Minecraft runtime acceptance must be recorded separately.
+
+
+## Build verification
+
+**BUILD SUCCESSFUL.** Build #99 passed `:kraken:neoforge:build` on code commit `f233fe4111257ac6ba82441c8c7a519e9c23a275`.
+
+- GitHub Actions run: [#99](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46464590569)
+- Artifact ID: `15400745970`
+- Artifact ZIP SHA-256: `d2770e94045fe884f6bce9aeac10a5f08a91ff8f77f0a49a06a3fa69e70d9002`
+- Mod JAR SHA-256: `393fb2596a09bd102a8836c026f3db981e033ecdb99aa1824b0669fbd0da2d58`
+
+The downloaded Sources JAR contains the new `LivingEntity` brain, sensory interval/memory logic, `0.055` target steering, and `TentacleModelScale.MODEL_SCALE = 0.5`. The binary JAR contains the compiled `TentacleBrain`, `KrakenMind`, `TentacleModelScale`, `TentacleSimulation`, `TentacleRenderer` and `SegmentCollisionRig` classes.
+
+CI confirms compilation and packaging, not runtime motion quality. The test matrix above remains mandatory for owner approval.

@@ -608,3 +608,6 @@ Relevant reviews/studies:
 Jet propulsion and fin-driven whole-animal movement belong to the future central-body controller, not this standalone appendage pass.
 
 This pass lets the tentacle approach both Mobs and Players for owner testing. It does **not** yet wrap, restrain, damage, slam or throw a player. See `docs/create-kraken/TEST_REPORT_020_LIVING_CEPHALOPOD_BEHAVIOR.md`.
+
+
+Build #99 compile/package verification: **SUCCESS** on code commit `f233fe4111257ac6ba82441c8c7a519e9c23a275`, GitHub Actions run [46464590569](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46464590569), artifact ID `15400745970`. ZIP SHA-256: `d2770e94045fe884f6bce9aeac10a5f08a91ff8f77f0a49a06a3fa69e70d9002`; JAR SHA-256: `393fb2596a09bd102a8836c026f3db981e033ecdb99aa1824b0669fbd0da2d58`. The JAR and Sources JAR were inspected for the new brain, LivingEntity targeting and shared scale class. Minecraft runtime behavior is not yet owner-approved.
