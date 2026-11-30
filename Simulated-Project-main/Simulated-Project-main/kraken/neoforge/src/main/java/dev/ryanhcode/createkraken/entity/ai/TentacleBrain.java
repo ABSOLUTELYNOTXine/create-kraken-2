@@ -3,7 +3,9 @@ package dev.ryanhcode.createkraken.entity.ai;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.TentacleSimulation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -19,41 +21,81 @@ import java.util.UUID;
 
 public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 12;
-    private static final int BLOCKED_RETRY_TICKS = 6;
-    private static final double TARGET_RANGE_PADDING = 2.0;
-    private static final double CONTACT_DISTANCE = 1.8;
+    private static final int SENSE_INTERVAL_TICKS = 5;
+    private static final int MAX_TARGET_MEMORY_TICKS = 35;
+    private static final int BLOCKED_RETRY_TICKS = 10;
+    private static final int STALL_CHECK_TICKS = 16;
     private static final double TARGET_REPLAN_DISTANCE_SCALE = 0.35;
+    private static final double MAX_ESTIMATED_TARGET_SPEED = 0.35;
 
-    private State state = State.IDLE;
-    private Mob target;
+    private State state = State.SEARCHING;
+    private LivingEntity target;
     private UUID navigationTargetId;
     private Vec3 navigationWaypoint;
     private Vec3 lastPlannedTargetPosition;
+    private Vec3 rejectedWaypoint;
+    private long rejectedWaypointUntil;
+    private Vec3 lastObservedTargetPosition;
+    private Vec3 estimatedTargetVelocity = Vec3.ZERO;
+    private double observedTargetWidth = 0.6;
+    private double observedTargetHeight = 1.8;
+    private long lastObservedTick = Long.MIN_VALUE;
+    private long nextSenseTick = Long.MIN_VALUE;
+    private Vec3 lastProgressTipPosition;
+    private double lastProgressDistance = Double.POSITIVE_INFINITY;
+    private long lastProgressTick = Long.MIN_VALUE;
     private int nextBlockedRetryTick;
     private boolean navigationBlocked;
 
     public List<TargetCandidate> findCandidates(final TentacleEntity tentacle) {
         final Level level = tentacle.level();
-        final double maxReach = TentacleSimulation.maximumReach() + TARGET_RANGE_PADDING;
+        final double averageLinkLength = averageLinkLength();
+        final double maxReach = TentacleSimulation.maximumReach() + averageLinkLength * 0.65;
         final AABB searchBounds = tentacle.getBoundingBox().inflate(maxReach);
         final Vec3 basePosition = tentacle.position();
         final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
         final double maxReachSqr = maxReach * maxReach;
+        final long gameTime = level.getGameTime();
         final List<TargetCandidate> candidates = new ArrayList<>();
 
-        for (final Mob mob : level.getEntitiesOfClass(Mob.class, searchBounds, Mob::isAlive)) {
-            if (mob.isRemoved() || mob.level() != level) {
+        for (final LivingEntity living : level.getEntitiesOfClass(
+                LivingEntity.class,
+                searchBounds,
+                LivingEntity::isAlive
+        )) {
+            if (living.isRemoved() || living.level() != level
+                    || living instanceof Player player && player.isSpectator()) {
                 continue;
             }
 
-            final Vec3 targetPosition = targetPosition(mob);
-            if (basePosition.distanceToSqr(targetPosition) > maxReachSqr) {
+            final Vec3 visibleAnchor = closestPoint(living.getBoundingBox(), tipPosition);
+            final boolean visible = hasClearPath(tentacle, tipPosition, visibleAnchor);
+            final boolean remembered = living == this.target && this.hasRecentTargetMemory(gameTime);
+            if (!visible && !remembered) {
                 continue;
             }
 
-            final double tipDistance = tipPosition.distanceTo(targetPosition);
-            final double baseDistance = basePosition.distanceTo(targetPosition);
-            candidates.add(new TargetCandidate(mob, tipDistance + baseDistance * 0.05));
+            final Vec3 perceivedAnchor = visible
+                    ? visibleAnchor
+                    : this.rememberedTargetAnchor(tipPosition, gameTime);
+            final double baseDistance = basePosition.distanceTo(perceivedAnchor);
+            if (baseDistance * baseDistance > maxReachSqr) {
+                continue;
+            }
+
+            final double tipDistance = tipPosition.distanceTo(perceivedAnchor);
+            final double memoryPenalty = visible ? 0.0 : averageLinkLength * 1.75;
+            final double movementPenalty = visible
+                    ? living.getDeltaMovement().length() * averageLinkLength * 0.12
+                    : 0.0;
+            candidates.add(new TargetCandidate(
+                    living,
+                    tipDistance + baseDistance * 0.04 + memoryPenalty + movementPenalty
+            ));
+
+            if (living == this.target && visible) {
+                this.observeTarget(living, gameTime);
+            }
         }
 
         candidates.sort(Comparator.comparingDouble(TargetCandidate::score)
@@ -64,14 +106,20 @@ public final class TentacleBrain {
         return List.copyOf(candidates);
     }
 
-    public boolean assignTarget(final Mob newTarget) {
+    public boolean assignTarget(final LivingEntity newTarget) {
         if (this.target == newTarget) {
             return false;
         }
 
         this.target = newTarget;
         this.resetNavigation();
-        this.state = newTarget == null ? State.IDLE : State.APPROACHING;
+        this.lastObservedTargetPosition = null;
+        this.estimatedTargetVelocity = Vec3.ZERO;
+        this.lastObservedTick = Long.MIN_VALUE;
+        this.nextSenseTick = Long.MIN_VALUE;
+        this.observedTargetWidth = newTarget == null ? 0.6 : newTarget.getBbWidth();
+        this.observedTargetHeight = newTarget == null ? 1.8 : newTarget.getBbHeight();
+        this.state = newTarget == null ? State.SEARCHING : State.APPROACHING;
         return true;
     }
 
@@ -83,7 +131,7 @@ public final class TentacleBrain {
         return this.target == null ? null : this.target.getUUID();
     }
 
-    public Mob target() {
+    public LivingEntity target() {
         return this.target;
     }
 
@@ -91,20 +139,39 @@ public final class TentacleBrain {
         return this.state;
     }
 
+    public double steeringStrength() {
+        return this.target == null ? 0.009 : 0.055;
+    }
+
     public Vec3 desiredTipPosition(final TentacleEntity tentacle) {
         if (this.target == null || this.target.isRemoved() || !this.target.isAlive()
-                || this.target.level() != tentacle.level()) {
+                || this.target.level() != tentacle.level()
+                || this.target instanceof Player player && player.isSpectator()) {
             this.clearTarget();
-            return null;
+            return this.searchGoal(tentacle);
         }
 
-        final Vec3 targetPosition = targetPosition(this.target);
-        final NavigationDecision navigation = this.navigate(tentacle, targetPosition);
-        final double distanceToTarget = tentacle.simulation()
-                .getTipWorldPosition(tentacle)
-                .distanceTo(targetPosition);
+        final long gameTime = tentacle.level().getGameTime();
+        final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
+        if (gameTime >= this.nextSenseTick) {
+            this.nextSenseTick = gameTime + SENSE_INTERVAL_TICKS;
+            final Vec3 visibleAnchor = closestPoint(this.target.getBoundingBox(), tipPosition);
+            if (hasClearPath(tentacle, tipPosition, visibleAnchor)) {
+                this.observeTarget(this.target, gameTime);
+            }
+        }
 
-        if (navigation.directPathClear() && distanceToTarget <= CONTACT_DISTANCE) {
+        if (!this.hasRecentTargetMemory(gameTime)) {
+            this.clearTarget();
+            return this.searchGoal(tentacle);
+        }
+
+        final Vec3 targetAnchor = this.rememberedTargetAnchor(tipPosition, gameTime);
+        final NavigationDecision navigation = this.navigate(tentacle, targetAnchor);
+        final double distanceToTarget = tipPosition.distanceTo(targetAnchor);
+        final double contactDistance = averageLinkLength() * 0.16;
+
+        if (navigation.directPathClear() && distanceToTarget <= contactDistance) {
             this.state = State.CONTACT;
         } else if (navigation.blocked()) {
             this.state = State.BLOCKED;
@@ -117,13 +184,57 @@ public final class TentacleBrain {
         return navigation.goal();
     }
 
+    private void observeTarget(final LivingEntity living, final long gameTime) {
+        final Vec3 observedPosition = living.position();
+        if (this.lastObservedTargetPosition != null && this.lastObservedTick != Long.MIN_VALUE) {
+            final long elapsedTicks = Math.max(1L, gameTime - this.lastObservedTick);
+            Vec3 measuredVelocity = observedPosition.subtract(this.lastObservedTargetPosition)
+                    .scale(1.0 / elapsedTicks);
+            if (measuredVelocity.lengthSqr() > MAX_ESTIMATED_TARGET_SPEED * MAX_ESTIMATED_TARGET_SPEED) {
+                measuredVelocity = measuredVelocity.normalize().scale(MAX_ESTIMATED_TARGET_SPEED);
+            }
+            this.estimatedTargetVelocity = this.estimatedTargetVelocity.lerp(measuredVelocity, 0.4);
+        } else {
+            this.estimatedTargetVelocity = Vec3.ZERO;
+        }
+
+        this.lastObservedTargetPosition = observedPosition;
+        this.observedTargetWidth = living.getBbWidth();
+        this.observedTargetHeight = living.getBbHeight();
+        this.lastObservedTick = gameTime;
+    }
+
+    private boolean hasRecentTargetMemory(final long gameTime) {
+        return this.lastObservedTargetPosition != null
+                && this.lastObservedTick != Long.MIN_VALUE
+                && gameTime - this.lastObservedTick <= MAX_TARGET_MEMORY_TICKS;
+    }
+
+    private Vec3 rememberedTargetAnchor(final Vec3 tipPosition, final long gameTime) {
+        final long age = this.lastObservedTick == Long.MIN_VALUE
+                ? MAX_TARGET_MEMORY_TICKS
+                : Math.max(0L, gameTime - this.lastObservedTick);
+        final Vec3 prediction = this.lastObservedTargetPosition.add(
+                this.estimatedTargetVelocity.scale(Math.min(age, 3L))
+        );
+        final double halfWidth = this.observedTargetWidth * 0.5;
+        final AABB rememberedBounds = new AABB(
+                prediction.x - halfWidth,
+                prediction.y,
+                prediction.z - halfWidth,
+                prediction.x + halfWidth,
+                prediction.y + this.observedTargetHeight,
+                prediction.z + halfWidth
+        );
+        return closestPoint(rememberedBounds, tipPosition);
+    }
+
     private NavigationDecision navigate(final TentacleEntity tentacle, final Vec3 targetPosition) {
         final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
         final int tick = tentacle.tickCount;
         final UUID targetId = this.target.getUUID();
-        final double averageLinkLength = TentacleSimulation.maximumReach()
-                / TentacleSimulation.SEGMENT_COUNT;
-        final double replanDistance = Math.max(0.2, averageLinkLength * TARGET_REPLAN_DISTANCE_SCALE);
+        final double averageLinkLength = averageLinkLength();
+        final double replanDistance = Math.max(0.12, averageLinkLength * TARGET_REPLAN_DISTANCE_SCALE);
 
         if (!targetId.equals(this.navigationTargetId)) {
             this.resetNavigation();
@@ -132,21 +243,28 @@ public final class TentacleBrain {
 
         final boolean targetMoved = this.lastPlannedTargetPosition != null
                 && this.lastPlannedTargetPosition.distanceToSqr(targetPosition) > replanDistance * replanDistance;
-
         if (targetMoved) {
             this.navigationWaypoint = null;
             this.navigationBlocked = false;
             this.nextBlockedRetryTick = tick;
+            this.lastProgressTick = Long.MIN_VALUE;
         }
 
         if (this.navigationWaypoint != null) {
-            final double arrivalDistance = Math.max(0.2, averageLinkLength * 0.12);
+            final double arrivalDistance = Math.max(0.12, averageLinkLength * 0.12);
             if (tipPosition.distanceToSqr(this.navigationWaypoint) <= arrivalDistance * arrivalDistance) {
                 this.navigationWaypoint = null;
                 this.nextBlockedRetryTick = tick;
             } else if (hasClearPath(tentacle, tipPosition, this.navigationWaypoint)) {
-                return new NavigationDecision(this.navigationWaypoint, false, true, false);
+                if (this.isStalled(tipPosition, this.navigationWaypoint, tick, averageLinkLength)) {
+                    this.rejectWaypoint(tick);
+                    this.navigationWaypoint = null;
+                    this.nextBlockedRetryTick = tick;
+                } else {
+                    return new NavigationDecision(this.navigationWaypoint, false, true, false);
+                }
             } else {
+                this.rejectWaypoint(tick);
                 this.navigationWaypoint = null;
                 this.nextBlockedRetryTick = tick;
             }
@@ -156,14 +274,41 @@ public final class TentacleBrain {
             return new NavigationDecision(tipPosition, false, false, true);
         }
 
+        final BlockPos contactObstacle = this.findNearestContactBlock(tentacle, tipPosition);
+        if (contactObstacle != null
+                && this.isStalled(tipPosition, targetPosition, tick, averageLinkLength)) {
+            final Vec3 contactDetour = this.chooseDetourWaypoint(
+                    tentacle,
+                    tipPosition,
+                    targetPosition,
+                    contactObstacle
+            );
+            if (contactDetour != null) {
+                this.navigationWaypoint = contactDetour;
+                this.navigationBlocked = false;
+                this.lastPlannedTargetPosition = targetPosition;
+                return new NavigationDecision(contactDetour, false, true, false);
+            }
+            this.navigationBlocked = true;
+            this.nextBlockedRetryTick = tick + BLOCKED_RETRY_TICKS;
+            this.lastPlannedTargetPosition = targetPosition;
+            return new NavigationDecision(tipPosition, false, false, true);
+        }
+
         final BlockHitResult directHit = raycast(tentacle, tipPosition, targetPosition);
         if (directHit.getType() == HitResult.Type.MISS) {
             this.navigationBlocked = false;
             this.lastPlannedTargetPosition = targetPosition;
+            this.updateProgress(tipPosition, targetPosition, tick);
             return new NavigationDecision(targetPosition, true, false, false);
         }
 
-        final Vec3 waypoint = this.chooseDetourWaypoint(tentacle, tipPosition, targetPosition, directHit);
+        final Vec3 waypoint = this.chooseDetourWaypoint(
+                tentacle,
+                tipPosition,
+                targetPosition,
+                directHit.getBlockPos()
+        );
         this.lastPlannedTargetPosition = targetPosition;
         this.nextBlockedRetryTick = tick + BLOCKED_RETRY_TICKS;
 
@@ -175,17 +320,63 @@ public final class TentacleBrain {
 
         this.navigationWaypoint = waypoint;
         this.navigationBlocked = false;
+        this.updateProgress(tipPosition, waypoint, tick);
         return new NavigationDecision(waypoint, false, true, false);
+    }
+
+    private boolean isStalled(
+            final Vec3 tipPosition,
+            final Vec3 goal,
+            final int tick,
+            final double averageLinkLength
+    ) {
+        if (this.lastProgressTipPosition == null || this.lastProgressTick == Long.MIN_VALUE) {
+            this.updateProgress(tipPosition, goal, tick);
+            return false;
+        }
+        if (tick - this.lastProgressTick < STALL_CHECK_TICKS) {
+            return false;
+        }
+
+        final double movement = tipPosition.distanceTo(this.lastProgressTipPosition);
+        final double previousDistance = this.lastProgressDistance;
+        final double currentDistance = tipPosition.distanceTo(goal);
+        final boolean stalled = movement < averageLinkLength * 0.09
+                && previousDistance - currentDistance < averageLinkLength * 0.06
+                && currentDistance > averageLinkLength * 0.25;
+        this.updateProgress(tipPosition, goal, tick);
+        return stalled;
+    }
+
+    private void updateProgress(final Vec3 tipPosition, final Vec3 goal, final int tick) {
+        this.lastProgressTipPosition = tipPosition;
+        this.lastProgressDistance = tipPosition.distanceTo(goal);
+        this.lastProgressTick = tick;
+    }
+
+    private void rejectWaypoint(final int tick) {
+        if (this.navigationWaypoint != null) {
+            this.rejectedWaypoint = this.navigationWaypoint;
+            this.rejectedWaypointUntil = tick + 40L;
+        }
+        this.lastProgressTick = Long.MIN_VALUE;
+    }
+
+    private BlockPos findNearestContactBlock(final TentacleEntity tentacle, final Vec3 tipPosition) {
+        return tentacle.collisionSnapshot().blockContacts().stream()
+                .map(contact -> contact.blockPos())
+                .distinct()
+                .min(Comparator.comparingDouble(position -> position.getCenter().distanceToSqr(tipPosition)))
+                .orElse(null);
     }
 
     private Vec3 chooseDetourWaypoint(
             final TentacleEntity tentacle,
             final Vec3 tipPosition,
             final Vec3 targetPosition,
-            final BlockHitResult obstruction
+            final BlockPos obstaclePosition
     ) {
         final Level level = tentacle.level();
-        final BlockPos obstaclePosition = obstruction.getBlockPos();
         final VoxelShape collisionShape = level.getBlockState(obstaclePosition)
                 .getCollisionShape(level, obstaclePosition);
         if (collisionShape.isEmpty()) {
@@ -194,9 +385,8 @@ public final class TentacleBrain {
 
         final AABB obstacleBounds = collisionShape.bounds().move(obstaclePosition);
         final Vec3 obstacleCenter = obstacleBounds.getCenter();
-        final double averageLinkLength = TentacleSimulation.maximumReach()
-                / TentacleSimulation.SEGMENT_COUNT;
-        final double clearance = Math.max(0.08, Math.min(0.35, averageLinkLength * 0.07));
+        final double averageLinkLength = averageLinkLength();
+        final double clearance = Math.max(0.06, Math.min(0.25, averageLinkLength * 0.07));
         final double halfX = obstacleBounds.getXsize() * 0.5 + clearance;
         final double halfY = obstacleBounds.getYsize() * 0.5 + clearance;
         final double halfZ = obstacleBounds.getZsize() * 0.5 + clearance;
@@ -244,7 +434,13 @@ public final class TentacleBrain {
                     final double visibilityPenalty = targetVisible ? 0.0 : averageLinkLength * 1.5;
                     final double turnPenalty = averageLinkLength
                             * (incomingTurn * 0.30 + waypointTurn * 0.60);
-                    final double score = firstLength + secondLength + visibilityPenalty + turnPenalty;
+                    final double rejectedPenalty = this.rejectedWaypoint != null
+                            && tentacle.tickCount <= this.rejectedWaypointUntil
+                            && candidate.distanceToSqr(this.rejectedWaypoint) < averageLinkLength * averageLinkLength
+                            ? averageLinkLength * 2.2
+                            : 0.0;
+                    final double score = firstLength + secondLength + visibilityPenalty
+                            + turnPenalty + rejectedPenalty;
 
                     if (score < bestScore) {
                         bestScore = score;
@@ -255,6 +451,29 @@ public final class TentacleBrain {
         }
 
         return bestWaypoint;
+    }
+
+    private Vec3 searchGoal(final TentacleEntity tentacle) {
+        final double averageLinkLength = averageLinkLength();
+        final long seed = tentacle.getUUID().getLeastSignificantBits();
+        final double phase = ((seed >>> 16) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
+        final double time = tentacle.level().getGameTime();
+        final double sweep = time * 0.027 + phase;
+        final double amplitude = averageLinkLength * 0.34;
+        final Vec3 localOffset = new Vec3(
+                Math.sin(sweep) * amplitude,
+                Math.sin(sweep * 0.63 + phase * 1.31) * amplitude * 0.32,
+                Math.cos(sweep * 0.82 + phase) * amplitude * 0.72
+        );
+        return tentacle.simulation().getRestTipWorldPosition(tentacle, localOffset);
+    }
+
+    private static Vec3 closestPoint(final AABB bounds, final Vec3 point) {
+        return new Vec3(
+                Mth.clamp(point.x, bounds.minX, bounds.maxX),
+                Mth.clamp(point.y, bounds.minY, bounds.maxY),
+                Mth.clamp(point.z, bounds.minZ, bounds.maxZ)
+        );
     }
 
     private static boolean hasClearPath(
@@ -307,27 +526,30 @@ public final class TentacleBrain {
         this.navigationTargetId = this.target == null ? null : this.target.getUUID();
         this.navigationWaypoint = null;
         this.lastPlannedTargetPosition = null;
+        this.lastProgressTipPosition = null;
+        this.lastProgressDistance = Double.POSITIVE_INFINITY;
+        this.lastProgressTick = Long.MIN_VALUE;
         this.nextBlockedRetryTick = 0;
         this.navigationBlocked = false;
+    }
+
+    private static double averageLinkLength() {
+        return TentacleSimulation.maximumReach() / TentacleSimulation.SEGMENT_COUNT;
     }
 
     private static double clampDot(final double value) {
         return Math.max(-1.0, Math.min(1.0, value));
     }
 
-    private static Vec3 targetPosition(final Mob target) {
-        return target.position().add(0.0, target.getBbHeight() * 0.55, 0.0);
-    }
-
     public enum State {
-        IDLE,
+        SEARCHING,
         APPROACHING,
         NAVIGATING,
         BLOCKED,
         CONTACT
     }
 
-    public record TargetCandidate(Mob target, double score) {
+    public record TargetCandidate(LivingEntity target, double score) {
     }
 
     private record NavigationDecision(

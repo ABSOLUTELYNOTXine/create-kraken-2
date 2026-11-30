@@ -2,7 +2,7 @@ package dev.ryanhcode.createkraken.entity.ai;
 
 import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -77,7 +77,7 @@ public final class KrakenMind {
                 continue;
             }
 
-            final Mob currentTarget = candidates.stream()
+            final LivingEntity currentTarget = candidates.stream()
                     .map(TentacleBrain.TargetCandidate::target)
                     .filter(target -> target.getUUID().equals(currentTargetId))
                     .findFirst()
@@ -137,18 +137,18 @@ public final class KrakenMind {
         }
     }
 
-    private void logAssignment(final TentacleEntity tentacle, final Mob target, final long gameTime) {
+    private void logAssignment(final TentacleEntity tentacle, final LivingEntity target, final long gameTime) {
         CreateKraken.LOGGER.info(
                 "[Create Kraken mind] owner={} mount={} tentacle={} task={} target={} gameTime={}",
                 this.ownerId,
                 tentacle.getMountIndex(),
                 tentacle.getUUID(),
-                target == null ? "IDLE" : "APPROACH_MOB",
+                target == null ? "IDLE" : "APPROACH_LIVING_TARGET",
                 target == null ? "none" : target.getUUID(),
                 gameTime
         );
     }
 
-    private record AssignmentCandidate(TentacleEntity tentacle, Mob target, double score) {
+    private record AssignmentCandidate(TentacleEntity tentacle, LivingEntity target, double score) {
     }
 }
