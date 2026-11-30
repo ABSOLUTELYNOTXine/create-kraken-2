@@ -277,3 +277,7 @@ The current model is being resized smaller. All behavior distances and contact p
 ## 17. Player corner-penetration correction
 
 A supplemental post-movement SAT correction was added for the reported case where a player can enter a segment corner at a shallow diagonal angle. It checks the player's AABB against the exact model-derived OBBs and applies a bounded separating translation only when a candidate position is clear of ordinary world collision. The existing AABB/VoxelShape collider path remains for vanilla movement and standing support. Build #95 passed; runtime acceptance remains pending. See `TEST_REPORT_016_PLAYER_CORNER_PENETRATION.md`.
+
+## 18. Stronger target pull tuning
+
+The owner reported that the first Mob approach was too weak. Target-driven muscle strength was increased from `0.018` to `0.075`, influence is shared farther down the chain using `weight * (0.35 + 0.65 * weight)`, and the maximum steering error now scales with 55% of actual chain reach. Original idle behavior and XPBD stiffness/compliance remain unchanged. See `TEST_REPORT_017_STRONGER_TARGET_PULL.md`. This tuning still requires a successful build and owner runtime review.

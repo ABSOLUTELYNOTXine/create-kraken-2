@@ -705,3 +705,9 @@ Suggested future states include WRAPPING, RESTRAINING, SLAM_PREPARATION, SLAM_IM
 `EntityPlayerCollisionMixin` now has a second injection at the tail of `Entity.move`. The existing vanilla `collectColliders` VoxelShape integration remains unchanged. After player movement, the mixin performs up to four SAT separation passes against the exact segment OBBs, rejects candidate corrections that collide with world blocks, and removes velocity directed into the contact normal. This is intended to close the shallow-angle corner penetration reported by the owner without removing top-surface support from the existing block-like collider layer.
 
 The new server diagnostic is `[Create Kraken player SAT resolver]`. Build #95 passed for code commit `43f6cceebfbe05912ccc87491981798fd546bd79`. This code is not runtime-approved until the owner verifies diagonal approaches, standing, moving idle contacts and wall-adjacent cases. Details: `TEST_REPORT_016_PLAYER_CORNER_PENETRATION.md`.
+
+## 33. Target steering strength
+
+The initial target steering gain was too weak in the owner's first behavior test. Current tuning uses `TARGET_MUSCLE_STRENGTH = 0.075` (previously `0.018`). Per-node influence is `weight * (0.35 + 0.65 * weight)`, which retains a stronger tip pull while making the middle and proximal chain participate. The steering error cap is `maximumReach() * 0.55`, so it adapts to the parsed chain scale rather than retaining a fixed world-block constant.
+
+This only modifies target-seeking drive. The accepted idle drive, XPBD constraints/compliance, damping, gravity and solver iteration schedule are unchanged. Runtime tests should watch for overshoot/oscillation around the target and confirm the idle baseline is unchanged. See `TEST_REPORT_017_STRONGER_TARGET_PULL.md`.
