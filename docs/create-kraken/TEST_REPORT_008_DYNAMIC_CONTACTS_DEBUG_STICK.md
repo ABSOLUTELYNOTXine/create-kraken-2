@@ -8,7 +8,7 @@
 
 ## Result
 
-<badge>BUILD SUCCESSFUL</badge>
+**Build status: SUCCESSFUL**
 
 GitHub Actions workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781) completed the `:kraken:neoforge:build` task and uploaded the standalone JAR.
 
