@@ -304,3 +304,5 @@ The selected future block-break cue is `SoundEvents.WITHER_BREAK_BLOCK`, corresp
 - [ ] check that the stronger constraints do not cause block-contact jitter or excessive solver cost.
 
 See `TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`. Runtime approval is pending.
+
+Build verification: **BUILD SUCCESSFUL**, commit `2d20847d68734a6c2c69c4dccd1b9e127b05bc9d`, workflow [46328837118](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46328837118), artifact `15337425454`. This remains build-verified only; owner runtime approval is pending.
