@@ -441,3 +441,33 @@ Only static Minecraft block collision is physically resolved. Entity overlap rem
 
 
 Build verification for Soft Tentacle Physics 001: **BUILD SUCCESSFUL**, workflow [46325318272](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46325318272), code commit `c8ab91bcf344983a1e8f3d82bd8c83a5ff6d3f1d`, artifact ID `15334784503`. See `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`. Runtime acceptance is still pending.
+
+## 21. Entity contacts, Sable ship contacts and debug impulse tool
+
+This stage extends the 42-part OBB rig from static world blocks to dynamic counterparts.
+
+### Player and entity response
+
+`SegmentCollisionRig.resolveEntityContacts` broad-phases against the combined OBB bounds and performs OBB-vs-AABB SAT for candidate entities. The deepest contact is retained per tentacle segment and per target entity. The chain receives a positional/contact-velocity correction on adjacent nodes. Players and pushable entities receive one bounded `Entity.push` response per simulation tick, with no damage.
+
+This keeps the tentacle as a soft chain. Entity collision does not create a rigid body per segment and does not use the entity's outer AABB as the narrow-phase collider.
+
+### Sable/SubLevel ship response
+
+`TentaclePhysicsHandler` tracks live server-side tentacles per level and is registered through `SableEventPlatform.INSTANCE.onPhysicsTick`. Each Sable physics callback checks world-space tentacle OBBs against nearby SubLevel geometry.
+
+SubLevel blocks are stored in Sable plot storage rather than exposed as a BlockGetter by `ServerSubLevel`. For each candidate local block position, Kraken maps the local chunk through `ServerSubLevel.getPlot().toGlobal`, reads the stored block state from the parent `ServerLevel`, and retrieves its collision VoxelShape. Each shape is placed in SubLevel-local coordinates, transformed through `logicalPose()` into world-space OBB geometry, and tested against the tentacle OBB using SAT. The tentacle chain is corrected and a contact impulse is accumulated with `ForceTotal.applyImpulseAtPoint`, then sent to the appropriate `RigidBodyHandle`.
+
+This is a Kraken-side collision pass; no Mixin or direct source modifications to Aeronautics/Simulated were required.
+
+Known limitations: the callback tests current logical pose and current overlap. Explicit relative linear/angular velocity response and continuous collision detection are not yet implemented. A fast ship may tunnel or produce a different response than a stationary ship. Runtime validation and impulse tuning are required.
+
+### Debug stick and block-break cue
+
+`debug_stick` is registered in the Tools & Utilities creative tab, has a permanent enchantment glint, and deliberately deals no damage. Its segment selection uses the exact OBB ray hit. The selected segment applies a lateral impulse to the chain nodes, away from the player, through `TentacleSimulation.applyExternalImpulse`.
+
+The chosen future block-break sound is `SoundEvents.WITHER_BREAK_BLOCK` (`minecraft:entity.wither.break_block`). `TentacleEntity.playBlockBreakSound(BlockPos)` is the shared sound entry point. Block destruction is not part of this stage, so the helper is not called by gameplay yet.
+
+### Build and verification state
+
+Build passed on code commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f` with workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174) and artifact ID `15335997987`. The artifact verifies compilation and packaging only. No Minecraft runtime test was performed for entity contacts, Sable ship contacts or the debug stick. See `docs/create-kraken/TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
