@@ -347,9 +347,11 @@ The latest physics pass is committed on the prototype branch. The previous accep
 
 ### Player contact
 
-Player contacts remain one-way: the player never corrects the tentacle's chain nodes. Instead, the server attempts a collision-aware outward displacement using `Player.move(MoverType.SELF, ...)`, then applies the existing outward velocity impulse.
+The initial attempt to move players from `TentacleSimulation.applyPendingEntityImpacts` ran in the tentacle entity tick, before the player's own tick completed. That timing allowed the player tick to move back into the tentacle. The current authoritative player collision is therefore handled by `TentaclePlayerCollisionEvents` on `PlayerTickEvent.Post`, after the player's normal movement.
 
-Crushing is separate from contact. The solver increments a per-player timer only when the requested outward movement is substantially blocked by world collision and the player still intersects the exact tentacle OBB rig after the move. After 10 consecutive ticks in that blocked state, the player receives 6 points of `cramming` damage every 10 ticks. If the player can move clear, or the overlap ends, the timer resets. A normal brush against the tentacle does not deal damage.
+For each tracked tentacle in the same server level, the event queries the player's current bounding box against all 42 exact model-derived OBBs, selects the deepest penetration, and applies collision-aware outward `Player.move(MoverType.SELF, ...)`. Player contacts remain one-way: the player does not correct chain nodes. If world collision blocks most of the separation and the player still overlaps the OBB rig, a per-player/per-tentacle crush timer increments. After ten consecutive blocked-overlap ticks, the player receives 6 points of `cramming` damage every ten ticks while pinned. A normal touch or a contact from which the player can move clear does not deal damage.
+
+`TentacleSimulation` no longer owns player movement or crush timing. Its pending entity impact path is retained for non-player pushable entities.
 
 ### Debug impulse tool
 
