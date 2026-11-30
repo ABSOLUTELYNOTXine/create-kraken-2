@@ -177,3 +177,17 @@ This section supersedes the provisional lift rule and yaw description in section
 - Target-facing yaw uses a proportional wrapped-angle controller: clamp error to ±30 degrees and apply 0.36; idle sweep remains 0.12 degrees/tick.
 
 Exact formula, code files, build hashes and owner test matrix: `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compiles and packages successfully; Minecraft runtime behavior remains pending.
+
+## 16. Build #135 — vertical support grip and upright Player passenger transport
+
+This section supersedes the Build #124 attachment description in section 15 and older descriptions that explicitly prohibited passenger mounting.
+
+The final three chain links form a vertical triangle. Segment index 7 (the third link counted from the tip) is the lower support bar under the target. Segment 8 runs from one end of the bar to the upper apex; segment 9 returns to the opposite end. The target feet follow the actual midpoint of segment 7 with a small clearance. The three points are generated from the real link lengths; no decorative triangle or replacement hitbox is used. During capture, the terminal bend constraints receive progressive extra compliance while the link-distance constraints remain active.
+
+Mobs continue using the original capture-manager movement substitution. For Players, the existing TentacleEntity becomes a hidden passenger position carrier. Its synchronized CompoundTag anchor stores exact double-precision world coordinates and updates from the target's desired feet position, which follows segment 7. This normal passenger path replaces the old Player-only movement attempt and avoids depending on movement packets to advance a stationary Player.
+
+The Player remains visually upright: the client pose Mixin redirects the passenger-state check used by `HumanoidModel.setupAnim` and suppresses it only while the Player is attached to a capture-locked tentacle. The check uses synchronized tentacle data, not the server-only capture registry. Shift/manual dismount is blocked on both client and server while capture is locked. On intentional release the lock is cleared before dismount, after which normal release velocity is applied. There is no visible Armor Stand, sitting animation, prompt or chat hint.
+
+The root uses the Ancient Nature stationary follow factor (0.08) with a ±30-degree wrapped error cap; idle sweep remains 0.12 degrees per tick. Yaw stays locked while the target is wrapped, lifted, held or released.
+
+Build #135 compile/package verification passed. Runtime acceptance is still pending. See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
