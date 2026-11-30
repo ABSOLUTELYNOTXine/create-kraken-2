@@ -25,6 +25,10 @@ public final class TentaclePhysicsHandler {
         TENTACLES.get(tentacle.level()).remove(tentacle);
     }
 
+    public static Collection<TentacleEntity> getTracked(final Level level) {
+        return List.copyOf(TENTACLES.get(level));
+    }
+
     public static void physicsTick(final SubLevelPhysicsSystem physicsSystem, final double timeStep) {
         final Level level = physicsSystem.getLevel();
         final Collection<TentacleEntity> tentacles = List.copyOf(TENTACLES.get(level));
