@@ -465,3 +465,16 @@ Build #77: [GitHub Actions](https://github.com/ABSOLUTELYNOTXine/create-kraken-2
 Important environment note: the project currently builds against NeoForge 21.1.247 and Sable 2.0.4-37, while the inspected runtime log used NeoForge 21.1.252 and Sable 2.0.6. Do not silently treat those environments as identical.
 
 Full findings and next checks: `docs/create-kraken/TEST_REPORT_013_SABLE_PLOT_STORAGE_COORDINATES.md`.
+
+
+## 27. Native block-like player collision
+
+The latest owner log showed that the old `PlayerTickEvent.Post` response could move the player after normal movement, but penetration still remained and the client did not predict the same obstacles. That post-tick push approach has been removed.
+
+Player movement now receives the tentacle's 42 model-derived parts through a Mixin into `Entity.collectColliders`. On both client and server, each nearby tentacle OBB's world AABB is appended as a `VoxelShape` to the ordinary entity movement collider list. Vanilla movement clipping therefore handles side collision, vertical collision, landing and standing on top, and normal step-up behavior.
+
+The 42 oriented visual/narrow-phase OBBs and all authored model data remain unchanged. The player movement collision uses their enclosing axis-aligned bounds because vanilla `VoxelShape` movement is axis-aligned. The resulting boxes are intentionally block-like and can be wider than a strongly rotated OBB. They are virtual collision shapes; no world blocks are placed or changed.
+
+The mixin is registered through `META-INF/neoforge.mods.toml` and `create_kraken.mixins.json`. Server logs use `[Create Kraken player collision shapes]` with the number of VoxelShapes added during movement. The previous post-tick push/crush handler is removed to avoid competing with vanilla collision resolution.
+
+Implementation details and runtime test checklist: `docs/create-kraken/TEST_REPORT_014_BLOCKLIKE_PLAYER_COLLIDERS.md`. Build verification and owner runtime acceptance must be recorded separately.
