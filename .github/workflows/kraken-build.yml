@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/kraken-tentacle-prototype
+      - rebuild/build104-foundation
     paths:
       - .github/workflows/kraken-build.yml
       - Simulated-Project-main/Simulated-Project-main/kraken/**
