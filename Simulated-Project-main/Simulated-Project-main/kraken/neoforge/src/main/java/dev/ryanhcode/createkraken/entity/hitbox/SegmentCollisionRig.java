@@ -35,17 +35,21 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 public final class SegmentCollisionRig {
     private static final String MODEL_RESOURCE = "/assets/create_kraken/models/entity/tentacle.bbmodel";
     private static final double PIXEL_TO_BLOCK = 1.0 / 16.0;
     private static final double SAT_EPSILON = 1.0E-7;
+    private static final Map<TentacleEntity, Integer> LAST_SHIP_PROBE_TICK = new WeakHashMap<>();
 
     private final List<SegmentHitboxGroup> groups;
 
@@ -236,9 +240,21 @@ public final class SegmentCollisionRig {
             final double timeStep
     ) {
         final Map<ServerSubLevel, Map<Integer, ShipContact>> contactsBySubLevel = new IdentityHashMap<>();
+        final Set<ServerSubLevel> uniqueCandidates = Collections.newSetFromMap(new IdentityHashMap<>());
+        int hitboxQueries = 0;
+        int intersectingCandidates = 0;
+        int blocksTested = 0;
+        int nonEmptyShapes = 0;
+        int shapeAabbCandidates = 0;
+        int satContacts = 0;
 
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
-            for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, hitbox.bounds())) {
+            hitboxQueries++;
+            final List<ServerSubLevel> intersecting = findIntersectingSubLevels(entity, hitbox.bounds());
+            intersectingCandidates += intersecting.size();
+            uniqueCandidates.addAll(intersecting);
+
+            for (final ServerSubLevel subLevel : intersecting) {
             final AABB localBounds = toLocalBounds(subLevel, hitbox.bounds());
             final int minX = Mth.floor(localBounds.minX);
             final int minY = Mth.floor(localBounds.minY);
@@ -249,6 +265,7 @@ public final class SegmentCollisionRig {
             ShipContact deepest = null;
 
             for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                blocksTested++;
                 final BlockPos blockPos = mutablePos.immutable();
                 final BlockPos storagePos = toStoragePosition(subLevel, blockPos);
                 final BlockState state = subLevel.getLevel().getBlockState(storagePos);
@@ -260,6 +277,7 @@ public final class SegmentCollisionRig {
                 if (shape.isEmpty()) {
                     continue;
                 }
+                nonEmptyShapes++;
 
                 for (final AABB localShape : shape.toAabbs()) {
                     final AABB positionedShape = localShape.move(
@@ -271,8 +289,12 @@ public final class SegmentCollisionRig {
                     if (!hitbox.bounds().intersects(worldShape.bounds())) {
                         continue;
                     }
+                    shapeAabbCandidates++;
 
                     final Optional<Penetration> penetration = hitbox.penetration(worldShape);
+                    if (penetration.isPresent()) {
+                        satContacts++;
+                    }
                     if (penetration.isPresent()
                             && (deepest == null || penetration.get().depth() > deepest.penetration().depth())) {
                         deepest = new ShipContact(hitbox, penetration.get());
@@ -293,6 +315,7 @@ public final class SegmentCollisionRig {
             }
         }
 
+        int appliedImpulses = 0;
         for (final Map.Entry<ServerSubLevel, Map<Integer, ShipContact>> entry : contactsBySubLevel.entrySet()) {
             final ServerSubLevel subLevel = entry.getKey();
             final ForceTotal forces = new ForceTotal();
@@ -326,10 +349,35 @@ public final class SegmentCollisionRig {
                         JOMLConversion.toJOML(localPoint),
                         localImpulse
                 );
+                appliedImpulses++;
             }
 
             final RigidBodyHandle handle = physicsSystem.getPhysicsHandle(subLevel);
             handle.applyForcesAndReset(forces);
+        }
+
+        if (entity.tickCount % 20 == 0
+                && LAST_SHIP_PROBE_TICK.getOrDefault(entity, Integer.MIN_VALUE) != entity.tickCount) {
+            LAST_SHIP_PROBE_TICK.put(entity, entity.tickCount);
+            int arbitraryObjects = 0;
+            for (final var ignored : physicsSystem.getArbitraryObjects()) {
+                arbitraryObjects++;
+            }
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken ship collision probe] tentacle={} dimension={} tick={} OBBQueries={} uniqueSubLevels={} queryResults={} blocksTested={} nonEmptyBlockShapes={} shapeAABBCandidates={} SATContacts={} impulsesApplied={} arbitraryPhysicsObjects={}",
+                    entity.getUUID(),
+                    physicsSystem.getLevel().dimension().location(),
+                    entity.tickCount,
+                    hitboxQueries,
+                    uniqueCandidates.size(),
+                    intersectingCandidates,
+                    blocksTested,
+                    nonEmptyShapes,
+                    shapeAabbCandidates,
+                    satContacts,
+                    appliedImpulses,
+                    arbitraryObjects
+            );
         }
     }
 
