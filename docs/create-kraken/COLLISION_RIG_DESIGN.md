@@ -445,7 +445,7 @@ The Player flight filter requires horizontal speed of at least 1.2 blocks/tick a
 
 The exact algorithm and Build #124 test boundary are recorded in `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 passes compile/package only; runtime acceptance is pending.
 
-### Step 2.6.11 — vertical support triangle and passenger anchor (Build #135)
+### Step 2.6.11 — vertical support triangle and passenger anchor (Build #138)
 
 - [x] place segment index 7 as the lower support bar under the captured target;
 - [x] use segment indices 8 and 9 as the two upper sides that meet at the apex and close the vertical triangle;
@@ -459,4 +459,4 @@ The exact algorithm and Build #124 test boundary are recorded in `TEST_REPORT_02
 - [ ] verify the same vertical geometry with Mob targets and both tentacle scales;
 - [ ] verify release clears the passenger state and throw velocity is applied normally.
 
-Build #135 (Actions run [46533756976](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46533756976)) passed compile/package. Runtime acceptance remains pending. See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
+Build #138 (Actions run [46534167089](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46534167089)) passed compile/package. Runtime acceptance remains pending. See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
