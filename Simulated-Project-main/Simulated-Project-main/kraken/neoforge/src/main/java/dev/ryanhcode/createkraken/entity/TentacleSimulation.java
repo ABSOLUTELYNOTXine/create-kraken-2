@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -236,7 +237,9 @@ public final class TentacleSimulation {
 
             final EntityImpact impact = entry.getValue();
             final Vec3 pushDirection = impact.normal().scale(-1.0);
-            final double strength = Mth.clamp(0.10 + impact.penetrationDepth() * 0.30, 0.10, 0.28);
+            final double strength = target instanceof Player
+                    ? Mth.clamp(0.24 + impact.penetrationDepth() * 0.45, 0.24, 0.46)
+                    : Mth.clamp(0.10 + impact.penetrationDepth() * 0.30, 0.10, 0.28);
             target.push(
                     pushDirection.x * strength,
                     pushDirection.y * strength,
