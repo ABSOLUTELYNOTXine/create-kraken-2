@@ -3,6 +3,7 @@ package dev.ryanhcode.createkraken.entity;
 import com.google.common.collect.Sets;
 import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
+import dev.ryanhcode.createkraken.entity.ai.KrakenMind;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.createmod.catnip.data.WorldAttached;
 import net.minecraft.world.level.Level;
@@ -45,6 +46,7 @@ public final class TentaclePhysicsHandler {
         final Level level = physicsSystem.getLevel();
         final Collection<TentacleEntity> tentacles = List.copyOf(TENTACLES.get(level));
         final long gameTime = level.getGameTime();
+        KrakenMind.updateLevel(level, tentacles, gameTime);
 
         if (gameTime % 20L == 0L && LAST_PHYSICS_PROBE_TIME.getOrDefault(level, Long.MIN_VALUE) != gameTime) {
             LAST_PHYSICS_PROBE_TIME.put(level, gameTime);
