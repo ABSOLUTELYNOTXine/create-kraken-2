@@ -10,9 +10,9 @@
 
 Ключевой принцип дизайна:
 
-**Кракен в первую очередь состоит из восьми самостоятельных процедурных щупалец. Центральное тело и клюв визуально объединяют их в одно существо, но основная логика поведения принадлежит самим щупальцам.**
+**Кракен состоит из центрального тела и настраиваемого числа самостоятельных процедурных щупалец. Точное число ещё не утверждено: сейчас вероятнее шесть, но архитектура должна поддерживать и другое количество. Тело содержит точки крепления с поворотными основаниями; основная локальная логика поведения принадлежит самим щупальцам, а общий разум координирует их задачи.**
 
-Не превращай кракена в обычного моба, которому просто добавили восемь заранее записанных анимаций.
+Не превращай кракена в обычного моба, которому просто добавили заранее записанные анимации конечностей.
 
 ## 2. Владелец и разрешение на работу
 
@@ -109,7 +109,7 @@
 
 Каждое щупальце в будущем должно иметь собственную логику: своё текущее состояние, собственную цель, локальный план движения и собственную реакцию на столкновения. Центральное тело кракена не должно каждый тик вручную задавать позицию каждого сегмента.
 
-Восемь щупалец в будущем должны создаваться из одного класса/системы с независимыми экземплярами состояния. Не создавай восемь разных реализаций.
+Все щупальца должны создаваться одной общей системой с независимыми экземплярами состояния. Не создавай отдельную реализацию под каждую конечность; количество экземпляров задаётся доступными точками крепления.
 
 ### Процедурность — это не набор keyframe-анимаций
 
@@ -149,7 +149,7 @@ Renderer отвечает за отображение рассчитанного
 - Не добавляй комментарии ради комментариев. Комментарий нужен только для нетривиального решения, контракта или причины.
 - Не проводи крупные рефакторинги Aeronautics ради удобства аддона.
 - Не меняй версии зависимостей без необходимости и без фиксации причины.
-- Не добавляй восемь отдельных реализаций, восемь отдельных моделей или восемь разных AI-классов, если общая система может обслужить все экземпляры.
+- Не добавляй отдельные реализации, модели или AI-классы для каждого щупальца, если общая система может обслужить все экземпляры.
 - Обновляй документацию в том же изменении, в котором меняется архитектура.
 - Сохраняй важные решения в репозитории: история чата не является источником истины.
 
@@ -489,3 +489,16 @@ The Mixin annotation processor reports that no obfuscation data is available in 
 Build #84 artifact: `create-kraken-neoforge-1.21.1-1.3.3.jar`. ZIP SHA-256: `750567a57d07bc85cc71297aa705e81f680372124aa529037e06664dd7757114`. JAR SHA-256: `e946d64018fa8f69995049e2b88ee3da739b4d473d7dfc09b9cd95825ca00ae6`.
 
 The owner's pre-change runtime log also reports the same missing-refmap warning for the existing Aeronautics, Simulated and Offroad Mixin configs. The log does not show a Mixin application failure for those configs. Therefore, a missing refmap warning is already part of this development runtime's baseline and is not by itself evidence that the new Mixin will fail. This still does not prove the new player collision Mixin applies; verify its own marker and behavior in-game.
+
+
+## 29. Owner decision — central body, rotating tentacle mounts and cooperative AI
+
+The Kraken has two primary authored model assets: a central body model and the existing reusable tentacle model. The body model will contain named attachment locators for tentacles. Each locator supplies a body-local position, neutral orientation, and pivot. The exact Blockbench hierarchy/names will be finalized from the actual body asset.
+
+Each tentacle has its own root/base (segment_00_base in the current tentacle model). That root attaches to a body-side rotating socket. The socket pivot remains on the body and can rotate; the tentacle's pinned root follows its world transform and its root orientation follows the socket. Only the root boundary is mounted: the remaining chain continues to bend and simulate as a soft chain, not as one rigidly rotated object. The same authoritative mount transform must feed simulation, collision and rendering.
+
+The beak is part of the decorative body presentation for now. No beak attack, interaction, damage, or gameplay collision is approved yet.
+
+The final tentacle count is undecided. Six is currently more likely than eight, but the code must be data-driven from available mount locators rather than hardcoding either count. Each tentacle remains an independent agent; a per-Kraken KrakenMind will coordinate goals/tasks and use reservations/role slots to avoid all tentacles pursuing one target unnecessarily. Individual TentacleBrain instances execute local tasks and control intent, while TentacleSimulation remains responsible for the flexible chain physics.
+
+Full architecture and the implementation order: docs/create-kraken/KRAKEN_BODY_AND_TENTACLE_MOUNT_DESIGN.md.
