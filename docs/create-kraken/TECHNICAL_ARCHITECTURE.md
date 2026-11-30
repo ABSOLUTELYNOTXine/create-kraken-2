@@ -544,3 +544,45 @@ This repairs broadphase discovery without changing the exact 42-part rig. It is 
 Code HEAD `90270e3f430619c976337f76eb97c5ee83747e11`. **BUILD SUCCESSFUL.** GitHub Actions workflow [#68](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783/artifacts/15338594964), ID `15338594964`. Artifact ZIP SHA-256: `ab00cd6708fa3f924b656d4013c964a08a58308b24f12602621527a2b62dde7f`. Mod JAR SHA-256: `ac6ee9b7fbceff225bb2ca49566b0f7bbd6bcb5dd1863f4e3858f0328d31cc31`. CI confirms compile and packaging only, not Minecraft runtime acceptance.
 
 Runtime acceptance must be recorded separately after owner testing. Full checklist: `TEST_REPORT_011_PLAYER_COLLISION_SABLE_WORLD_QUERY.md`.
+
+## 25. Collision pipeline diagnostics
+
+The previous collision updates did not produce the expected in-game result. The next step is to identify the exact failing stage before editing physical parameters.
+
+### Player path
+
+Player event registration is now explicit through `NeoForge.EVENT_BUS.addListener(TentaclePlayerCollisionEvents::onPlayerTickPost)` in the mod constructor. The listener combines the tracked tentacle set with nearby loaded tentacle entities so the log can distinguish event registration, tracking and loaded-entity discovery.
+
+The player pass measures:
+- OBB parts within 2 blocks of the player;
+- broadphase AABB candidates;
+- exact SAT contacts;
+- maximum penetration depth;
+- tracked vs nearby-loaded tentacle counts.
+
+It attempts up to four separation passes against the deepest current penetration. Crush gating remains blocked world movement plus persistent post-move overlap. The model OBB geometry and solver stiffness are unchanged.
+
+### Sable / Aeronautics path
+
+The Sable callback logs whether it runs for the parent dimension and how many tentacles are tracked. The ship contact pass now reports:
+- 42 expected OBB queries;
+- unique SubLevels found through `Sable.HELPER.getAllIntersecting`;
+- total candidate SubLevels returned;
+- local block positions tested;
+- non-empty block collision shapes;
+- shape AABB overlaps;
+- exact OBB SAT hits;
+- point impulses applied;
+- count of Sable `ArbitraryPhysicsObject` entries.
+
+The current force adapter still applies to block geometry within `ServerSubLevel`. Arbitrary physics objects are only counted for diagnosis and do not yet receive tentacle contacts.
+
+### Probe interpretation
+
+See `TEST_REPORT_012_COLLISION_PIPELINE_DIAGNOSTICS.md` for the log marker interpretation table. A missing first-stage log indicates callback/tracking failure; nonzero broadphase counts with zero SAT counts indicate geometry/test failure; SAT contacts plus applied impulses with no ship response indicate the final rigid-body force stage.
+
+### Build
+
+Code HEAD `dce66ea3b82fddfdbfd19c2192e907a27d36dc25`. **BUILD SUCCESSFUL.** GitHub Actions workflow [#75](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185/artifacts/15339602384), ID `15339602384`. Artifact ZIP SHA-256: `99c91a1fce7d509c44ee0671fb0cde93367f1ae711e85ec73147e57e6c4357a4`. Mod JAR SHA-256: `7d3c8ad15dbdd7ababb47d21c0ce9651fe84f0bf1ac2db02fe750a0aa6cb46c4`. CI confirms compile and packaging only; Minecraft runtime behavior is not verified.
+
+No runtime behavior is claimed until the owner performs the diagnostic pass and the matching log counters are reviewed.
