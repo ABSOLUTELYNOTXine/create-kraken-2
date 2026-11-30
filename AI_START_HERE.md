@@ -399,3 +399,54 @@ Current code HEAD: `90270e3f430619c976337f76eb97c5ee83747e11`.
 **BUILD SUCCESSFUL.** GitHub Actions workflow [#68](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783/artifacts/15338594964), ID `15338594964`. Artifact ZIP SHA-256: `ab00cd6708fa3f924b656d4013c964a08a58308b24f12602621527a2b62dde7f`. Mod JAR SHA-256: `ac6ee9b7fbceff225bb2ca49566b0f7bbd6bcb5dd1863f4e3858f0328d31cc31`. CI confirms compile and packaging only, not Minecraft runtime acceptance.
 
 Owner runtime approval is still pending. See `docs/create-kraken/TEST_REPORT_011_PLAYER_COLLISION_SABLE_WORLD_QUERY.md`.
+
+## 25. Collision diagnostics build
+
+The owner reported that the tentacle still ignores player contact and Aeronautics physical ships after the previous changes. Do not continue changing stiffness, hitbox size, or impulse strength without identifying which collision stage is failing.
+
+This pass adds instrumentation and makes player-event registration explicit. It is intentionally a diagnostic build, not a claim that runtime collision is fixed.
+
+### Player event registration and probe
+
+- `TentaclePlayerCollisionEvents.onPlayerTickPost` is now registered directly from the mod constructor with `NeoForge.EVENT_BUS.addListener(...)`, instead of relying on `@EventBusSubscriber` discovery.
+- The player pass combines the tracked-tentacle set with nearby loaded `TentacleEntity` instances in a 40-block search around the player. This also probes whether the tracking registry missed a loaded entity.
+- It still checks the 42 model-derived OBBs, selects the deepest penetration, and runs up to four collision-aware separation passes.
+- Crush damage remains gated by blocked movement plus persistent overlap. No stiffness parameters or authored model geometry changed in this pass.
+
+Server log probes, every ~1 second:
+- `[Create Kraken tentacle probe]`: entity tracking activation, dimension, root position and vanilla entity AABB.
+- `[Create Kraken collision probe]`: player event activity, tracked/nearby tentacle counts, OBB parts within 2 blocks, AABB candidates, SAT contacts and deepest penetration.
+- If the event runs but finds no tentacle, it logs that the player post-tick event was received and no tracked/nearby tentacle was found.
+
+### Sable / Aeronautics probe
+
+- `[Create Kraken Sable probe]` confirms that Sable's pre-physics callback is being invoked and reports tracked tentacles per dimension.
+- `[Create Kraken ship collision probe]` reports the 42 OBB queries, distinct intersecting SubLevels, query results, local block cells tested, non-empty collision shapes, shape AABB candidates, exact SAT hits, applied impulses and count of arbitrary physics objects in the physics system.
+- The ship resolver still queries physical SubLevel block VoxelShapes and applies point impulses to the SubLevel rigid body. Arbitrary physics objects are counted only; they are not yet collision-resolved.
+
+### Reading the diagnostic output
+
+| Log result | What it isolates |
+|---|---|
+| No `tentacle probe` after summoning | The entity's server tick / tracking path is not running |
+| `tentacle probe` exists, but no player probe | Player event registration or player tick callback is not running |
+| Player probe has tracked=0 and nearby=0 | Event runs, but it cannot find the entity |
+| `nearbyOBBParts > 0`, `AABBCandidates = 0` | OBB bounds do not reach the current player AABB |
+| `AABBCandidates > 0`, `SATContacts = 0` | SAT overlap test rejects the candidate |
+| `SATContacts > 0`, but movement has no effect | Separation/movement authority is the failing stage |
+| No Sable probe | Sable physics callback is not reaching this handler |
+| Sable probe runs but ship probe has `uniqueSubLevels = 0` | Physical ship SubLevel broadphase discovery is failing |
+| SubLevel found but `blocksTested = 0` | World-to-local bounds conversion is missing the ship's block range |
+| Blocks tested but `nonEmptyBlockShapes = 0` | Storage block lookup or collision-shape extraction is failing |
+| Shape AABB candidates > 0 but SAT=0 | World-shape transform or OBB SAT is failing |
+| SAT > 0 and impulses > 0, but ship does not react | RigidBodyHandle impulse application / direction / point is the remaining stage |
+
+The log markers are the evidence needed for the next code change. Do not infer a fix from internal method names or from F3+B contours alone.
+
+### Build
+
+Code HEAD: `dce66ea3b82fddfdbfd19c2192e907a27d36dc25`.
+
+**BUILD SUCCESSFUL.** GitHub Actions workflow [#75](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185/artifacts/15339602384), ID `15339602384`. Artifact ZIP SHA-256: `99c91a1fce7d509c44ee0671fb0cde93367f1ae711e85ec73147e57e6c4357a4`. Mod JAR SHA-256: `7d3c8ad15dbdd7ababb47d21c0ce9651fe84f0bf1ac2db02fe750a0aa6cb46c4`. CI confirms compile and packaging only; Minecraft runtime behavior is not verified.
+
+Owner runtime diagnosis is pending. See `docs/create-kraken/TEST_REPORT_012_COLLISION_PIPELINE_DIAGNOSTICS.md`.
