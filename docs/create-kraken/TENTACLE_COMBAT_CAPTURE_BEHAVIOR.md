@@ -225,3 +225,14 @@ The chain pose, rather than an independent target waypoint, now supplies the cap
 The simulation's idle muscle drive and traveling-wave range/frequency were increased because the owner reported that the Build #110 idle appeared nearly frozen. It remains a continuous procedural solver input. There is no keyframe animation clip.
 
 Build #112 compile/package verification: **SUCCESS** on code commit `bfd7e6d21fc3af18ac2e1ec74923d69f9d331c40`, GitHub Actions run [46496759508](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46496759508), artifact ID `15413693448`. ZIP SHA-256: `c9407962b4d1a8945183da43a9af651d919e24275579fd7b1010a2c5634ce19b`; mod JAR SHA-256: `f3a2ebb7b3da7dfe788e317a7168a6cf7e0cbaa5181fea40ee3351c43d256c00`; Sources JAR SHA-256: `fbc70077528e8af4b986da5871e17f4dabf0cfc482af7356fa31818aa11b545d`. Compilation and packaging passed. The Player correction packet, collision response near walls/ceilings, Mob regression, visible three-link grip, throw and idle settling still require owner runtime testing.
+
+
+## 18. Build #113 target acquisition and downward pursuit
+
+Build #113 changes only the approach/search layer; the terminal triangular capture and release sequence remain unchanged.
+
+The increased idle muscle from Build #112 had been restoring the chain toward its upright rest pose at full strength during target pursuit. The same idle wave now stays full while searching, but its restoring component is scaled to 12% while active target steering is supplied. In BLOCKED state the brain returns steering to zero while retrying its existing local route.
+
+Candidate reach is measured from the tentacle root to the nearest target AABB surface, with a 90%-of-physical-chain-reach cap for bend margin. The score prioritizes root distance, includes a smaller tip-distance term, and penalizes targets near maximum extension. KrakenMind now reevaluates all candidate pairs every two ticks, gives the existing target a small retention bonus, and still reserves captured/thrown targets. It assigns one active tentacle per target in the same owner group.
+
+Runtime checks remain pending. The owner must verify downward pursuit, selection of a closer newly visible Mob, stable target retention, and unchanged idle after targets disappear. See `TEST_REPORT_027_ADAPTIVE_REACH_AND_TARGET_SELECTION.md`.

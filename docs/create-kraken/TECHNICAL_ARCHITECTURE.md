@@ -870,3 +870,32 @@ The Player `Entity.move` hook now has two explicit paths: ordinary/client-driven
 ### Build #112 verification
 
 Build #112 compile/package verification: **SUCCESS** on code commit `bfd7e6d21fc3af18ac2e1ec74923d69f9d331c40`, GitHub Actions run [46496759508](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46496759508), artifact ID `15413693448`. Artifact ZIP SHA-256: `c9407962b4d1a8945183da43a9af651d919e24275579fd7b1010a2c5634ce19b`; mod JAR SHA-256: `f3a2ebb7b3da7dfe788e317a7168a6cf7e0cbaa5181fea40ee3351c43d256c00`; Sources JAR SHA-256: `fbc70077528e8af4b986da5871e17f4dabf0cfc482af7356fa31818aa11b545d`. The downloaded ZIP and JAR contents were inspected. This verifies compilation and packaging only. Owner runtime testing remains pending.
+
+
+## 45. Adaptive downward pursuit and reachable target selection
+
+Build #113 addresses the owner report that Build #112's increased idle muscle prevented the chain from lowering toward targets and that the mind could cling to a distant valid target while ignoring a nearer creature.
+
+### Lowering while pursuing
+
+- The stronger procedural idle drive remains unchanged when no target is assigned, preserving the visible resting wave.
+- While the brain supplies active target steering, idle restoration toward the upright rest pose is scaled to 12%. This lets the same XPBD chain bend downward or sideways toward the target instead of continuously fighting the pursuit motor.
+- When navigation is genuinely blocked, target steering returns to zero and the idle baseline remains available while the brain retries its local route. Capture phases retain their existing wrap/capture idle attenuation.
+
+### Reach-based target scoring
+
+- Candidate queries are centered around the tentacle root rather than the unusually tall vanilla entity AABB.
+- A target's root-facing surface point determines the main distance score. Targets outside 90% of physical chain reach are discarded, leaving bend/solver margin instead of chasing the theoretical fully-stretched limit.
+- Score = root-to-target-surface distance + 0.20 × tip-to-near-surface distance + a quadratic near-limit reach penalty + small movement/memory penalties.
+- The tip still must have a clear block-collision ray to newly acquired targets; existing local obstacle waypoint navigation remains responsible for moving around a visible obstruction. Hidden targets still use only the existing short memory for the current assignment.
+
+### Re-evaluated cooperative assignments
+
+- KrakenMind now evaluates current and newly observed target pairs every two ticks instead of reserving every still-valid current target unconditionally.
+- It sorts all available tentacle/target pairs and greedily assigns one target per tentacle and one tentacle per target in the owner group.
+- A modest current-target retention bonus (0.55 average link length) prevents rapid oscillation. A materially closer/reachable target can still replace a current distant target.
+- Targets already captured or in the throw-control window remain locked to their current tentacle.
+
+### Verification boundary
+
+GitHub Actions compile/package verification is pending. Owner runtime testing must check downward and sideward pursuit, a closer Mob entering after a distant target was assigned, stable target retention when distances are similar, no target duplication across tentacles, route retry when blocked, and unchanged idle when no target is present. CI success will not count as runtime approval.

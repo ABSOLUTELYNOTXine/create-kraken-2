@@ -229,7 +229,9 @@ public final class TentacleSimulation {
                 wrapAcceleration = desiredWrapNode.subtract(current)
                         .scale(WRAP_MUSCLE_STRENGTH * nodeInfluence);
             }
-            final double idleScale = wrapProgress > 0.01 ? 1.0 - wrapProgress * 0.88 : 1.0;
+            final double pursuitIdleScale = steeringStrength > 0.01 ? 0.12 : 1.0;
+            final double captureIdleScale = wrapProgress > 0.01 ? 1.0 - wrapProgress * 0.88 : 1.0;
+            final double idleScale = pursuitIdleScale * captureIdleScale;
             final Vec3 acceleration = environmentalAcceleration
                     .add(muscleAcceleration.scale(idleScale))
                     .add(targetAcceleration)

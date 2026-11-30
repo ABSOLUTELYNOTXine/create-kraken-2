@@ -316,3 +316,10 @@ The target motor is now damped and rate-limited: target gain `0.035`, search gai
 The first procedural capture chain is now implemented for Mobs and Players: `WRAPPING` over 24 ticks, target restraint through the capture manager, variable `HOLDING` for 55–145 ticks, then a 14-tick `THROWING`/uncoil phase with release velocity derived partly from the actual tip velocity, followed by 18 ticks of `RECOVERING`. No passenger mounting or teleportation is used, and this pass applies no damage.
 
 Slam, damage, severing/ragdoll and block-breaking escape remain unimplemented. Runtime testing is required for coil placement, player restraint, variable hold, throw direction and settling. See `TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIANTS.md`.
+
+
+## 22. Adaptive reach and target reassignment
+
+Build #113 keeps the procedural idle baseline at full strength when no target is assigned, but reduces the idle-restoring spring to 12% during active target pursuit so the chain can lower toward Mobs instead of fighting its upright rest pose. BLOCKED navigation supplies no target steering while retrying the local route.
+
+Candidate search is rooted at the tentacle anchor; candidates beyond 90% of physical chain reach are filtered. Target scoring prioritizes root-to-near-surface distance, with a smaller current-tip distance term and penalties near the physical reach limit. KrakenMind reevaluates all available target pairs every two ticks; current targets receive a modest retention bonus rather than unconditional reservation, while captured/thrown targets remain locked. One target per tentacle and one tentacle per target are retained inside an owner group. See `TEST_REPORT_027_ADAPTIVE_REACH_AND_TARGET_SELECTION.md`. Compile/runtime status must be updated after Build #113 and owner testing.

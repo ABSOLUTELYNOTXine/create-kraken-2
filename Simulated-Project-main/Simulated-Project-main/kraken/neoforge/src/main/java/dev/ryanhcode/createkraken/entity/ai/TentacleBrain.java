@@ -59,11 +59,12 @@ public final class TentacleBrain {
     public List<TargetCandidate> findCandidates(final TentacleEntity tentacle) {
         final Level level = tentacle.level();
         final double averageLinkLength = averageLinkLength(tentacle);
-        final double maxReach = tentacle.simulation().maximumReach() + averageLinkLength * 0.65;
-        final AABB searchBounds = tentacle.getBoundingBox().inflate(maxReach);
+        final double physicalReach = tentacle.simulation().maximumReach();
+        final double usableReach = physicalReach * 0.90;
+        final double searchReach = physicalReach + averageLinkLength * 0.65;
         final Vec3 basePosition = tentacle.position();
         final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
-        final double maxReachSqr = maxReach * maxReach;
+        final AABB searchBounds = new AABB(basePosition, basePosition).inflate(searchReach);
         final long gameTime = level.getGameTime();
         final List<TargetCandidate> candidates = new ArrayList<>();
 
@@ -77,7 +78,8 @@ public final class TentacleBrain {
                 continue;
             }
 
-            final Vec3 visibleAnchor = closestPoint(living.getBoundingBox(), tipPosition);
+            final AABB targetBounds = living.getBoundingBox();
+            final Vec3 visibleAnchor = closestPoint(targetBounds, tipPosition);
             final boolean visible = hasClearPath(tentacle, tipPosition, visibleAnchor);
             final boolean remembered = living == this.target
                     && (this.hasRecentTargetMemory(gameTime) || TentacleCaptureManager.isCaptured(living));
@@ -88,19 +90,22 @@ public final class TentacleBrain {
             final Vec3 perceivedAnchor = visible
                     ? visibleAnchor
                     : this.rememberedTargetAnchor(tipPosition, gameTime);
-            final double baseDistance = basePosition.distanceTo(perceivedAnchor);
-            if (baseDistance * baseDistance > maxReachSqr) {
+            final Vec3 baseAnchor = visible ? closestPoint(targetBounds, basePosition) : perceivedAnchor;
+            final double baseDistance = basePosition.distanceTo(baseAnchor);
+            if (baseDistance > usableReach) {
                 continue;
             }
 
             final double tipDistance = tipPosition.distanceTo(perceivedAnchor);
-            final double memoryPenalty = visible ? 0.0 : averageLinkLength * 1.75;
+            final double reachRatio = baseDistance / Math.max(usableReach, 1.0E-6);
+            final double reachPenalty = averageLinkLength * reachRatio * reachRatio * 0.75;
+            final double memoryPenalty = visible ? 0.0 : averageLinkLength * 1.5;
             final double movementPenalty = visible
-                    ? living.getDeltaMovement().length() * averageLinkLength * 0.12
+                    ? living.getDeltaMovement().length() * averageLinkLength * 0.10
                     : 0.0;
             candidates.add(new TargetCandidate(
                     living,
-                    tipDistance + baseDistance * 0.04 + memoryPenalty + movementPenalty
+                    baseDistance + tipDistance * 0.20 + reachPenalty + memoryPenalty + movementPenalty
             ));
 
             if (living == this.target && visible) {
@@ -150,7 +155,7 @@ public final class TentacleBrain {
     }
 
     public double steeringStrength() {
-        if (this.isCaptureSequence()) return 0.0;
+        if (this.isCaptureSequence() || this.state == State.BLOCKED) return 0.0;
         return this.target == null ? 0.003 : 0.16;
     }
 
