@@ -263,3 +263,12 @@ The first behavior implementation is deliberately narrow:
 - The final tentacle count remains undecided and the implementation is count-independent.
 
 Standalone summoned tentacles currently form separate owner groups. Actual multi-tentacle cooperation must be tested after the central body entity attaches several tentacles using its stable UUID and mount indices. See `TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.
+
+
+## 16. Future tentacle capture, attacks and enclosure escape
+
+The owner-approved future gameplay requirements are specified in `TENTACLE_COMBAT_CAPTURE_BEHAVIOR.md`. They extend the first approach AI but are not implemented yet.
+
+The tentacle must escape a true block enclosure by recoiling backward, bracing against the rear obstruction and making a short forward block-breaking burst with the previously agreed short sound cue. It must wrap Mobs and players procedurally around their body using multiple segments, then restrain them; no riding/passenger or tip-mounted capture. A wrapped target may be slammed onto a verified solid ground/ship-deck surface or thrown with release velocity/inertia as the chain procedurally uncoils. A player is released by severing/detaching the tentacle holding them. The detached tentacle enters ragdoll for ten minutes, floats on the water surface when submerged and then disappears.
+
+The current model is being resized smaller. All behavior distances and contact positions must derive from the final model geometry and chain rest lengths. These requirements must not be mistaken for implemented behavior; only the initial Mob-approach AI exists at this point.

@@ -671,3 +671,30 @@ The brain outputs a desired world-space tip position. The simulation converts th
 Players are excluded from the candidate scan. There is no attack, damage, capture, ship recognition, ship task board, central body entity, body socket rotation, or multi-role task allocation in this first pass. A standalone tentacle can test approaching one Mob; group assignment is only testable after a future body entity attaches multiple tentacles to the same owner UUID.
 
 Build #93 passed on code commit `258ae023e937ddc9663db7625f92c0e5ce3f9c0f`. See `TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.
+
+
+## 31. Future capture, attack and escape behavior contracts
+
+See `TENTACLE_COMBAT_CAPTURE_BEHAVIOR.md` for the complete owner-approved behavior specification. The following are technical invariants for its eventual implementation.
+
+### Enclosure escape
+
+Add an explicit enclosure/stall detector that distinguishes a true multi-direction block enclosure from ordinary contact with one wall. The response sequence is recoil, rear brace contact, then a short forward burst that destroys only eligible blocks intersecting the burst path. The burst must use the previously agreed short sound cue; recover the exact existing asset/registry ID before implementation. Do not substitute an explosion or generic destruction sound.
+
+### Wrapping capture
+
+Capture is a multi-segment chain task. A set of segments/contact points progressively wraps around the target body and closes into a restrained state. The target is not a passenger and is not attached to the tip. No teleport-based positioning. The server owns target restraint and all contact/impulse decisions; clients interpolate the same chain state. Target dimensions and wrap geometry are derived from the target bounding volume and actual tentacle geometry.
+
+### Slam and throw
+
+Slam requires a wrapped target and a verified solid support surface. The support can be ordinary world collision or a ship-deck shape transformed through the relevant SubLevel pose. The target must not be considered slammed against air or unsupported water. Throw release is synchronized to the procedural opening/uncoiling phase and transfers actual chain/release velocity plus the intentional impulse; it must not teleport the target.
+
+### Severed ragdoll
+
+Severing the tentacle holding a player clears that capture and transfers the tentacle to a detached ragdoll lifecycle. The detached appendage no longer accepts KrakenMind tasks, remains for 12,000 game ticks (10 minutes at 20 TPS), floats at the water surface while in water, then despawns.
+
+### Scale and state ownership
+
+The owner is resizing the current model smaller. Derive rest lengths, reach, collision shapes, contact locations, retreat distance and attack geometry from the parsed asset and chain simulation. Keep deliberately time-based tuning separate from scale-based distances. Extend TentacleBrain/KrakenMind with explicit task ownership and progress rather than putting per-node animation commands in KrakenMind. TentacleSimulation remains the owner of chain physics.
+
+Suggested future states include WRAPPING, RESTRAINING, SLAM_PREPARATION, SLAM_IMPACT, THROW_PREPARATION, RELEASING, ESCAPE_WINDUP, ESCAPE_BURST, SEVERED_RAGDOLL and RECOVERING. These are conceptual state buckets; exact enum shape can be decided when implementation starts. Current code still only approaches Mobs and has none of these features.

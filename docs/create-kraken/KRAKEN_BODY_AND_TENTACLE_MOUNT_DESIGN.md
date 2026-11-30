@@ -116,3 +116,8 @@ The first behavior foundation is implemented without requiring the body asset:
 - each brain outputs a tip goal, while the XPBD solver handles the actual movement.
 
 Until a central body entity exists and attaches several tentacles to the same owner UUID, separate `/summon` instances are separate coordination groups. Thus the current build can demonstrate one tentacle approaching a Mob, but cannot yet demonstrate the final six-tentacle team in-game. This avoids fake proximity-based grouping. Build and implementation status: `TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.
+
+
+## 9. Future combat and escape behavior
+
+The body/mount system must expose enough stable tentacle ownership and geometry for the future behaviors in `TENTACLE_COMBAT_CAPTURE_BEHAVIOR.md`. The central KrakenMind coordinates tasks and reservations; each TentacleBrain performs local wrapping/escape intent; TentacleSimulation keeps ownership of all chain nodes and physical response. Capture must be a multi-segment procedural wrap, not a mounted passenger. All distances and wrap positions must follow the resized tentacle asset and rest lengths. The detailed slam, throw, severed-ragdoll and enclosure-escape requirements are recorded in that document and are not yet implemented.

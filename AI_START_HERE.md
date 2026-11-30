@@ -521,3 +521,18 @@ The first behavior layer is now implemented in `entity/ai/TentacleBrain.java` an
 This is a **first approach/coordination prototype**, not the complete Kraken AI. There is no attack, damage, player capture, ship recognition, ship role allocation, or body-driven mount motion yet. A standalone summoned tentacle can demonstrate approach to one Mob. Group-level distribution becomes testable once the central body entity attaches multiple tentacles to the same owner UUID and mount indices.
 
 Build #93 passed on code commit `258ae023e937ddc9663db7625f92c0e5ce3f9c0f`, workflow [46450656266](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46450656266), artifact ID `15394216573`. JAR SHA-256: `ddd747ab9f354b7532b65da0f337b0c9f32fc3c6e9cde4c8d7a28bd0d77122fb`. Runtime behavior is not yet owner-approved. Full report: `docs/create-kraken/TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.
+
+
+## 31. Owner-approved future capture, attacks and enclosure escape
+
+Read `docs/create-kraken/TENTACLE_COMBAT_CAPTURE_BEHAVIOR.md` before implementing any capture, combat, escape-from-enclosure or severing behavior.
+
+The owner has specified the following future behavior:
+- If a tentacle detects that blocks have enclosed/trapped it, it sharply recoils backward, braces its rear against the obstacle, then makes a short forward burst that breaks permitted blocks in its path. This should prevent permanent block-cage imprisonment. Use the previously agreed short sound cue; recover its exact asset/ID from the original discussion or assets instead of inventing another.
+- Mobs and players are captured by the tentacle procedurally wrapping around their body with multiple segments and tightening. Never represent a capture by seating the target on the tip, passenger mounting, a single attachment point, or teleportation.
+- A wrapped target can be slammed onto a detected solid surface (ground or ship deck), or thrown. Throw release happens as the tentacle procedurally uncoils and transfers its current motion/inertia to the target.
+- A player captured by a tentacle is not meant to escape by ordinary movement; the intended counter is to sever/detach the tentacle currently holding them.
+- A detached tentacle becomes a loose ragdoll, remains for 10 minutes (12,000 game ticks at 20 TPS), floats at the water surface when submerged, then disappears.
+- The owner is resizing the tentacle model smaller. All reach, wrapping, contact, escape and attack dimensions must derive from the final model/chain geometry rather than today's provisional oversized dimensions.
+
+These are design requirements, not implemented features. The initial AI still only approaches Mob targets. Resolve the open decisions listed in the design document before implementing the corresponding mechanics.

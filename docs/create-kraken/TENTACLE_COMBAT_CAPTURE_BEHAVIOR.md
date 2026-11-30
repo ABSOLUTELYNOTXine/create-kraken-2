@@ -1,0 +1,118 @@
+# Tentacle capture, combat and escape behavior
+
+Status: owner-approved future behavior requirements, 2026-11-30. This document records the intended gameplay and procedural behavior. It does not claim that these mechanics are implemented.
+
+## 1. Design principle
+
+A tentacle must behave like a flexible, intelligent appendage that physically interacts with its surroundings. Captures and attacks are performed by the chain wrapping, contracting, bracing, moving and uncoiling. Do not replace these actions with passenger mounting, a target attached to the tip, teleportation, or a full-chain rigid animation.
+
+The current idle and XPBD chain remain the baseline. New behavior supplies goals, constraints and physical impulses; the simulation remains responsible for the actual node motion and shape.
+
+## 2. Escaping a block enclosure
+
+A tentacle must recognize when it has become enclosed or effectively trapped by blocks. A square of blocks around it is the owner's example; the detector should identify a genuinely constrained/enclosed situation rather than trigger whenever a single segment brushes against an ordinary wall.
+
+Intended response:
+
+1. The tentacle recognizes sustained obstruction around its available movement paths and that ordinary movement cannot make progress.
+2. It sharply recoils backward, moving the chain away from the blocked direction.
+3. It braces its rear portion against the obstruction behind it. The rear contact is used as a physical brace, not as a teleport anchor.
+4. It then performs a short, forceful forward burst. During this burst it breaks the permitted blocks directly in its path and pushes through the enclosure.
+5. The burst uses the short sound cue previously agreed with the owner. Do not invent a different sound or substitute a generic explosion sound. The exact sound asset/registry ID must be recovered from the original discussion or existing assets before implementation; it is not recorded in the currently available design files.
+6. After clearing the obstruction, it returns to its assigned task or normal behavior.
+
+The purpose is to prevent a player from permanently sealing a tentacle inside a block cage. Block destruction is limited to the escape burst and the actual obstruction path. The exact block eligibility rules (for example, protected or unbreakable blocks) remain to be defined before implementation; do not silently make every block destroyable.
+
+## 3. Wrapping and restraining Mobs and players
+
+A successful capture is a **procedural wrap around the target's body**, using several appropriate chain segments and contact points. The tentacle must visibly curve around and close around the target, then tighten into a restrained state.
+
+Explicit requirements:
+
+- The target is not seated on the tentacle tip.
+- Do not use vanilla passenger/vehicle mounting as the capture representation.
+- Do not attach the target to a single point or teleport it to a fixed offset.
+- The tentacle follows the target's body volume with multiple segment contacts; the chain itself forms the visible loop/coil.
+- Closing and tightening are procedural. The tentacle continues to respond to the target's size, the current chain pose and contact constraints.
+- A captured Mob or player is restrained and cannot simply walk or jump out through the coil.
+- For a captured player, the intended escape counter is to sever/detach the tentacle that is holding them. Do not add an ordinary struggle timer or a simple movement-key escape unless the owner changes this rule.
+- Capture and restraint state must be server-authoritative and synchronized; client animation must display the same wrap and release state.
+
+The exact wrap topology and the number of segments required for different target sizes must be derived from the available rig and tests, not hardcoded to the current oversized model.
+
+## 4. Slam attack
+
+After wrapping a target, a tentacle may perform a slam:
+
+1. Keep the target held by the wrap.
+2. Move/lift the wrapped target with the chain.
+3. Drive the target down onto a **solid supporting surface**.
+4. The impact surface may be solid ground or a physical ship deck. It must be detected from actual block collision geometry or the ship's SubLevel collision geometry.
+5. Do not count a hit against empty air or unsupported water as a valid slam impact.
+
+The slam should be driven by the actual tentacle chain movement and target contact/impulse. Avoid teleporting the target to the deck or using a purely visual animation that has no physical result.
+
+## 5. Throw attack and procedural release
+
+A tentacle may throw a wrapped target. The target remains enclosed while the tentacle accelerates and positions the chain for release.
+
+Release occurs as the chain **procedurally opens/uncoils**. At the moment the wrap opens enough to let the target go, the target receives the resulting motion: the tentacle's current release velocity/inertia plus the deliberate throw impulse. Do not simply set the target to a destination coordinate or apply an unrelated instantaneous teleport.
+
+The capture controller must clearly distinguish the restrained phase, the opening/release phase and the post-release recovery phase so that a target is not released before the chain visibly opens.
+
+## 6. Severed tentacle and ragdoll lifetime
+
+When the tentacle holding a player is severed/detached:
+
+- the player is released from that capture;
+- the detached tentacle stops participating in Kraken tasks and attacks;
+- it enters a loose ragdoll state and remains in the world for **10 minutes**;
+- at 20 game ticks per second, the intended lifetime is 12,000 game ticks;
+- while in water, the detached tentacle floats at the water surface rather than sinking away;
+- after the 10-minute lifetime, the detached tentacle disappears.
+
+The ragdoll must use the same model/segment rig and a physical loose-body response. This is a detached appendage state, not a new living AI agent. Exact collision, damage and persistence rules for the severing interaction remain implementation details.
+
+## 7. Model resize and scale independence
+
+The owner is resizing the current tentacle model smaller. The current model's size is temporary and must not become a gameplay constant.
+
+Derive, from the actual model and simulation data:
+
+- chain rest lengths and total reach;
+- segment dimensions and collision geometry;
+- target wrap/contact positions;
+- retreat, brace and escape-burst distances;
+- slam reach and throw release point;
+- any radius/threshold used by target selection and obstacle detection.
+
+Use the parsed Blockbench model, segment pivots, the shared SegmentPose, OBB geometry and chain rest lengths. When the asset is rescaled, behavior should follow the new dimensions without a manual rewrite of dozens of numeric constants. Any deliberately scale-independent timing or tuning parameter must be identified as such.
+
+## 8. Suggested behavior-state extension
+
+The current first AI pass only has IDLE, APPROACHING and CONTACT. A future implementation may extend it with explicit states such as:
+
+- WRAPPING and RESTRAINING;
+- SLAM_PREPARATION and SLAM_IMPACT;
+- THROW_PREPARATION and RELEASING;
+- ESCAPE_WINDUP and ESCAPE_BURST;
+- SEVERED_RAGDOLL and RECOVERING.
+
+These are proposed state names, not a demand to use these exact enum identifiers. State transitions must be driven by actual chain progress, contacts, target state and obstruction results. Do not implement all transitions as timers alone.
+
+## 9. Open implementation decisions
+
+Before coding the corresponding mechanics, resolve and document:
+
+- the exact already-agreed escape sound asset/registry ID;
+- which block states are eligible for escape-burst destruction;
+- how to detect an enclosure robustly without triggering against ordinary walls;
+- the wrap/contact arrangement for the resized tentacle;
+- the target support/impact test for ordinary terrain and Sable ship decks;
+- the exact severing interaction, persistence and multiplayer ownership behavior.
+
+Until those points are resolved by the asset, prior discussion or owner testing, do not invent values or substitute mechanics.
+
+## 10. Current implementation boundary
+
+As of the date above, only the initial cooperative approach AI exists. Player targeting, wrapping, restraint, slam, throw, block-breaking escape, severing and the detached ragdoll lifetime are **design requirements only**. Do not report them as implemented.
