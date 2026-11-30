@@ -1,0 +1,1109 @@
+PineconeMC version: 11.1.2 (official)
+
+Launched instance in online mode
+
+meta.pineconemc.ru resolves to:
+  178.205.101.112
+
+ely.by resolves to:
+  90.156.156.11
+
+account.ely.by resolves to:
+  90.156.156.11
+
+skinsystem.ely.by resolves to:
+  90.156.156.11
+
+Minecraft folder is:
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/instances/1.21.1/minecraft
+
+Java path is:
+  C:/Users/********/AppData/Roaming/ElyPrismLauncher/java/java-runtime-delta/bin/javaw.exe
+Java is version 21.0.7, using 64 (amd64) architecture, from Microsoft
+
+OS: Windows 10 Version 22H2 | winnt | 10.0.19045
+CPU: 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz
+RAM: 16085 MiB (available: 7267 MiB)
+GPU: NVIDIA GeForce RTX 3050 Laptop GPU
+GPU: Intel(R) UHD Graphics
+GPU: Microsoft Basic Render Driver
+GPU: Intel(R) UHD Graphics
+
+Components:
+  1) LWJGL 3 (org.lwjgl3) 3.3.3
+  2) Minecraft (net.minecraft) 1.21.1
+  3) NeoForge (net.neoforged) 21.1.252
+
+Launcher: standard
+Main class: io.github.zekerzhayard.forgewrapper.installer.Main
+
+Mods:
+  [✔] BadOptimizations-2.4.1-1.21.1
+  [✔] create_kraken-neoforge-1.21.1-1.3.3 (3)
+  [✔] create-1.21.1-6.0.10
+  [✔] create-aeronautics-bundled-1.21.1-1.3.3
+  [✔] entityculling-neoforge-1.11.3-mc1.21.1
+  [✔] ferritecore-7.0.3-neoforge
+  [✔] lambdynamiclights-4.8.11+1.21.1
+  [✔] modernfix-neoforge-5.27.27+mc1.21.1
+  [✔] sable-neoforge-1.21.1-2.0.6
+  [✔] sodium-neoforge-0.8.13+mc1.21.1
+  [✔] sound-physics-remastered-neoforge-1.21.1-1.5.2
+
+Traits:
+  FirstThreadOnMacOS
+  feature:is_quick_play_singleplayer
+  XR:Initial
+  feature:is_quick_play_multiplayer
+
+Libraries:
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-freetype-natives-windows-x86/3.3.3/lwjgl-freetype-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-freetype-natives-windows/3.3.3/lwjgl-freetype-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-glfw-natives-windows-x86/3.3.3/lwjgl-glfw-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-glfw-natives-windows/3.3.3/lwjgl-glfw-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-jemalloc-natives-windows-x86/3.3.3/lwjgl-jemalloc-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-jemalloc-natives-windows/3.3.3/lwjgl-jemalloc-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-natives-windows-x86/3.3.3/lwjgl-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-natives-windows/3.3.3/lwjgl-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-openal-natives-windows-x86/3.3.3/lwjgl-openal-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-openal-natives-windows/3.3.3/lwjgl-openal-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-opengl-natives-windows-x86/3.3.3/lwjgl-opengl-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-opengl-natives-windows/3.3.3/lwjgl-opengl-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-stb-natives-windows-x86/3.3.3/lwjgl-stb-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-stb-natives-windows/3.3.3/lwjgl-stb-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-tinyfd-natives-windows-x86/3.3.3/lwjgl-tinyfd-natives-windows-x86-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-tinyfd-natives-windows/3.3.3/lwjgl-tinyfd-natives-windows-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/io/github/zekerzhayard/ForgeWrapper/prism-2026-08-01/ForgeWrapper-prism-2026-08-01.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/fancymodloader/earlydisplay/4.0.44/earlydisplay-4.0.44.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/fancymodloader/loader/4.0.44/loader-4.0.44.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/accesstransformers/at-modlauncher/10.0.1/at-modlauncher-10.0.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/accesstransformers/10.0.1/accesstransformers-10.0.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/bus/8.0.5/bus-8.0.5.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/coremods/7.0.3/coremods-7.0.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/cpw/mods/modlauncher/11.0.5/modlauncher-11.0.5.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/electronwill/night-config/toml/3.8.3/toml-3.8.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/electronwill/night-config/core/3.8.3/core-3.8.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/JarJarSelector/0.4.1/JarJarSelector-0.4.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/JarJarMetadata/0.4.1/JarJarMetadata-0.4.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/jodah/typetools/0.6.3/typetools-0.6.3.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/minecrell/terminalconsoleappender/1.3.0/terminalconsoleappender-1.3.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/sponge-mixin-0.15.2+mixin.0.8.7.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/cpw/mods/bootstraplauncher/2.0.2/bootstraplauncher-2.0.2.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/neoforged/JarJarFileSystems/0.4.1/JarJarFileSystems-0.4.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/antlr/antlr4-runtime/4.13.1/antlr4-runtime-4.13.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/jline/jline-reader/3.20.0/jline-reader-3.20.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/jline/jline-terminal/3.20.0/jline-terminal-3.20.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/minecraftforge/srgutils/0.4.15/srgutils-0.4.15.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/google/errorprone/error_prone_annotations/2.18.0/error_prone_annotations-2.18.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/machinezoo/noexception/noexception/1.7.1/noexception-1.7.1.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/by/ely/authlib/6.0.54-ely.5/authlib-6.0.54-ely.5.jar
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar
+
+Native libraries:
+
+Natives path:
+  C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/instances/1.21.1/natives
+
+Minecraft arguments:
+  --username  --version 1.21.1 --gameDir C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/instances/1.21.1/minecraft --assetsDir C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/assets --assetIndex 17 --uuid  --accessToken  --userType  --versionType release --fml.neoForgeVersion 21.1.252 --fml.fmlVersion 4.0.44 --fml.mcVersion 1.21.1 --fml.neoFormVersion 20240808.144430 --launchTarget forgeclient
+
+Window size: 854 x 480
+
+Java arguments:
+  -Duser.language=en -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics -XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump -Xms512m -Xmx3200m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch -XX:+PerfDisableSharedMem -XX:+UseShenandoahGC
+
+Minecraft process ID: 32380
+
+
+JVM info: Microsoft - 21.0.7 - 21.0.7+6-LTS
+java.net.preferIPv4Stack=true
+Current Time: 01/12/2026 02:25:53
+Created Temporary Directory: C:\Users\********\AppData\Local\Temp\neoforge_installer76327975208459782
+  Extracting: /data/client.lzma
+Building Processors
+===============================================================================
+Processor: net.neoforged.installertools:installertools -> MCP_DATA
+  Cache: 
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\neoforged\neoform\1.21.1-20240808.144430\neoform-1.21.1-20240808.144430-mappings.txt Validated: c9fe69b8e39fc9ae8a56e6666204505866006cce
+  Cache Hit!
+===============================================================================
+Processor: net.neoforged.installertools:installertools -> DOWNLOAD_MOJMAPS
+  Cache: 
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-mappings.txt Validated: 2244b6f072256667bcd9a73df124d6c58de77992
+  Cache Hit!
+===============================================================================
+Processor: net.neoforged.installertools:installertools -> MERGE_MAPPING
+  Cache: 
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-mappings.txt Validated: 2244b6f072256667bcd9a73df124d6c58de77992
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\neoforged\neoform\1.21.1-20240808.144430\neoform-1.21.1-20240808.144430-mappings-merged.txt Validated: 8184d8b290627ae54ab0eb980801bfe011f70175
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\neoforged\neoform\1.21.1-20240808.144430\neoform-1.21.1-20240808.144430-mappings.txt Validated: c9fe69b8e39fc9ae8a56e6666204505866006cce
+  Cache Hit!
+===============================================================================
+Processor: net.neoforged.installertools:jarsplitter
+  Cache: 
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-extra.jar Validated: db5c59932751d66c2f57c1c2de41b48712620975
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\neoforged\neoform\1.21.1-20240808.144430\neoform-1.21.1-20240808.144430-mappings-merged.txt Validated: 8184d8b290627ae54ab0eb980801bfe011f70175
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-slim.jar Validated: b4fb33003ee0975bc4511ff09d5d4a268b33fc2b
+  Cache Hit!
+===============================================================================
+Processor: net.neoforged:AutoRenamingTool
+  Cache: 
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-srg.jar Validated: a4827225b3c07662ca68b03ea20d11433a0c0488
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\neoforged\neoform\1.21.1-20240808.144430\neoform-1.21.1-20240808.144430-mappings-merged.txt Validated: 8184d8b290627ae54ab0eb980801bfe011f70175
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-slim.jar Validated: b4fb33003ee0975bc4511ff09d5d4a268b33fc2b
+  Cache Hit!
+===============================================================================
+Processor: net.neoforged.installertools:binarypatcher
+  Cache: 
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-srg.jar Validated: a4827225b3c07662ca68b03ea20d11433a0c0488
+    C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\neoforged\neoforge\21.1.252\neoforge-21.1.252-client.jar Validated: 47e63356b3df8618b299e493e3977f80559d7922
+  Cache Hit!
+[02:25:55.283] [main/INFO] [Launcher/MODLAUNCHER]: ModLauncher running: args [--username, Morplin, --version, 1.21.1, --gameDir, C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/instances/1.21.1/minecraft, --assetsDir, C:/Users/********/Desktop/Новая папка/ПАРОЛ/Games/ElyPrismLauncher/assets, --assetIndex, 17, --uuid, <PROFILE ID>, --accessToken, ❄❄❄❄❄❄❄❄, --userType, msa, --versionType, release, --fml.neoForgeVersion, 21.1.252, --fml.fmlVersion, 4.0.44, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, --launchTarget, forgeclient, --width, 854, --height, 480] 
+[02:25:55.286] [main/INFO] [Launcher/MODLAUNCHER]: JVM identified as Microsoft OpenJDK 64-Bit Server VM 21.0.7+6-LTS 
+[02:25:55.288] [main/INFO] [Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.7 by Microsoft; OS Windows 10 arch amd64 version 10.0 
+[02:25:55.465] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Searching for graphics cards... 
+[02:25:55.530] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Found graphics adapter: AdapterInfo{vendor=INTEL, description='Intel(R) UHD Graphics', adapterType=0x0000032B, openglIcdFilePath='C:\WINDOWS\System32\DriverStore\FileRepository\iigd_dch.inf_amd64_7dec88a1950b9616\igxelpicd64.dll', openglIcdVersion=32.0.101.7088} 
+[02:25:55.530] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Found graphics adapter: AdapterInfo{vendor=NVIDIA, description='NVIDIA GeForce RTX 3050 Laptop GPU', adapterType=0x00000311, openglIcdFilePath='C:\WINDOWS\System32\DriverStore\FileRepository\nvmii.inf_amd64_6c9b31489b263d07\nvoglv64.dll', openglIcdVersion=32.0.16.1088} 
+[02:25:55.533] [main/WARN] [Sodium-Workarounds/]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NVIDIA_THREADED_OPTIMIZATIONS_BROKEN] 
+[02:25:55.534] [main/WARN] [Sodium-Workarounds/]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver. 
+[02:25:55.534] [main/INFO] [Sodium-NvidiaWorkarounds/]: Modifying process environment to apply workarounds for the NVIDIA graphics driver... 
+[02:25:55.535] [main/INFO] [loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow 
+[02:25:55.573] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6 
+[02:25:56.129] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6 
+[02:25:56.234] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/C:/Users/********/Desktop/Новая%20папка/ПАРОЛ/Games/ElyPrismLauncher/libraries/net/fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/sponge-mixin-0.15.2+mixin.0.8.7.jar%23166!/ Service=ModLauncher Env=CLIENT 
+[02:25:56.475] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2 GL version 4.6.0 NVIDIA 610.88, NVIDIA Corporation 
+[02:25:56.523] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "client-1.21.1-20240808.144430-srg.jar" [locator: production client provider +net.neoforged:neoforge:21.1.252:client] 
+[02:25:56.543] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "neoforge-21.1.252-universal.jar" [locator: PathBasedLocator[name=neoforge, paths=[C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\libraries\net\neoforged\neoforge\21.1.252\neoforge-21.1.252-universal.jar]], reader: mod manifest] 
+[02:25:56.567] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "net.caffeinemc.sodium-neoforge-0.8.13+mc1.21.1-mod.jar" [locator: net.caffeinemc.mods.sodium.service.SodiumServiceModLocator@38a1c423, reader: mod manifest] 
+[02:25:56.578] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar" [locator: net.caffeinemc.mods.sodium.service.SodiumServiceModLocator@38a1c423, reader: mod manifest] 
+[02:25:56.583] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "fabric-renderer-api-v1-3.4.1+9125b6dc19.jar" [locator: net.caffeinemc.mods.sodium.service.SodiumServiceModLocator@38a1c423, reader: mod manifest] 
+[02:25:56.587] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar" [locator: net.caffeinemc.mods.sodium.service.SodiumServiceModLocator@38a1c423, reader: mod manifest] 
+[02:25:56.591] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "fabric-api-base-0.4.42+d1308ded19.jar" [locator: net.caffeinemc.mods.sodium.service.SodiumServiceModLocator@38a1c423, reader: mod manifest] 
+[02:25:56.599] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "BadOptimizations-2.4.1-1.21.1.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.610] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "create-1.21.1-6.0.10.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.615] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "create-aeronautics-bundled-1.21.1-1.3.3.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.622] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "create_kraken-neoforge-1.21.1-1.3.3 (3).jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.627] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "entityculling-neoforge-1.11.3-mc1.21.1.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.635] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "ferritecore-7.0.3-neoforge.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.641] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "lambdynamiclights-4.8.11+1.21.1.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.648] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "modernfix-neoforge-5.27.27+mc1.21.1.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.655] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "sable-neoforge-1.21.1-2.0.6.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:56.660] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "sound-physics-remastered-neoforge-1.21.1-1.5.2.jar" [locator: {mods folder locator at C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft\mods}, reader: mod manifest] 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 23 dependencies adding them to mods collection 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "mixinextras-neoforge-0.5.3.jar" [parent: neoforge-21.1.252-universal.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "yumi-mc-foundation-1.0.0-beta.1+1.21.1-mojmap.jar" [parent: lambdynamiclights-4.8.11+1.21.1-neoforge.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "yumi-commons-core-1.0.0.jar" [parent: lambdynamiclights-api-4.8.11+1.21.1-mojmap.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "veil-neoforge-1.21.1-4.3.2.jar" [parent: sable-neoforge-1.21.1-2.0.6.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.3.jar" [parent: create-aeronautics-bundled-1.21.1-1.3.3.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "lambdynamiclights-api-4.8.11+1.21.1-mojmap.jar" [parent: lambdynamiclights-4.8.11+1.21.1-neoforge.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.232] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "dev.ryanhcode.sable.sable-sable_rapier-1.21.1-2.0.6.jar" [parent: sable-neoforge-1.21.1-2.0.6.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "glsl-processor-0.2.3.jar" [parent: veil-neoforge-1.21.1-4.3.2.jar, locator: jarinjar] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "yumi-commons-event-1.0.0.jar" [parent: lambdynamiclights-api-4.8.11+1.21.1-mojmap.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "ponder-neoforge-1.0.82+mc1.21.1.jar" [parent: create-1.21.1-6.0.10.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "lambdynamiclights-4.8.11+1.21.1-neoforge.jar" [parent: lambdynamiclights-4.8.11+1.21.1.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "net.neoforged.neoforge-coremods-21.1.252.jar" [parent: neoforge-21.1.252-universal.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "TRansition-1.0.26-1.21.1-neoforge-SNAPSHOT.jar" [parent: entityculling-neoforge-1.11.3-mc1.21.1.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "molang-compiler-3.1.1.19.jar" [parent: veil-neoforge-1.21.1-4.3.2.jar, locator: jarinjar] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.3.jar" [parent: create-aeronautics-bundled-1.21.1-1.3.3.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "TRender-1.0.17-1.21.1-neoforge-SNAPSHOT.jar" [parent: entityculling-neoforge-1.11.3-mc1.21.1.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "Registrate-MC1.21-1.3.0+67.jar" [parent: create-1.21.1-6.0.10.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found gamelibrary file "yumi-commons-collections-1.0.0.jar" [parent: yumi-mc-foundation-1.0.0-beta.1+1.21.1-mojmap.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "pridelib-1.2.4+1.21.1-mojmap.jar" [parent: lambdynamiclights-4.8.11+1.21.1-neoforge.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.233] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "sable-companion-common-1.21.1-1.6.0.jar" [parent: sable-neoforge-1.21.1-2.0.6.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.234] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "flywheel-neoforge-1.21.1-1.0.6.jar" [parent: create-1.21.1-6.0.10.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.234] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.3.3.jar" [parent: create-aeronautics-bundled-1.21.1-1.3.3.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.234] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "spruceui-6.2.5+1.21.1-mojmap.jar" [parent: lambdynamiclights-4.8.11+1.21.1-neoforge.jar, locator: jarinjar, reader: mod manifest] 
+[02:25:57.235] [main/INFO] [loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+		BadOptimizations 2.4.1 (badoptimizations)
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.3 (aeronautics)
+		Create Aeronautics 1.3.3 (aeronautics_bundled)
+		Create Offroad 1.3.3 (offroad)
+		Create Simulated 1.3.3 (simulated)
+		Create: Kraken 1.3.3 (create_kraken)
+		EntityCulling 1.11.3 (entityculling)
+		Ferrite Core 7.0.3 (ferritecore)
+		Flywheel 1.0.6 (flywheel)
+		Forgified Fabric API Base 0.4.42+d1308ded19 (fabric_api_base)
+		Forgified Fabric BlockView API (v2) 1.0.10+9afaaf8c19 (fabric_block_view_api_v2)
+		Forgified Fabric Renderer API (v1) 3.4.1+9125b6dc19 (fabric_renderer_api_v1)
+		Forgified Fabric Rendering Data Attachment (v1) 0.3.48+73761d2e19 (fabric_rendering_data_attachment_v1)
+		LambDynamicLights 4.8.11+1.21.1 (lambdynlights)
+		LambDynamicLights (API) 4.8.11+1.21.1 (lambdynlights_api)
+		LambDynamicLights (Runtime) 4.8.11+1.21.1 (lambdynlights_runtime)
+		Minecraft 1.21.1 (minecraft)
+		ModernFix 5.27.27+mc1.21.1 (modernfix)
+		NeoForge 21.1.252 (neoforge)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Pride Lib 1.2.4+1.21.1 (pride)
+		Sable 2.0.6 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Sodium 0.8.13+mc1.21.1 (sodium)
+		Sound Physics Remastered 1.21.1-1.5.2 (sound_physics_remastered)
+		SpruceUI 6.2.5+1.21.1 (spruceui)
+		TRansition 1.0.26 (transition)
+		TRender 1.0.17 (trender)
+		Veil 4.3.2 (veil)
+		Yumi Minecraft Libraries: Foundation 1.0.0-beta.1+1.21.1 (yumi_mc_core) 
+[02:25:57.267] [main/ERROR] [loading.moddiscovery.ModFile/LOADING]: Access transformer file META-INF/accesstransformer.cfg provided by mod pride does not exist! 
+[02:25:57.929] [main/INFO] [mixin/]: Compatibility level set to JAVA_21 
+[02:25:57.999] [main/INFO] [LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclient' with arguments [--version, 1.21.1, --gameDir, C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\instances\1.21.1\minecraft, --assetsDir, C:\Users\********\Desktop\Новая папка\ПАРОЛ\Games\ElyPrismLauncher\assets, --uuid, <PROFILE ID>, --username, Morplin, --assetIndex, 17, --accessToken, ❄❄❄❄❄❄❄❄, --userType, msa, --versionType, release, --width, 854, --height, 480] 
+[02:25:58.077] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.093] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.093] [main/WARN] [mixin/]: Reference map 'sound_physics_remastered.refmap.json' for sound_physics_remastered.mixins.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.102] [main/INFO] [mixin.AbstractSableMixinPlugin/]: Using Sodium renderer mixins 
+[02:25:58.103] [main/INFO] [mixin.AbstractSableMixinPlugin/]: Using Sodium renderer mixins 
+[02:25:58.225] [main/INFO] [ModernFix/]: Loaded configuration file for ModernFix 5.27.27+mc1.21.1: 89 options available, 0 override(s) found 
+[02:25:58.226] [main/INFO] [ModernFix/]: Applying Nashorn fix 
+[02:25:58.227] [main/INFO] [ModernFix/]: Configuring Minecraft's max.bg.threads option with 9 threads 
+[02:25:58.232] [main/WARN] [mixin/]: Reference map 'entityculling.refmap.mixins.json' for entityculling.mixins.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.245] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.267] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.predicates.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.268] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.fastmap.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.269] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.mrl.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.270] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupmultipart.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.271] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.blockstatecache.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.271] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupbakedquad.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.273] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.threaddetec.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.274] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.modelsides.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.275] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.datacomponents.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.276] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.accessors.mixin.json could not be read. If this is a development environment you can ignore this message 
+[02:25:58.330] [main/INFO] [Sodium/]: Loaded configuration file for Sodium: 45 options available, 0 override(s) found 
+[02:25:58.338] [main/INFO] [BadOptimizations/]: Config version: 6 
+[02:25:58.339] [main/INFO] [BadOptimizations/]: BadOptimizations config dump: 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_toast_optimizations: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: ignore_mod_incompatibilities: false 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: lightmap_time_change_needed_for_update: 80 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_lightmap_caching: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_particle_manager_optimization: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_entity_renderer_caching: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: log_config: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_remove_redundant_fov_calculations: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: config_version: 6 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_sky_angle_caching_in_worldrenderer: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_block_entity_renderer_caching: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: skycolor_time_change_needed_for_update: 3 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_entity_flag_caching: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: ignore_mod_cache_hooks: false 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_debug_renderer_disable_if_not_needed: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_sky_color_caching: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: enable_remove_tutorial_if_not_demo: true 
+[02:25:58.340] [main/INFO] [BadOptimizations/]: show_f3_text: true 
+[02:25:58.345] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message 
+[02:25:59.225] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager) 
+[02:25:59.225] [main/WARN] [mixin/]: @Mixin target net.irisshaders.iris.pipeline.PipelineManager was not found veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil 
+[02:25:59.293] [main/WARN] [mixin/]: Error loading class: net/fabricmc/fabric/impl/client/indigo/renderer/aocalc/AoCalculator (java.lang.ClassNotFoundException: net.fabricmc.fabric.impl.client.indigo.renderer.aocalc.AoCalculator) 
+[02:25:59.360] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval) 
+[02:25:59.471] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3). 
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[02:26:01] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 309 milliseconds
+[02:26:01] [pool-15-thread-1/INFO] [minecraft/Bootstrap]: ModernFix reached bootstrap stage (8.723 s after launch)
+[02:26:04] [pool-15-thread-1/INFO] [de.yu.mc.co.im.YumiFoundationMod/]: Initializing mods (entrypoint yumi:init)...
+[02:26:05] [pool-15-thread-1/INFO] [minecraft/Bootstrap]: Vanilla bootstrap took 3351 milliseconds
+[02:26:05] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/C:/Users/********/Desktop/�����%20�����/�����/Games/ElyPrismLauncher/libraries/net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar%23192!/assets/.mcassetsroot' uses unexpected schema
+[02:26:05] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/C:/Users/********/Desktop/�����%20�����/�����/Games/ElyPrismLauncher/libraries/net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar%23192!/data/.mcassetsroot' uses unexpected schema
+[02:26:05] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://account.ely.by/api/authlib-injector/sessionserver, servicesHost=https://account.ely.by/api/mojang/services, name=ELY]
+[02:26:05] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Morplin
+[02:26:05] [Render thread/INFO] [LambDynamicLights/]: [LambDynLights] Initializing LambDynamicLights...
+[02:26:05] [Render thread/INFO] [LambDynamicLights|Config/]: [LambDynLights] Configuration loaded.
+[02:26:05] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[02:26:05] [Render thread/INFO] [mojang/Window]: OpenGL Vendor: NVIDIA Corporation
+[02:26:05] [Render thread/INFO] [mojang/Window]: OpenGL Renderer: NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2
+[02:26:05] [Render thread/INFO] [mojang/Window]: OpenGL Version: 4.6.0 NVIDIA 610.88
+[02:26:05] [Render thread/INFO] [Sodium-NvidiaWorkarounds/]: Modifying OpenGL context to apply workarounds for the NVIDIA graphics driver...
+[02:26:05] [Render thread/INFO] [Sodium-NvidiaWorkarounds/]: Enabling GL_DEBUG_OUTPUT_SYNCHRONOUS to force the NVIDIA driver to disable threaded command submission
+[02:26:06] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[02:26:06] [modloading-worker-0/INFO] [minecraft/LoggedPrintStream]: [STDOUT]: [TRender] Initializing Client...
+[02:26:06] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.252, for MC 1.21.1
+[02:26:06] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[02:26:07] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[02:26:07] [modloading-worker-0/WARN] [de.ry.sa.Sable/]: NOTE: Sable is loaded with Flywheel. Sable contains extensive shader overrides and a full light-storage replacement. Expect this to cause compatibility issues. If issues arise, please report them to the Sable issue tracker (https://github.com/ryanhcode/sable/issues) instead of the Flywheel issue tracker.
+[02:26:08] [modloading-sync-worker/ERROR] [ne.ne.fm.ja.FMLModContainer/]: Exception caught during firing event: An unexpected critical error was encountered
+	Index: 0
+	Listeners:
+		0: com.tterrag.registrate.AbstractRegistrate$$Lambda/0x0000000800f47a30@76fdd525
+		1: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@203ef11b
+		2: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@319e0dac
+		3: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@3dd2bbe5
+		4: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@2f0797e0
+		5: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@3658a389
+		6: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@5e26f6c8
+		7: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@94bcd89
+		8: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@3801cfd6
+		9: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@2296fbf
+		10: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@3b80bde6
+		11: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@357c9ba0
+		12: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@156a30cb
+		13: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@282e1ac1
+		14: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@65d5018
+		15: com.simibubi.create.Create$$Lambda/0x00000008014b76b0@427f1e08
+		16: com.simibubi.create.Create$$Lambda/0x00000008014b8220@a48fd92
+		17: net.neoforged.bus.EventListenerFactory$remap/0x00000008014d5c00@2bb0ee90
+org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:392)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:250)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.service.modlauncher.MixinTransformationHandler.processClass(MixinTransformationHandler.java:131)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.launch.MixinLaunchPluginLegacy.processClass(MixinLaunchPluginLegacy.java:131)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.serviceapi.ILaunchPluginService.processClassWithFlags(ILaunchPluginService.java:156)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchPluginHandler.offerClassNodeToPlugins(LaunchPluginHandler.java:94)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.ClassTransformer.transform(ClassTransformer.java:120)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformingClassLoader.maybeTransformClassBytes(TransformingClassLoader.java:57)
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190)
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findClass$20(ModuleClassLoader.java:298)
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadFromModule(ModuleClassLoader.java:311)
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findClass(ModuleClassLoader.java:298)
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadClass(ModuleClassLoader.java:214)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at TRANSFORMER/create@6.0.10/com.simibubi.create.AllItems.lambda$static$22(AllItems.java:309)
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.builders.ItemBuilder.createEntry(ItemBuilder.java:344)
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.builders.ItemBuilder.createEntry(ItemBuilder.java:50)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.common.util.Lazy.get(Lazy.java:49)
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.AbstractRegistrate$Registration.register(AbstractRegistrate.java:140)
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.AbstractRegistrate.onRegister(AbstractRegistrate.java:270)
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.ConsumerEventHandler.invoke(ConsumerEventHandler.java:27)
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360)
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:342)
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModContainer.acceptEvent(ModContainer.java:177)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.md4e9f9d$modernfix$lambda$postWithProgressBar$0$0(GameData.java:1037)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModList.forEachModInOrder(ModList.java:174)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.redirect$bln000$modernfix$postWithProgressBar(GameData.java:1033)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.postRegisterEvents(GameData.java:92)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.internal.CommonModLoader.lambda$begin$0(CommonModLoader.java:54)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.spongepowered.asm.mixin.injection.throwables.InjectionError: Critical injection failure: Redirector create_kraken$keepCapturedPlayerUpright(Lnet/minecraft/world/entity/Entity;)Z in create_kraken.mixins.json:PlayerCapturePoseMixin from mod create_kraken failed injection check, (0/1) succeeded. Scanned 0 target(s). No refMap loaded.
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.injection.struct.InjectionInfo.postInject(InjectionInfo.java:531)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTargetContext.applyInjections(MixinTargetContext.java:1490)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyInjections(MixinApplicatorStandard.java:752)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyMixin(MixinApplicatorStandard.java:330)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.apply(MixinApplicatorStandard.java:246)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.apply(TargetClassContext.java:437)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.applyMixins(TargetClassContext.java:418)
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:363)
+	... 33 more
+[02:26:08] [modloading-sync-worker/ERROR] [ne.ne.fm.ModContainer/LOADING]: Caught exception during event net.neoforged.neoforge.registries.RegisterEvent@1ab7b326 dispatch for modid create
+org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:392) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:250) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.service.modlauncher.MixinTransformationHandler.processClass(MixinTransformationHandler.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.launch.MixinLaunchPluginLegacy.processClass(MixinLaunchPluginLegacy.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.serviceapi.ILaunchPluginService.processClassWithFlags(ILaunchPluginService.java:156) ~[modlauncher-11.0.5.jar:11.0.5+main.901c6ea8] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchPluginHandler.offerClassNodeToPlugins(LaunchPluginHandler.java:94) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.ClassTransformer.transform(ClassTransformer.java:120) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformingClassLoader.maybeTransformClassBytes(TransformingClassLoader.java:57) ~[modlauncher-11.0.5.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findClass$20(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadFromModule(ModuleClassLoader.java:311) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findClass(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadClass(ModuleClassLoader.java:214) ~[securejarhandler-3.0.8.jar:?] {}
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526) ~[?:?] {}
+	at TRANSFORMER/create@6.0.10/com.simibubi.create.AllItems.lambda$static$22(AllItems.java:309) ~[create-1.21.1-6.0.10.jar%23200!/:6.0.10] {re:mixin,re:classloading}
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.builders.ItemBuilder.createEntry(ItemBuilder.java:344) ~[Registrate-MC1.21-1.3.0+67.jar%23240!/:?] {re:classloading}
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.builders.ItemBuilder.createEntry(ItemBuilder.java:50) ~[Registrate-MC1.21-1.3.0+67.jar%23240!/:?] {re:classloading}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.common.util.Lazy.get(Lazy.java:49) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:classloading}
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.AbstractRegistrate$Registration.register(AbstractRegistrate.java:140) ~[Registrate-MC1.21-1.3.0+67.jar%23240!/:?] {re:classloading}
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.AbstractRegistrate.onRegister(AbstractRegistrate.java:270) ~[Registrate-MC1.21-1.3.0+67.jar%23240!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.ConsumerEventHandler.invoke(ConsumerEventHandler.java:27) ~[bus-8.0.5.jar%23155!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23155!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:342) ~[bus-8.0.5.jar%23155!/:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModContainer.acceptEvent(ModContainer.java:177) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.md4e9f9d$modernfix$lambda$postWithProgressBar$0$0(GameData.java:1037) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) ~[?:?] {re:mixin}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModList.forEachModInOrder(ModList.java:174) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.redirect$bln000$modernfix$postWithProgressBar(GameData.java:1033) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.postRegisterEvents(GameData.java:92) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.internal.CommonModLoader.lambda$begin$0(CommonModLoader.java:54) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {re:mixin}
+Caused by: org.spongepowered.asm.mixin.injection.throwables.InjectionError: Critical injection failure: Redirector create_kraken$keepCapturedPlayerUpright(Lnet/minecraft/world/entity/Entity;)Z in create_kraken.mixins.json:PlayerCapturePoseMixin from mod create_kraken failed injection check, (0/1) succeeded. Scanned 0 target(s). No refMap loaded.
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.injection.struct.InjectionInfo.postInject(InjectionInfo.java:531) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTargetContext.applyInjections(MixinTargetContext.java:1490) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyInjections(MixinApplicatorStandard.java:752) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyMixin(MixinApplicatorStandard.java:330) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.apply(MixinApplicatorStandard.java:246) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.apply(TargetClassContext.java:437) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.applyMixins(TargetClassContext.java:418) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:363) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	... 33 more
+[02:26:08] [modloading-sync-worker/ERROR] [ne.ne.fm.ja.FMLModContainer/]: Exception caught during firing event: null
+	Index: 0
+	Listeners:
+		0: net.neoforged.bus.EventListenerFactory$registerEvent/0x0000000800f30000@7cd79194
+		1: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@2bbfd2c7
+		2: com.tterrag.registrate.AbstractRegistrate$$Lambda/0x0000000800f47a30@2f91e9ec
+		3: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@466c5550
+		4: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@2d354d07
+		5: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@2ea4edd4
+		6: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@77bc669b
+		7: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@4a52fd23
+		8: net.neoforged.neoforge.registries.DeferredRegister$$Lambda/0x0000000800f1d140@2af8a7ad
+java.lang.ExceptionInInitializerError
+	at TRANSFORMER/aeronautics@1.3.3/dev.eriksonn.aeronautics.neoforge.events.AeroNeoForgeCommonEvents$ModBusEvents.registerEvent(AeroNeoForgeCommonEvents.java:53)
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360)
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:342)
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModContainer.acceptEvent(ModContainer.java:177)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.md4e9f9d$modernfix$lambda$postWithProgressBar$0$0(GameData.java:1037)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModList.forEachModInOrder(ModList.java:174)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.redirect$bln000$modernfix$postWithProgressBar(GameData.java:1033)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.postRegisterEvents(GameData.java:92)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.internal.CommonModLoader.lambda$begin$0(CommonModLoader.java:54)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.NullPointerException: Trying to access unbound value: ResourceKey[minecraft:item / simulated:contraption_diagram]
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.DeferredHolder.value(DeferredHolder.java:103)
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.DeferredHolder.get(DeferredHolder.java:117)
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.util.entry.ItemProviderEntry.asItem(ItemProviderEntry.java:34)
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:258)
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:242)
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.util.entry.ItemProviderEntry.asStack(ItemProviderEntry.java:17)
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimulatedAdvancement$Builder.icon(SimulatedAdvancement.java:184)
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimAdvancements.lambda$static$0(SimAdvancements.java:35)
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimulatedAdvancement.<init>(SimulatedAdvancement.java:56)
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimAdvancements.create(SimAdvancements.java:260)
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimAdvancements.<clinit>(SimAdvancements.java:34)
+	... 14 more
+[02:26:08] [modloading-sync-worker/ERROR] [ne.ne.fm.ModContainer/LOADING]: Caught exception during event net.neoforged.neoforge.registries.RegisterEvent@7012a8df dispatch for modid aeronautics
+java.lang.ExceptionInInitializerError: null
+	at TRANSFORMER/aeronautics@1.3.3/dev.eriksonn.aeronautics.neoforge.events.AeroNeoForgeCommonEvents$ModBusEvents.registerEvent(AeroNeoForgeCommonEvents.java:53) ~[dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.3.3.jar%23246!/:1.3.3] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23155!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:342) ~[bus-8.0.5.jar%23155!/:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModContainer.acceptEvent(ModContainer.java:177) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.md4e9f9d$modernfix$lambda$postWithProgressBar$0$0(GameData.java:1037) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) ~[?:?] {re:mixin}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModList.forEachModInOrder(ModList.java:174) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.redirect$bln000$modernfix$postWithProgressBar(GameData.java:1033) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.postRegisterEvents(GameData.java:92) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.internal.CommonModLoader.lambda$begin$0(CommonModLoader.java:54) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {re:mixin}
+Caused by: java.lang.NullPointerException: Trying to access unbound value: ResourceKey[minecraft:item / simulated:contraption_diagram]
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.DeferredHolder.value(DeferredHolder.java:103) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.DeferredHolder.get(DeferredHolder.java:117) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.util.entry.ItemProviderEntry.asItem(ItemProviderEntry.java:34) ~[Registrate-MC1.21-1.3.0+67.jar%23240!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:258) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:create.mixins.json:ItemStackMixin from mod create,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:242) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:create.mixins.json:ItemStackMixin from mod create,pl:mixin:A}
+	at TRANSFORMER/Registrate.MC1._21._67@1.3.0+67/com.tterrag.registrate.util.entry.ItemProviderEntry.asStack(ItemProviderEntry.java:17) ~[Registrate-MC1.21-1.3.0+67.jar%23240!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimulatedAdvancement$Builder.icon(SimulatedAdvancement.java:184) ~[dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.3.jar%23256!/:1.3.3] {re:classloading}
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimAdvancements.lambda$static$0(SimAdvancements.java:35) ~[?:?] {re:mixin,re:classloading}
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimulatedAdvancement.<init>(SimulatedAdvancement.java:56) ~[dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.3.jar%23256!/:1.3.3] {re:mixin,re:classloading}
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimAdvancements.create(SimAdvancements.java:260) ~[?:?] {re:mixin,re:classloading}
+	at TRANSFORMER/simulated@1.3.3/dev.simulated_team.simulated.data.advancements.SimAdvancements.<clinit>(SimAdvancements.java:34) ~[?:?] {re:mixin,re:classloading}
+	... 14 more
+[02:26:08] [modloading-sync-worker/ERROR] [ne.ne.ne.re.GameData/]: Failed to register some entries, see suppressed exceptions for details
+java.lang.RuntimeException: null
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.postRegisterEvents(GameData.java:83) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+	at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.internal.CommonModLoader.lambda$begin$0(CommonModLoader.java:54) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {re:mixin}
+	Suppressed: net.neoforged.fml.ModLoadingException: Loading errors encountered:
+	- Create (create) encountered an error while dispatching the net.neoforged.neoforge.registries.RegisterEvent event
+	  org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
+		at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModContainer.acceptEvent(ModContainer.java:181) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.md4e9f9d$modernfix$lambda$postWithProgressBar$0$0(GameData.java:1037) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+		at java.base/java.lang.Iterable.forEach(Iterable.java:75) ~[?:?] {re:mixin}
+		at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModList.forEachModInOrder(ModList.java:174) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.redirect$bln000$modernfix$postWithProgressBar(GameData.java:1033) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.postRegisterEvents(GameData.java:92) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.internal.CommonModLoader.lambda$begin$0(CommonModLoader.java:54) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:classloading}
+		at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804) ~[?:?] {}
+		at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+		at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+		at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {re:mixin}
+	Suppressed: net.neoforged.fml.ModLoadingException: Loading errors encountered:
+	- Create Aeronautics (aeronautics) encountered an error while dispatching the net.neoforged.neoforge.registries.RegisterEvent event
+	  java.lang.ExceptionInInitializerError: null
+		at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModContainer.acceptEvent(ModContainer.java:181) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.md4e9f9d$modernfix$lambda$postWithProgressBar$0$0(GameData.java:1037) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+		at java.base/java.lang.Iterable.forEach(Iterable.java:75) ~[?:?] {re:mixin}
+		at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.ModList.forEachModInOrder(ModList.java:174) ~[loader-4.0.44.jar%23152!/:4.0] {re:mixin}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.redirect$bln000$modernfix$postWithProgressBar(GameData.java:1033) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.registries.GameData.postRegisterEvents(GameData.java:92) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:core.GameDataMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.registry_event_progress.GameDataMixin from mod modernfix,pl:mixin:A}
+		at TRANSFORMER/neoforge@21.1.252/net.neoforged.neoforge.internal.CommonModLoader.lambda$begin$0(CommonModLoader.java:54) ~[neoforge-21.1.252-universal.jar%23193!/:?] {re:classloading}
+		at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804) ~[?:?] {}
+		at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+		at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+		at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {re:mixin}
+[02:26:08] [modloading-sync-worker/ERROR] [ne.ne.ne.re.GameData/]: Rolling back to VANILLA state
+[02:26:08] [Render thread/FATAL] [ne.ne.fm.ModLoader/LOADING]: Failed to wait for future Registry initialization, 2 errors found
+[02:26:08] [Render thread/ERROR] [Sodium/]: Something has gone horribly wrong in mod loading; Sodium cannot continue.
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent to a broken mod state
+[02:26:08] [Render thread/INFO] [Veil/]: GL Debug supported
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterColorHandlersEvent$Block to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterColorHandlersEvent$Item to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterMaterialAtlasesEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event foundry.veil.forge.event.ForgeVeilRegisterBlockLayersEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RenderLevelStageEvent$RegisterStageEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterMenuScreensEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.EntityRenderersEvent$RegisterLayerDefinitions to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.EntityRenderersEvent$RegisterRenderers to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterEntitySpectatorShadersEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterGuiLayersEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterNamedRenderTypesEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterColorHandlersEvent$ColorResolvers to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.gui.map.RegisterMapDecorationRenderersEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent to a broken mod state
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.RegisterJsonAnimationTypesEvent to a broken mod state
+[02:26:08] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla
+[02:26:08] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.ModelEvent$RegisterGeometryLoaders to a broken mod state
+[02:26:08] [Worker-ResourceReload-10/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[02:26:08] [Worker-ResourceReload-0/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:08] [Worker-ResourceReload-7/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:08] [Worker-ResourceReload-9/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:08] [Worker-ResourceReload-2/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:08] [Worker-ResourceReload-1/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:08] [Worker-ResourceReload-5/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:08] [Worker-ResourceReload-3/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-0/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-0/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-9/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-0/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-9/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-0/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-6/ERROR] [ModernFix/]: Using vanilla stitcher implementation due to invalid loading state
+[02:26:09] [Worker-ResourceReload-0/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[02:26:09] [Worker-ResourceReload-7/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.ModelEvent$RegisterAdditional to a broken mod state
+[02:26:09] [Worker-ResourceReload-7/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.ModelEvent$ModifyBakingResult to a broken mod state
+[02:26:10] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[02:26:10] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[02:26:10] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device OpenAL Soft on �������� (G435 Bluetooth Gaming Headset Stereo)
+[02:26:10] [Render thread/INFO] [Sound Physics - General/]: Initializing Sound Physics
+[02:26:10] [Render thread/INFO] [Sound Physics - General/]: EFX Extension recognized
+[02:26:10] [Render thread/INFO] [Sound Physics - General/]: Max auxiliary sends: 4
+[02:26:10] [Render thread/INFO] [Sound Physics - General/]: Aux slot 1 created
+[02:26:10] [Render thread/INFO] [Sound Physics - General/]: Aux slot 2 created
+[02:26:10] [Render thread/INFO] [Sound Physics - General/]: Aux slot 3 created
+[02:26:10] [Render thread/INFO] [Sound Physics - General/]: Aux slot 4 created
+[02:26:10] [Render thread/INFO] [Sound Physics - Debug/]: directFilter0: 1
+[02:26:10] [Render thread/INFO] [Sound Physics - Debug/]: filter0: 2
+[02:26:10] [Render thread/INFO] [Sound Physics - Debug/]: filter1: 3
+[02:26:10] [Render thread/INFO] [Sound Physics - Debug/]: filter2: 4
+[02:26:10] [Render thread/INFO] [Sound Physics - Debug/]: filter3: 5
+[02:26:10] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.NullPointerException: Cannot read field "reverbGain" because "com.sonicether.soundphysics.SoundPhysicsMod.CONFIG" is null
+	at TRANSFORMER/sound_physics_remastered@1.21.1-1.5.2/com.sonicether.soundphysics.config.ReverbParams.globalReverbMultiplier(ReverbParams.java:92) ~[sound-physics-remastered-neoforge-1.21.1-1.5.2.jar%23208!/:?] {re:classloading}
+	at TRANSFORMER/sound_physics_remastered@1.21.1-1.5.2/com.sonicether.soundphysics.config.ReverbParams.getReverb0(ReverbParams.java:24) ~[sound-physics-remastered-neoforge-1.21.1-1.5.2.jar%23208!/:?] {re:classloading}
+	at TRANSFORMER/sound_physics_remastered@1.21.1-1.5.2/com.sonicether.soundphysics.SoundPhysics.syncReverbParams(SoundPhysics.java:81) ~[sound-physics-remastered-neoforge-1.21.1-1.5.2.jar%23208!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/sound_physics_remastered@1.21.1-1.5.2/com.sonicether.soundphysics.SoundPhysics.setupEFX(SoundPhysics.java:155) ~[sound-physics-remastered-neoforge-1.21.1-1.5.2.jar%23208!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/sound_physics_remastered@1.21.1-1.5.2/com.sonicether.soundphysics.SoundPhysics.init(SoundPhysics.java:71) ~[sound-physics-remastered-neoforge-1.21.1-1.5.2.jar%23208!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.handler$zck000$sound_physics_remastered$loadLibrary(SoundEngine.java:580) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:sound_physics_remastered.mixins.json:SoundSystemMixin from mod sound_physics_remastered,pl:mixin:APP:sable.mixins.json:sublevel_sounds.SoundEngineMixin from mod sable,pl:mixin:APP:simulated.mixins.json:sounds.SoundEngineMixin from mod simulated,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:108) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:sound_physics_remastered.mixins.json:SoundSystemMixin from mod sound_physics_remastered,pl:mixin:APP:sable.mixins.json:sublevel_sounds.SoundEngineMixin from mod sable,pl:mixin:APP:simulated.mixins.json:sounds.SoundEngineMixin from mod simulated,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:99) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:sound_physics_remastered.mixins.json:SoundSystemMixin from mod sound_physics_remastered,pl:mixin:APP:sable.mixins.json:sublevel_sounds.SoundEngineMixin from mod sable,pl:mixin:APP:simulated.mixins.json:sounds.SoundEngineMixin from mod simulated,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:128) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading,pl:mixin:APP:simulated.mixins.json:sounds.SoundManagerMixin from mod simulated,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:42) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading,pl:mixin:APP:simulated.mixins.json:sounds.SoundManagerMixin from mod simulated,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading,re:mixin}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:veil.debug.mixins.json:SimpleReloadInstanceMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at io.github.zekerzhayard.forgewrapper.installer.Main.main(Main.java:67) [ForgeWrapper-prism-2026-08-01.jar:prism-2026-08-01] {}
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70) [NewLaunch.jar:?] {}
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent to a broken mod state
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.ModelEvent$BakingCompleted to a broken mod state
+[02:26:10] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event dev.engine_room.flywheel.api.event.EndClientResourceReloadEvent to a broken mod state
+[02:26:10] [Render thread/ERROR] [minecraft/Minecraft]: Reported exception thrown!
+net.minecraft.ReportedException: Rendering overlay
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.renderer.GameRenderer.render(GameRenderer.java:1086) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:ponder-common.mixins.json:client.accessor.GameRendererAccessor from mod ponder,pl:mixin:APP:create.mixins.json:client.GameRendererMixin from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.GameRendererMixin from mod sable,pl:mixin:APP:sable.mixins.json:clip_overwrite.GameRendererMixin from mod sable,pl:mixin:APP:sable.mixins.json:config.GameRendererAccessor from mod sable,pl:mixin:APP:sable.mixins.json:entity.entities_turn_with_sub_levels.GameRendererMixin from mod sable,pl:mixin:APP:sable.mixins.json:water_occlusion.GameRendererMixin from mod sable,pl:mixin:APP:veil.debug.mixins.json:accessor.DebugGameRendererAccessor from mod veil,pl:mixin:APP:veil.debug.mixins.json:client.profiler.GameRendererMixin from mod veil,pl:mixin:APP:veil.dynamicbuffer.mixins.json:accessor.DynamicBufferGameRendererAccessor from mod veil,pl:mixin:APP:veil.perspective.mixins.json:accessor.GameRendererAccessor from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineGameRendererMixin from mod veil,pl:mixin:APP:veil.shader.mixins.json:client.ShaderGameRendererMixin from mod veil,pl:mixin:APP:veil.shader_recompile.mixins.json:client.ShaderRecompileGameRendererMixin from mod veil,pl:mixin:APP:simulated.mixins.json:throttle_lever.GameRendererMixin from mod simulated,pl:mixin:APP:sodium-common.mixins.json:features.gui.hooks.console.GameRendererMixin from mod sodium,pl:mixin:APP:forge-badoptimizations.mixins.json:accessors.GameRendererAccessor from mod badoptimizations,pl:mixin:APP:forge-badoptimizations.mixins.json:tick.MixinGameRenderer from mod badoptimizations,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1195) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at io.github.zekerzhayard.forgewrapper.installer.Main.main(Main.java:67) [ForgeWrapper-prism-2026-08-01.jar:prism-2026-08-01] {}
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70) [NewLaunch.jar:?] {}
+Caused by: org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:392) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:250) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.service.modlauncher.MixinTransformationHandler.processClass(MixinTransformationHandler.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.launch.MixinLaunchPluginLegacy.processClass(MixinLaunchPluginLegacy.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.serviceapi.ILaunchPluginService.processClassWithFlags(ILaunchPluginService.java:156) ~[modlauncher-11.0.5.jar:11.0.5+main.901c6ea8] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchPluginHandler.offerClassNodeToPlugins(LaunchPluginHandler.java:94) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.ClassTransformer.transform(ClassTransformer.java:120) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformingClassLoader.maybeTransformClassBytes(TransformingClassLoader.java:57) ~[modlauncher-11.0.5.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findClass$20(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadFromModule(ModuleClassLoader.java:311) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findClass(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadClass(ModuleClassLoader.java:214) ~[securejarhandler-3.0.8.jar:?] {}
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.LayerDefinitions.createRoots(LayerDefinitions.java:121) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.EntityModelSet.onResourceManagerReload(EntityModelSet.java:24) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.ResourceManagerReloadListener.lambda$reload$0(ResourceManagerReloadListener.java:15) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniRun.tryFire(CompletableFuture.java:787) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:veil.debug.mixins.json:SimpleReloadInstanceMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	... 23 more
+Caused by: org.spongepowered.asm.mixin.injection.throwables.InjectionError: Critical injection failure: Redirector create_kraken$keepCapturedPlayerUpright(Lnet/minecraft/world/entity/Entity;)Z in create_kraken.mixins.json:PlayerCapturePoseMixin from mod create_kraken failed injection check, (0/1) succeeded. Scanned 0 target(s). No refMap loaded.
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.injection.struct.InjectionInfo.postInject(InjectionInfo.java:531) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTargetContext.applyInjections(MixinTargetContext.java:1490) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyInjections(MixinApplicatorStandard.java:752) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyMixin(MixinApplicatorStandard.java:330) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.apply(MixinApplicatorStandard.java:246) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.apply(TargetClassContext.java:437) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.applyMixins(TargetClassContext.java:418) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:363) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:250) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.service.modlauncher.MixinTransformationHandler.processClass(MixinTransformationHandler.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.launch.MixinLaunchPluginLegacy.processClass(MixinLaunchPluginLegacy.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.serviceapi.ILaunchPluginService.processClassWithFlags(ILaunchPluginService.java:156) ~[modlauncher-11.0.5.jar:11.0.5+main.901c6ea8] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchPluginHandler.offerClassNodeToPlugins(LaunchPluginHandler.java:94) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.ClassTransformer.transform(ClassTransformer.java:120) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformingClassLoader.maybeTransformClassBytes(TransformingClassLoader.java:57) ~[modlauncher-11.0.5.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findClass$20(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadFromModule(ModuleClassLoader.java:311) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findClass(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadClass(ModuleClassLoader.java:214) ~[securejarhandler-3.0.8.jar:?] {}
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.LayerDefinitions.createRoots(LayerDefinitions.java:121) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.EntityModelSet.onResourceManagerReload(EntityModelSet.java:24) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.ResourceManagerReloadListener.lambda$reload$0(ResourceManagerReloadListener.java:15) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniRun.tryFire(CompletableFuture.java:787) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:veil.debug.mixins.json:SimpleReloadInstanceMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	... 23 more
+[02:26:11] [Render thread/FATAL] [ne.ne.ne.co.NeoForgeMod/]: Preparing crash report with UUID cd054487-8d2c-4f13-ad16-04db9e4d9e49
+[02:26:11] [Render thread/INFO] [STDOUT/]: [net.minecraft.server.Bootstrap:realStdoutPrintln:135]: ---- Minecraft Crash Report ----
+// What is this thing
+Please make sure this issue is not caused by Sable before reporting it to other mod authors.
+If you cannot reproduce it without Sable, file a report on the issue tracker
+https://github.com/ryanhcode/sable/issues
+// Daisy, daisy...
+Time: 2026-12-01 02:26:11
+Description: Rendering overlay
+org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:392) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:250) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.service.modlauncher.MixinTransformationHandler.processClass(MixinTransformationHandler.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.launch.MixinLaunchPluginLegacy.processClass(MixinLaunchPluginLegacy.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.serviceapi.ILaunchPluginService.processClassWithFlags(ILaunchPluginService.java:156) ~[modlauncher-11.0.5.jar:11.0.5+main.901c6ea8] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchPluginHandler.offerClassNodeToPlugins(LaunchPluginHandler.java:94) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.ClassTransformer.transform(ClassTransformer.java:120) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformingClassLoader.maybeTransformClassBytes(TransformingClassLoader.java:57) ~[modlauncher-11.0.5.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findClass$20(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadFromModule(ModuleClassLoader.java:311) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findClass(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadClass(ModuleClassLoader.java:214) ~[securejarhandler-3.0.8.jar:?] {}
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.LayerDefinitions.createRoots(LayerDefinitions.java:121) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.EntityModelSet.onResourceManagerReload(EntityModelSet.java:24) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.ResourceManagerReloadListener.lambda$reload$0(ResourceManagerReloadListener.java:15) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniRun.tryFire(CompletableFuture.java:787) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:veil.debug.mixins.json:SimpleReloadInstanceMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at io.github.zekerzhayard.forgewrapper.installer.Main.main(Main.java:67) [ForgeWrapper-prism-2026-08-01.jar:prism-2026-08-01] {}
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70) [NewLaunch.jar:?] {}
+Caused by: org.spongepowered.asm.mixin.injection.throwables.InjectionError: Critical injection failure: Redirector create_kraken$keepCapturedPlayerUpright(Lnet/minecraft/world/entity/Entity;)Z in create_kraken.mixins.json:PlayerCapturePoseMixin from mod create_kraken failed injection check, (0/1) succeeded. Scanned 0 target(s). No refMap loaded.
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.injection.struct.InjectionInfo.postInject(InjectionInfo.java:531) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTargetContext.applyInjections(MixinTargetContext.java:1490) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyInjections(MixinApplicatorStandard.java:752) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.applyMixin(MixinApplicatorStandard.java:330) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.apply(MixinApplicatorStandard.java:246) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.apply(TargetClassContext.java:437) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.TargetClassContext.applyMixins(TargetClassContext.java:418) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:363) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	... 47 more
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+-- Head --
+Thread: Render thread
+Stacktrace:
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:392) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:250) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.service.modlauncher.MixinTransformationHandler.processClass(MixinTransformationHandler.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/org.spongepowered.mixin/org.spongepowered.asm.launch.MixinLaunchPluginLegacy.processClass(MixinLaunchPluginLegacy.java:131) ~[sponge-mixin-0.15.2+mixin.0.8.7.jar:0.15.2+mixin.0.8.7] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.serviceapi.ILaunchPluginService.processClassWithFlags(ILaunchPluginService.java:156) ~[modlauncher-11.0.5.jar:11.0.5+main.901c6ea8] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchPluginHandler.offerClassNodeToPlugins(LaunchPluginHandler.java:94) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.ClassTransformer.transform(ClassTransformer.java:120) ~[modlauncher-11.0.5.jar:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformingClassLoader.maybeTransformClassBytes(TransformingClassLoader.java:57) ~[modlauncher-11.0.5.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findClass$20(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadFromModule(ModuleClassLoader.java:311) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findClass(ModuleClassLoader.java:298) ~[securejarhandler-3.0.8.jar:?] {}
+	at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadClass(ModuleClassLoader.java:214) ~[securejarhandler-3.0.8.jar:?] {}
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.LayerDefinitions.createRoots(LayerDefinitions.java:121) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.model.geom.EntityModelSet.onResourceManagerReload(EntityModelSet.java:24) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.ResourceManagerReloadListener.lambda$reload$0(ResourceManagerReloadListener.java:15) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniRun.tryFire(CompletableFuture.java:787) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:classloading,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:veil.debug.mixins.json:SimpleReloadInstanceMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+-- Overlay render details --
+Details:
+	Overlay name: net.neoforged.neoforge.client.loading.NeoForgeLoadingOverlay
+Stacktrace:
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.renderer.GameRenderer.render(GameRenderer.java:1084) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:ponder-common.mixins.json:client.accessor.GameRendererAccessor from mod ponder,pl:mixin:APP:create.mixins.json:client.GameRendererMixin from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.GameRendererMixin from mod sable,pl:mixin:APP:sable.mixins.json:clip_overwrite.GameRendererMixin from mod sable,pl:mixin:APP:sable.mixins.json:config.GameRendererAccessor from mod sable,pl:mixin:APP:sable.mixins.json:entity.entities_turn_with_sub_levels.GameRendererMixin from mod sable,pl:mixin:APP:sable.mixins.json:water_occlusion.GameRendererMixin from mod sable,pl:mixin:APP:veil.debug.mixins.json:accessor.DebugGameRendererAccessor from mod veil,pl:mixin:APP:veil.debug.mixins.json:client.profiler.GameRendererMixin from mod veil,pl:mixin:APP:veil.dynamicbuffer.mixins.json:accessor.DynamicBufferGameRendererAccessor from mod veil,pl:mixin:APP:veil.perspective.mixins.json:accessor.GameRendererAccessor from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineGameRendererMixin from mod veil,pl:mixin:APP:veil.shader.mixins.json:client.ShaderGameRendererMixin from mod veil,pl:mixin:APP:veil.shader_recompile.mixins.json:client.ShaderRecompileGameRendererMixin from mod veil,pl:mixin:APP:simulated.mixins.json:throttle_lever.GameRendererMixin from mod simulated,pl:mixin:APP:sodium-common.mixins.json:features.gui.hooks.console.GameRendererMixin from mod sodium,pl:mixin:APP:forge-badoptimizations.mixins.json:accessors.GameRendererAccessor from mod badoptimizations,pl:mixin:APP:forge-badoptimizations.mixins.json:tick.MixinGameRenderer from mod badoptimizations,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1195) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:sound_physics_remastered.mixins.json:MinecraftMixin from mod sound_physics_remastered,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dedicated_reload_executor.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.encoder_cache_leak.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.suspend_integrated_server_during_load.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.world_leaks.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin from mod modernfix,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.MinecraftMixin_Forge from mod modernfix,pl:mixin:APP:entityculling.mixins.json:DebugScreenEntriesAccessor from mod entityculling,pl:mixin:APP:entityculling.mixins.json:LivingEntityRendererAccessor from mod entityculling,pl:mixin:APP:yumi_mc_core.mixins.json:client.MinecraftClientMixin from mod yumi_mc_core,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:lambdynlights.mixins.json:MinecraftClientMixin from mod lambdynlights_runtime,pl:mixin:APP:transition.mixins.json:EntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:EntityRendererMixin from mod transition,pl:mixin:APP:transition.mixins.json:BlockEntityRenderStateMixin from mod transition,pl:mixin:APP:transition.mixins.json:MinecraftMixin from mod transition,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.remove_telemetry.MinecraftMixin_Telemetry from mod modernfix,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[client-1.21.1-20240808.144430-srg.jar%23192!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonClientLaunchHandler.runService(CommonClientLaunchHandler.java:32) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.44/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.44.jar%23152!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23157!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at io.github.zekerzhayard.forgewrapper.installer.Main.main(Main.java:67) [ForgeWrapper-prism-2026-08-01.jar:prism-2026-08-01] {}
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129) [NewLaunch.jar:?] {}
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70) [NewLaunch.jar:?] {}
+-- Uptime --
+Details:
+	JVM uptime: 17.785s
+	Wall uptime: 5.217s
+	High-res time: 15.157s
+	Client ticks: 36 ticks / 1.800s
+-- Last reload --
+Details:
+	Reload number: 1
+	Reload reason: initial
+	Finished: No
+	Packs: vanilla
+-- Dynamic Lighting --
+Details:
+	Description: This section contains information related to dynamic lighting, this may not be related to your crash.
+	Mode: fancy
+	Dynamic Light Sources: 0
+	Spatial Hash Occupancy: 0 / 1024
+-- System Details --
+Details:
+	Minecraft Version: 1.21.1
+	Minecraft Version ID: 1.21.1
+	Operating System: Windows 10 (amd64) version 10.0
+	Java Version: 21.0.7, Microsoft
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Microsoft
+	Memory: 40614024 bytes (38 MiB) / 2675965952 bytes (2552 MiB) up to 3355443200 bytes (3200 MiB)
+	CPUs: 12
+	Processor Vendor: GenuineIntel
+	Processor Name: 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz
+	Identifier: Intel64 Family 6 Model 141 Stepping 1
+	Microarchitecture: Tiger Lake
+	Frequency (GHz): 2.69
+	Number of physical packages: 1
+	Number of physical CPUs: 6
+	Number of logical CPUs: 12
+	Graphics card #0 name: NVIDIA GeForce RTX 3050 Laptop GPU
+	Graphics card #0 vendor: NVIDIA
+	Graphics card #0 VRAM (MiB): 4096.00
+	Graphics card #0 deviceId: VideoController1
+	Graphics card #0 versionInfo: 32.0.16.1088
+	Graphics card #1 name: Intel(R) UHD Graphics
+	Graphics card #1 vendor: Intel Corporation
+	Graphics card #1 VRAM (MiB): 2048.00
+	Graphics card #1 deviceId: VideoController2
+	Graphics card #1 versionInfo: 32.0.101.7088
+	Memory slot #0 capacity (MiB): 8192.00
+	Memory slot #0 clockSpeed (GHz): 3.20
+	Memory slot #0 type: DDR4
+	Memory slot #1 capacity (MiB): 8192.00
+	Memory slot #1 clockSpeed (GHz): 3.20
+	Memory slot #1 type: DDR4
+	Virtual memory max (MiB): 32490.20
+	Virtual memory used (MiB): 20071.43
+	Swap memory total (MiB): 16404.53
+	Swap memory used (MiB): 1776.82
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 144003.14, total: 476697.25
+	Space in storage for workdir (MiB): available: 144003.14, total: 476697.25
+	JVM Flags: 10 total; -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics -XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump -Xms512m -Xmx3200m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch -XX:+PerfDisableSharedMem -XX:+UseShenandoahGC
+	Yumi MC Core: 1.0.0-beta.1+1.21.1
+	Mods: 
+		aeronautics: Create Aeronautics v1.3.3
+		aeronautics_bundled: Create Aeronautics v1.3.3
+		badoptimizations: BadOptimizations v2.4.1
+		create: Create v6.0.10
+		create_kraken: Create: Kraken v1.3.3
+		entityculling: EntityCulling v1.11.3
+		fabric_api_base: Forgified Fabric API Base v0.4.42+d1308ded19
+		fabric_block_view_api_v2: Forgified Fabric BlockView API (v2) v1.0.10+9afaaf8c19
+		fabric_renderer_api_v1: Forgified Fabric Renderer API (v1) v3.4.1+9125b6dc19
+		fabric_rendering_data_attachment_v1: Forgified Fabric Rendering Data Attachment (v1) v0.3.48+73761d2e19
+		ferritecore: Ferrite Core v7.0.3
+		flywheel: Flywheel v1.0.6
+		lambdynlights: LambDynamicLights v4.8.11+1.21.1
+		lambdynlights_api: LambDynamicLights (API) v4.8.11+1.21.1
+		lambdynlights_runtime: LambDynamicLights (Runtime) v4.8.11+1.21.1
+		minecraft: Minecraft v1.21.1
+		modernfix: ModernFix v5.27.27+mc1.21.1
+		neoforge: NeoForge v21.1.252
+		offroad: Create Offroad v1.3.3
+		ponder: Ponder v1.0.82+mc1.21.1
+		pride: Pride Lib v1.2.4+1.21.1
+		sable: Sable v2.0.6
+		sablecompanion: Sable Companion v1.6.0
+		simulated: Create Simulated v1.3.3
+		sodium: Sodium v0.8.13+mc1.21.1
+		sound_physics_remastered: Sound Physics Remastered v1.21.1-1.5.2
+		spruceui: SpruceUI v6.2.5+1.21.1
+		transition: TRansition v1.0.26
+		trender: TRender v1.0.17
+		veil: Veil v4.3.2
+		yumi_mc_core: Yumi Minecraft Libraries: Foundation v1.0.0-beta.1+1.21.1
+	Launched Version: 1.21.1
+	Launcher name: ElyPrismLauncher
+	Backend library: LWJGL version 3.3.3+5
+	Backend API: NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2 GL version 4.6.0 NVIDIA 610.88, NVIDIA Corporation
+	Window size: 1920x1080
+	GFLW Platform: win32
+	GL Caps: Using framebuffer using OpenGL 3.2
+	GL debug messages: 
+	Is Modded: Definitely; Client brand changed to 'neoforge'
+	Universe: 400921fb54442d18
+	Type: Client (map_client.txt)
+	Graphics mode: fancy
+	Render Distance: 18/18 chunks
+	Resource Packs: vanilla
+	Current Language: en_us
+	Locale: en_RU
+	System encoding: Cp1251
+	File encoding: UTF-8
+	CPU: 12x 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz
+	ModLauncher: 11.0.5+main.901c6ea8
+	ModLauncher launch target: forgeclient
+	ModLauncher services: 
+		sponge-mixin-0.15.2+mixin.0.8.7.jar mixin PLUGINSERVICE 
+		loader-4.0.44.jar slf4jfixer PLUGINSERVICE 
+		loader-4.0.44.jar runtime_enum_extender PLUGINSERVICE 
+		at-modlauncher-10.0.1.jar accesstransformer PLUGINSERVICE 
+		loader-4.0.44.jar runtimedistcleaner PLUGINSERVICE 
+		modlauncher-11.0.5.jar mixin TRANSFORMATIONSERVICE 
+		modlauncher-11.0.5.jar fml TRANSFORMATIONSERVICE 
+	FML Language Providers: 
+		javafml@4.0
+		lowcodefml@4.0
+		minecraft@4.0
+	Mod List: 
+		BadOptimizations-2.4.1-1.21.1.jar                 |BadOptimizations              |badoptimizations              |2.4.1               |Manifest: NOSIGNATURE
+		create-1.21.1-6.0.10.jar                          |Create                        |create                        |6.0.10              |Manifest: NOSIGNATURE
+		dev.eriksonn.aeronautics.aeronautics-neoforge-1.21|Create Aeronautics            |aeronautics                   |1.3.3               |Manifest: NOSIGNATURE
+		create-aeronautics-bundled-1.21.1-1.3.3.jar       |Create Aeronautics            |aeronautics_bundled           |1.3.3               |Manifest: NOSIGNATURE
+		dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.3.|Create Offroad                |offroad                       |1.3.3               |Manifest: NOSIGNATURE
+		dev.simulated_team.simulated.simulated-neoforge-1.|Create Simulated              |simulated                     |1.3.3               |Manifest: NOSIGNATURE
+		create_kraken-neoforge-1.21.1-1.3.3 (3).jar       |Create: Kraken                |create_kraken                 |1.3.3               |Manifest: NOSIGNATURE
+		entityculling-neoforge-1.11.3-mc1.21.1.jar        |EntityCulling                 |entityculling                 |1.11.3              |Manifest: NOSIGNATURE
+		ferritecore-7.0.3-neoforge.jar                    |Ferrite Core                  |ferritecore                   |7.0.3               |Manifest: 41:ce:50:66:d1:a0:05:ce:a1:0e:02:85:9b:46:64:e0:bf:2e:cf:60:30:9a:fe:0c:27:e0:63:66:9a:84:ce:8a
+		flywheel-neoforge-1.21.1-1.0.6.jar                |Flywheel                      |flywheel                      |1.0.6               |Manifest: NOSIGNATURE
+		fabric-api-base-0.4.42+d1308ded19.jar             |Forgified Fabric API Base     |fabric_api_base               |0.4.42+d1308ded19   |Manifest: NOSIGNATURE
+		fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar    |Forgified Fabric BlockView API|fabric_block_view_api_v2      |1.0.10+9afaaf8c19   |Manifest: NOSIGNATURE
+		fabric-renderer-api-v1-3.4.1+9125b6dc19.jar       |Forgified Fabric Renderer API |fabric_renderer_api_v1        |3.4.1+9125b6dc19    |Manifest: NOSIGNATURE
+		fabric-rendering-data-attachment-v1-0.3.48+73761d2|Forgified Fabric Rendering Dat|fabric_rendering_data_attachme|0.3.48+73761d2e19   |Manifest: NOSIGNATURE
+		lambdynamiclights-4.8.11+1.21.1.jar               |LambDynamicLights             |lambdynlights                 |4.8.11+1.21.1       |Manifest: NOSIGNATURE
+		lambdynamiclights-api-4.8.11+1.21.1-mojmap.jar    |LambDynamicLights (API)       |lambdynlights_api             |4.8.11+1.21.1       |Manifest: NOSIGNATURE
+		lambdynamiclights-4.8.11+1.21.1-neoforge.jar      |LambDynamicLights (Runtime)   |lambdynlights_runtime         |4.8.11+1.21.1       |Manifest: NOSIGNATURE
+		client-1.21.1-20240808.144430-srg.jar             |Minecraft                     |minecraft                     |1.21.1              |Manifest: a1:d4:5e:04:4f:d3:d6:e0:7b:37:97:cf:77:b0:de:ad:4a:47:ce:8c:96:49:5f:0a:cf:8c:ae:b2:6d:4b:8a:3f
+		modernfix-neoforge-5.27.27+mc1.21.1.jar           |ModernFix                     |modernfix                     |5.27.27+mc1.21.1    |Manifest: NOSIGNATURE
+		neoforge-21.1.252-universal.jar                   |NeoForge                      |neoforge                      |21.1.252            |Manifest: NOSIGNATURE
+		ponder-neoforge-1.0.82+mc1.21.1.jar               |Ponder                        |ponder                        |1.0.82+mc1.21.1     |Manifest: NOSIGNATURE
+		pridelib-1.2.4+1.21.1-mojmap.jar                  |Pride Lib                     |pride                         |1.2.4+1.21.1        |Manifest: NOSIGNATURE
+		sable-neoforge-1.21.1-2.0.6.jar                   |Sable                         |sable                         |2.0.6               |Manifest: NOSIGNATURE
+		sable-companion-common-1.21.1-1.6.0.jar           |Sable Companion               |sablecompanion                |1.6.0               |Manifest: NOSIGNATURE
+		net.caffeinemc.sodium-neoforge-0.8.13+mc1.21.1-mod|Sodium                        |sodium                        |0.8.13+mc1.21.1     |Manifest: NOSIGNATURE
+		sound-physics-remastered-neoforge-1.21.1-1.5.2.jar|Sound Physics Remastered      |sound_physics_remastered      |1.21.1-1.5.2        |Manifest: NOSIGNATURE
+		spruceui-6.2.5+1.21.1-mojmap.jar                  |SpruceUI                      |spruceui                      |6.2.5+1.21.1        |Manifest: NOSIGNATURE
+		TRansition-1.0.26-1.21.1-neoforge-SNAPSHOT.jar    |TRansition                    |transition                    |1.0.26              |Manifest: NOSIGNATURE
+		TRender-1.0.17-1.21.1-neoforge-SNAPSHOT.jar       |TRender                       |trender                       |1.0.17              |Manifest: NOSIGNATURE
+		veil-neoforge-1.21.1-4.3.2.jar                    |Veil                          |veil                          |4.3.2               |Manifest: NOSIGNATURE
+		yumi-mc-foundation-1.0.0-beta.1+1.21.1-mojmap.jar |Yumi Minecraft Libraries: Foun|yumi_mc_core                  |1.0.0-beta.1+1.21.1 |Manifest: NOSIGNATURE
+	Crash Report UUID: cd054487-8d2c-4f13-ad16-04db9e4d9e49
+	FML: 4.0.44
+	NeoForge: 21.1.252
+	Flywheel Backend: flywheel:off
+[02:26:11] [Render thread/FATAL] [ne.ne.ne.co.NeoForgeMod/]: Preparing crash report with UUID c552fb68-2821-4226-a8f1-e87b495e8e2d
+[02:26:11] [Render thread/INFO] [STDOUT/]: [net.minecraft.server.Bootstrap:realStdoutPrintln:135]: #@!@# Game crashed! Crash report saved to: #@!@# C:\Users\********\Desktop\����� �����\�����\Games\ElyPrismLauncher\instances\1.21.1\minecraft\crash-reports\crash-2026-12-01_02.26.11-client.txt
+Process crashed with exitcode -1073740791.
+Clipboard copy at: 01 Dec 2026 02:26:18 +0300
