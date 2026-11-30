@@ -615,3 +615,28 @@ The old `TentaclePlayerCollisionEvents` post-tick push handler and its registrat
 GitHub Actions build #84 passed on code commit `02adc0cecc23b495b55ee486f545e50ba1b7e971`. The produced JAR contains `EntityPlayerCollisionMixin.class` and `create_kraken.mixins.json`; the config is registered in `neoforge.mods.toml`. The previous post-tick push event class and registration are removed.
 
 The Mixin AP reports that this standard ModDevGradle compile has no obfuscation mapping data for `collectColliders`. This is a compile-time mapping diagnostic, not proof that runtime injection works or fails. Only an actual Minecraft launch and movement test can settle that. Keep the test status separate from CI build success.
+
+
+## 29. Central body, rotating tentacle mounts and cooperative AI
+
+### Model assets and locators
+
+There are two primary authored model assets: a central body and the reusable tentacle. The body asset contains named mount locator groups. Each locator defines a body-local pivot position and neutral orientation. Its final outliner names and hierarchy are intentionally deferred until the actual body .bbmodel is available.
+
+The decorative beak belongs to the body presentation for now. It has no attack, gameplay collision or target interaction in this stage.
+
+### Mount transform
+
+The tentacle-side base is the root segment (segment_00_base) and the pinned first chain node. It attaches to a body-side rotating socket. Compose the socket world transform from body world pose, body-local locator pose and runtime joint rotation. The first chain node follows the socket position; the root tangent/orientation follows the socket orientation. Downstream nodes remain governed by the XPBD solver and do not receive the socket rotation as a rigid transform of the entire chain.
+
+One authoritative socket pose must be shared by the server simulation, collision rig and renderer. The attachment must persist through save/load using parent Kraken identity plus a stable mount identifier/index; spawning once at the initial socket position is not enough if the body can later move.
+
+The joint axes, angular limits, and motor-versus-torque implementation remain open pending the owner's body asset and movement tests. Do not invent those values early.
+
+### Variable tentacle count and coordination
+
+The final count is undecided (six is currently more likely; eight remains possible). Enumerate the available body locators and instantiate a common tentacle implementation for each active mount. Do not hardcode a fixed count into the entity or AI architecture.
+
+A per-Kraken KrakenMind coordinates shared target awareness and tasks. It assigns roles and reservations so multiple tentacles do not duplicate pursuit unless a task explicitly needs multiple contributors. Each TentacleBrain owns its local behavior and motion intent. TentacleSimulation continues to own chain physics and consumes the mount boundary pose; the coordinator never writes individual chain-node coordinates.
+
+Full design and implementation order: KRAKEN_BODY_AND_TENTACLE_MOUNT_DESIGN.md.
