@@ -274,8 +274,8 @@ The latest debug-control build is compile-verified on source commit `8de29f28a1a
 The current physics stage is implemented in code on the working branch:
 
 - 11 dynamic chain nodes / 10 links; node 0 is pinned to the summon anchor.
-- XPBD distance constraints retain segment lengths with compliance; second-neighbour bend constraints resist sharp kinks while remaining soft.
-- Four substeps per game tick and six solver iterations per substep.
+- XPBD distance constraints use compliance `0.0005`; second-neighbour bend constraints use compliance `0.035`, giving the chain more resistance to stretch and folding without locking it straight.
+- Four substeps and eight solver iterations run per game tick.
 - Gravity acts on each free node; water reduces effective gravity and increases damping.
 - The previous slow procedural wave is retained as a low-frequency muscle/drive force instead of directly overwriting node positions.
 - The 42 model-derived OBBs resolve contacts against Minecraft block collision VoxelShapes. The minimum separating axis gives a correction that is applied to adjacent nodes; low restitution and tangential friction prevent a bouncy, rigid feel.
@@ -293,9 +293,9 @@ The latest code extends the same 42-part OBB rig and soft XPBD chain. It does no
 ### Player and regular entity contacts
 
 - The server performs OBB-vs-AABB SAT checks between all 42 segment parts and nearby players/pushable entities.
-- Contact corrections are applied to the same adjacent nodes used by the soft chain solver.
-- Players and pushable entities receive one bounded push response per simulation tick.
-- No damage is applied by contact.
+- Player contact is one-way: it does not move or deform the tentacle chain; the player receives a stronger bounded push away from the contacted segment.
+- Non-player pushable entities retain the current two-way contact response, with chain correction and a bounded entity push.
+- Contact does not apply damage.
 
 ### Aeronautics / Sable physical ships
 
@@ -319,4 +319,4 @@ The selected sound is `minecraft:entity.wither.break_block`, represented by `Sou
 
 ### Verification
 
-The dynamic entity/ship contact code compiles and packages successfully on commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f` (workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174), artifact `15335997987`). The final right-click tool-use code is build-verified on commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e`, workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781), artifact `15336389356` (SHA-256 `d918af924e43295512101df8948dd07809b4fce9eded3b74b7ac355b2c7b6b6e`). Do not claim in-game acceptance until the owner tests player contact, regular entities, ship movement/rotation and the debug stick. See `docs/create-kraken/TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
+The dynamic entity/ship contact code compiles and packages successfully on commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f` (workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174), artifact `15335997987`). The final right-click tool-use code is build-verified on commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e`, workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781), artifact `15336389356` (SHA-256 `d918af924e43295512101df8948dd07809b4fce9eded3b74b7ac355b2c7b6b6e`). The current stiffness and one-way player-contact tuning is recorded in `docs/create-kraken/TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`; owner runtime acceptance is still pending.
