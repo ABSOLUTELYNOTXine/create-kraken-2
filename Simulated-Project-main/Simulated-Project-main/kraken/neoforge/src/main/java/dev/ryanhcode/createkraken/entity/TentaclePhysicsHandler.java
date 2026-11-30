@@ -22,7 +22,15 @@ public final class TentaclePhysicsHandler {
     }
 
     public static void track(final TentacleEntity tentacle) {
-        TENTACLES.get(tentacle.level()).add(tentacle);
+        if (TENTACLES.get(tentacle.level()).add(tentacle)) {
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken tentacle probe] tracked uuid={} dimension={} entityPosition={} entityAABB={}",
+                    tentacle.getUUID(),
+                    tentacle.level().dimension().location(),
+                    tentacle.position(),
+                    tentacle.getBoundingBox()
+            );
+        }
     }
 
     public static void untrack(final TentacleEntity tentacle) {
