@@ -242,7 +242,6 @@ public abstract class EntityPlayerCollisionMixin {
         return contacts;
     }
 
-    @Unique
     private record PenetrationCorrection(Vec3 normal, Vec3 offset, double depth) {
     }
 }
