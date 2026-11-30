@@ -464,7 +464,7 @@ Known limitations: the callback tests current logical pose and current overlap. 
 
 ### Debug stick and block-break cue
 
-`debug_stick` is registered in the Tools & Utilities creative tab, has a permanent enchantment glint, and deliberately deals no damage. Its segment selection uses the exact OBB ray hit. The selected segment applies a lateral impulse to the chain nodes, away from the player, through `TentacleSimulation.applyExternalImpulse`.
+`debug_stick` is registered in the Tools & Utilities creative tab, has a permanent enchantment glint, and deliberately deals no damage. Its right-click `Item.use` action raycasts the 42 exact OBB parts and selects the nearest intersected segment. That segment applies a lateral impulse to adjacent chain nodes, away from the player, through `TentacleSimulation.applyExternalImpulse`. The tool does not intercept vanilla attack input.
 
 The chosen future block-break sound is `SoundEvents.WITHER_BREAK_BLOCK` (`minecraft:entity.wither.break_block`). `TentacleEntity.playBlockBreakSound(BlockPos)` is the shared sound entry point. Block destruction is not part of this stage, so the helper is not called by gameplay yet.
 
