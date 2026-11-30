@@ -363,4 +363,4 @@ This is ship-body interaction through Sable's physical SubLevels, not generic su
 
 ### Verification boundary
 
-Code commits: `9a5c3e955d635c67bc7590504c9267a21732653c` (solver/player response) and `429d161d0efd6c5d4aa2b8728e82d6d66553a818` (ship impulse). Build and runtime status must be recorded separately. See `docs/create-kraken/TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
+Code commits: `9a5c3e955d635c67bc7590504c9267a21732653c` (solver/player response) and `429d161d0efd6c5d4aa2b8728e82d6d66553a818` (ship impulse). GitHub Actions run [#64](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548/artifacts/15338665957), ID `15338665957`. This confirms compilation and packaging only. Owner runtime testing is still required. Full record: `docs/create-kraken/TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
