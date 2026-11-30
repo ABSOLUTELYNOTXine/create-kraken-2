@@ -29,7 +29,7 @@ public abstract class EntityPlayerCollisionMixin {
     @Unique
     private static final Map<Player, Integer> LAST_PLAYER_PROBE_TICK = new WeakHashMap<>();
 
-    @Inject(method = "collectColliders", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "collectColliders", at = @At("RETURN"), cancellable = true, remap = false)
     private static void create_kraken$addTentacleColliders(
             final Entity movingEntity,
             final Level level,
