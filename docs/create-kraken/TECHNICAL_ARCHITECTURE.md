@@ -586,3 +586,14 @@ See `TEST_REPORT_012_COLLISION_PIPELINE_DIAGNOSTICS.md` for the log marker inter
 Code HEAD `dce66ea3b82fddfdbfd19c2192e907a27d36dc25`. **BUILD SUCCESSFUL.** GitHub Actions workflow [#75](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185/artifacts/15339602384), ID `15339602384`. Artifact ZIP SHA-256: `99c91a1fce7d509c44ee0671fb0cde93367f1ae711e85ec73147e57e6c4357a4`. Mod JAR SHA-256: `7d3c8ad15dbdd7ababb47d21c0ce9651fe84f0bf1ac2db02fe750a0aa6cb46c4`. CI confirms compile and packaging only; Minecraft runtime behavior is not verified.
 
 No runtime behavior is claimed until the owner performs the diagnostic pass and the matching log counters are reviewed.
+
+
+## 26. Sable plot-storage coordinate correction and player movement probes
+
+The latest runtime log showed that Sable broadphase lookup eventually returned one SubLevel and the resolver iterated hundreds of positions, but all retrieved collision VoxelShapes were empty. The cause was a second plot offset: `toLocalBounds` already applies the inverse SubLevel logical pose and returns coordinates in the plot's storage coordinate space, while the previous `toStoragePosition` called `plot.toGlobal` again. Sable's `LevelPlot.toGlobal` is only for coordinates local to the plot. The extra conversion shifted lookups into the wrong storage region.
+
+The resolver now uses the transformed `blockPos` directly for `ServerLevel.getBlockState` and `getCollisionShape`. Sable's server chunk-cache integration maps those plot-storage chunk coordinates back to the corresponding plot chunk.
+
+The Build #75 player counters confirmed SAT contacts but did not expose the result of `Player.move`. Build #77 adds requested/accepted separation diagnostics and remaining penetration. It intentionally does not change player response behavior yet.
+
+Code commits: `42cedb7cdfcaeca9f3959d8e64f3691abdf143a2` (Sable lookup fix), `2efb5cb11679dca0d6d58e356ebc13e8e27fa168` (player response probes). Build #77 passed workflow [46430248788](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46430248788), artifact ID `15382968551`. This remains compile/package verification only; runtime results are pending. See `TEST_REPORT_013_SABLE_PLOT_STORAGE_COORDINATES.md`.
