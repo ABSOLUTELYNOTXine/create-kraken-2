@@ -778,3 +778,27 @@ The old 1.2-degree/tick angular-velocity cap is replaced by a proportional wrapp
 See `docs/create-kraken/TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`.
 
 Build #124 compile/package verification: **SUCCESS**, Actions [46526499956](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46526499956), artifact ID `15428859870`, code commit `a0741b173f3d88dcc2f6fa2c517aa3f97cb74e95`. ZIP SHA-256: `dcaffebe87b607575d2f940bb4dbfefdccb1642893314feab21194baea7d5cee`; mod JAR SHA-256: `c8b3cf0d0324a43f9185fed41e66ddfa9c00a03edfce3178c06c0c7e05509201`; Sources JAR SHA-256: `9aa649e20365d46df66bd8fd4a2dcc1893512976e884c75fc1c9ad36b9987819`. Runtime owner approval remains pending.
+
+## 40. Build #135 — vertical support triangle, Player passenger anchor and stationary yaw
+
+This section supersedes the Build #124 capture topology and Player movement description where they conflict with the current branch state. Exact implementation and checks are in `docs/create-kraken/TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
+
+### Terminal grip
+
+The final three model links form a **vertical** support triangle. Segment index 7 is the lower support bar and the target anchor; segment 8 runs from one end toward the apex; segment 9 returns from the apex to the other end. The target follows the actual world-space midpoint of segment 7, with a small clearance. These remain the real XPBD links, not an additional ring or hitbox. Capture progressively softens only the terminal bend constraints; segment-distance constraints remain active.
+
+### Player movement and pose
+
+A captured Player is mounted to the existing `TentacleEntity` only as a synchronized position carrier. Its passenger anchor is a CompoundTag containing exact double-precision world X/Y/Z and is updated from the segment-7 support point. The Player's feet follow that point through the normal passenger tick. This is not a visible saddle, Armor Stand or seated animation.
+
+`PlayerCapturePoseMixin` redirects the `Entity.isPassenger()` call inside `HumanoidModel.setupAnim` and returns false only for a Player mounted to a capture-locked tentacle. It reads the synchronized `isCapturePassengerLocked` value; do not replace this with `TentacleCaptureManager.isCaptured`, which is server-side state and is not populated on the client. `EntityPlayerCollisionMixin` blocks `stopRiding` on client and server while the capture lock is active. The capture lock is cleared before intentional release. No Shift prompt or custom chat hint is added.
+
+`ServerPlayerCaptureMixin` skips Players who are already passengers, avoiding a competing movement bridge. Non-passenger captured LivingEntity targets continue using the existing capture-manager movement substitution.
+
+### Root rotation
+
+The root is stationary, so use the Ancient Nature stationary follow factor: wrap angle error, clamp to ±30 degrees, then apply 0.08 of the error per tick. Keep the 0.12-degree-per-tick idle sweep and lock yaw during capture/release phases.
+
+### Verification boundary
+
+GitHub Actions run #135 passed on code commit `65cb8dac6cccc32980f44762a18586a2e801bceb`, run [46533756976](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46533756976), artifact ID `15432558804`. ZIP SHA-256: `488e67e04331e287ffaab5234642b549c20c2ae5543c1ab56e9deafc1d501467`; Mod JAR SHA-256: `4743ad09675c562c33f6a4c7df6d23fb978c16cafde38c37b21a5d7f13a12b19`; Sources JAR SHA-256: `e31f4d72fed965e57e885bf54f7bc10a3f5d42c8a1a14877534d37f4028f2633`. The artifact was downloaded and inspected. This is compile/package verification only; Minecraft runtime approval remains pending.
