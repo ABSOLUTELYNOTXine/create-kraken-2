@@ -536,3 +536,10 @@ The owner has specified the following future behavior:
 - The owner is resizing the tentacle model smaller. All reach, wrapping, contact, escape and attack dimensions must derive from the final model/chain geometry rather than today's provisional oversized dimensions.
 
 These are design requirements, not implemented features. The initial AI still only approaches Mob targets. Resolve the open decisions listed in the design document before implementing the corresponding mechanics.
+
+
+## 32. Player corner-penetration correction — Build #95
+
+A supplemental player correction now runs at the tail of `Entity.move`. It tests the player's final AABB against the actual rotated segment OBBs with SAT and applies up to four minimal separating corrections. A candidate correction is rejected when it would intersect ordinary world blocks. The previous per-part AABB VoxelShapes remain in place for vanilla side/vertical collision, step-up and standing support.
+
+Build #95 passed on code commit `43f6cceebfbe05912ccc87491981798fd546bd79`; workflow [46453800695](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46453800695), artifact ID `15393504437`. This is compile/package verification only. The diagonal-corner, standing and wall-adjacent runtime tests are still required. Diagnostic marker: `[Create Kraken player SAT resolver]`. Full report: `docs/create-kraken/TEST_REPORT_016_PLAYER_CORNER_PENETRATION.md`.

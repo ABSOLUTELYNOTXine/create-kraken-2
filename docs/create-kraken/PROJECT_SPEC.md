@@ -272,3 +272,8 @@ The owner-approved future gameplay requirements are specified in `TENTACLE_COMBA
 The tentacle must escape a true block enclosure by recoiling backward, bracing against the rear obstruction and making a short forward block-breaking burst with the previously agreed short sound cue. It must wrap Mobs and players procedurally around their body using multiple segments, then restrain them; no riding/passenger or tip-mounted capture. A wrapped target may be slammed onto a verified solid ground/ship-deck surface or thrown with release velocity/inertia as the chain procedurally uncoils. A player is released by severing/detaching the tentacle holding them. The detached tentacle enters ragdoll for ten minutes, floats on the water surface when submerged and then disappears.
 
 The current model is being resized smaller. All behavior distances and contact positions must derive from the final model geometry and chain rest lengths. These requirements must not be mistaken for implemented behavior; only the initial Mob-approach AI exists at this point.
+
+
+## 17. Player corner-penetration correction
+
+A supplemental post-movement SAT correction was added for the reported case where a player can enter a segment corner at a shallow diagonal angle. It checks the player's AABB against the exact model-derived OBBs and applies a bounded separating translation only when a candidate position is clear of ordinary world collision. The existing AABB/VoxelShape collider path remains for vanilla movement and standing support. Build #95 passed; runtime acceptance remains pending. See `TEST_REPORT_016_PLAYER_CORNER_PENETRATION.md`.

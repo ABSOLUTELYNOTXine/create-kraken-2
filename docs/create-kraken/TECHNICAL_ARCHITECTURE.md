@@ -698,3 +698,10 @@ Severing the tentacle holding a player clears that capture and transfers the ten
 The owner is resizing the current model smaller. Derive rest lengths, reach, collision shapes, contact locations, retreat distance and attack geometry from the parsed asset and chain simulation. Keep deliberately time-based tuning separate from scale-based distances. Extend TentacleBrain/KrakenMind with explicit task ownership and progress rather than putting per-node animation commands in KrakenMind. TentacleSimulation remains the owner of chain physics.
 
 Suggested future states include WRAPPING, RESTRAINING, SLAM_PREPARATION, SLAM_IMPACT, THROW_PREPARATION, RELEASING, ESCAPE_WINDUP, ESCAPE_BURST, SEVERED_RAGDOLL and RECOVERING. These are conceptual state buckets; exact enum shape can be decided when implementation starts. Current code still only approaches Mobs and has none of these features.
+
+
+## 32. Player corner-penetration SAT correction
+
+`EntityPlayerCollisionMixin` now has a second injection at the tail of `Entity.move`. The existing vanilla `collectColliders` VoxelShape integration remains unchanged. After player movement, the mixin performs up to four SAT separation passes against the exact segment OBBs, rejects candidate corrections that collide with world blocks, and removes velocity directed into the contact normal. This is intended to close the shallow-angle corner penetration reported by the owner without removing top-surface support from the existing block-like collider layer.
+
+The new server diagnostic is `[Create Kraken player SAT resolver]`. Build #95 passed for code commit `43f6cceebfbe05912ccc87491981798fd546bd79`. This code is not runtime-approved until the owner verifies diagonal approaches, standing, moving idle contacts and wall-adjacent cases. Details: `TEST_REPORT_016_PLAYER_CORNER_PENETRATION.md`.
