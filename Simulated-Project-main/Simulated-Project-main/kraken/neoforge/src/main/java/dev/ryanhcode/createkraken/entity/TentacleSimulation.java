@@ -25,6 +25,8 @@ public final class TentacleSimulation {
     private static final double DISTANCE_COMPLIANCE = 0.0004;
     private static final double BEND_COMPLIANCE = 0.025;
     private static final double IDLE_MUSCLE_STRENGTH = 0.024;
+    private static final double TARGET_MUSCLE_STRENGTH = 0.006;
+    private static final double MAX_TARGET_STEERING_ERROR = 12.0;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
@@ -53,6 +55,10 @@ public final class TentacleSimulation {
     private final Map<Entity, EntityImpact> pendingEntityImpacts = new IdentityHashMap<>();
 
     public void tick(final TentacleEntity entity) {
+        this.tick(entity, null);
+    }
+
+    public void tick(final TentacleEntity entity, final Vec3 desiredTipPosition) {
         final long seed = entity.getUUID().getLeastSignificantBits();
         final double phase = ((seed >>> 12) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
 
@@ -65,7 +71,7 @@ public final class TentacleSimulation {
             final double[] distanceLambdas = new double[SEGMENT_COUNT];
             final double[] bendLambdas = new double[SEGMENT_COUNT - 1];
 
-            this.integrate(entity, time, phase, deltaTime);
+            this.integrate(entity, time, phase, deltaTime, desiredTipPosition);
 
             for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
                 this.solveDistanceConstraints(deltaTime, distanceLambdas);
@@ -91,10 +97,24 @@ public final class TentacleSimulation {
             final TentacleEntity entity,
             final double time,
             final double phase,
-            final double deltaTime
+            final double deltaTime,
+            final Vec3 desiredTipPosition
     ) {
         final Quaternionf worldRotation = new Quaternionf()
                 .rotationY((float) Math.toRadians(-entity.getYRot()));
+
+        final Vec3 targetSteeringError;
+        if (desiredTipPosition == null) {
+            targetSteeringError = Vec3.ZERO;
+        } else {
+            final Quaternionf worldToLocal = new Quaternionf()
+                    .rotationY((float) Math.toRadians(entity.getYRot()));
+            final Vec3 localTarget = rotate(desiredTipPosition.subtract(entity.position()), worldToLocal);
+            final Vec3 error = localTarget.subtract(this.positions[SEGMENT_COUNT]);
+            targetSteeringError = error.length() > MAX_TARGET_STEERING_ERROR
+                    ? error.normalize().scale(MAX_TARGET_STEERING_ERROR)
+                    : error;
+        }
 
         for (int i = 1; i <= SEGMENT_COUNT; i++) {
             final Vec3 current = this.positions[i];
@@ -112,8 +132,9 @@ public final class TentacleSimulation {
             final double zWave = Math.cos(time * 0.63 - i * 0.35 + phase * 1.17) * 0.9 * weightSquared;
             final Vec3 proceduralTarget = REST_NODES[i].add(xWave, 0.0, zWave);
             final Vec3 muscleAcceleration = proceduralTarget.subtract(current).scale(IDLE_MUSCLE_STRENGTH);
+            final Vec3 targetAcceleration = targetSteeringError.scale(weightSquared * TARGET_MUSCLE_STRENGTH);
             final Vec3 environmentalAcceleration = new Vec3(0.0, -GRAVITY * gravityScale, 0.0);
-            final Vec3 acceleration = environmentalAcceleration.add(muscleAcceleration);
+            final Vec3 acceleration = environmentalAcceleration.add(muscleAcceleration).add(targetAcceleration);
 
             this.positions[i] = current
                     .add(velocity.scale(damping))
@@ -334,6 +355,20 @@ public final class TentacleSimulation {
                 this.positions[safeIndex],
                 Mth.clamp(partialTick, 0.0F, 1.0F)
         );
+    }
+
+    public Vec3 getTipWorldPosition(final TentacleEntity entity) {
+        final Quaternionf worldRotation = new Quaternionf()
+                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        return entity.position().add(rotate(this.positions[SEGMENT_COUNT], worldRotation));
+    }
+
+    public static double maximumReach() {
+        double reach = 0.0;
+        for (final double restLength : REST_LENGTHS) {
+            reach += restLength;
+        }
+        return reach;
     }
 
     public Vec3 getRestDirection(final int segmentIndex) {
