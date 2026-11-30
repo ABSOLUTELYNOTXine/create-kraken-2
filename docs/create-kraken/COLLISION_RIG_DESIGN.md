@@ -427,3 +427,20 @@ Build #116 passed compile/package on `rebuild/build104-foundation`, run [4651619
 - [ ] runtime-test terminal OBB contact, throw clearance, roof lighting, and culling while the chain bends outside the root AABB.
 
 The Player flight filter requires horizontal speed of at least 1.2 blocks/tick and an outward direction dot product above 0.70. It is based on actual velocity, not a timer or a scripted movement state. Build #117 compile/package verification passed; runtime validation remains pending.
+
+
+### Step 2.6.10 — segment-7 target anchor and reach-limited lift (Build #124)
+
+- [x] use terminal segment index 7 (third link counted from tip) as the target-supporting side of the wrap;
+- [x] derive the target's horizontal support point from the current world-space midpoint of segment 7 and its AABB;
+- [x] reserve links 8 and 9 for the remaining triangular wrap;
+- [x] calculate an absolute root-relative maximum target-feet height using only rest links 0–6 and horizontal root-to-target distance;
+- [x] move only by the remaining difference to the permitted final height; Small nominal cap = 10 blocks, Big scales by its model-scale ratio;
+- [x] use the original capture AABB plus smooth lift offset as the solver reference, avoiding live-bounds feedback;
+- [x] add a ServerPlayer tick movement opportunity through the existing Entity.move capture substitution;
+- [ ] runtime-test segment-7 support and the two-link tip wrap with both Mobs and Players;
+- [ ] test targets starting at root height and +5 blocks; verify final height never exceeds the cap and falls below it when horizontal reach requires;
+- [ ] verify the Player client position is not reset by the ServerGamePacketListenerImpl movement packet path;
+- [ ] check that the proximal seven links retain visible reserve rather than stretching fully.
+
+The exact algorithm and Build #124 test boundary are recorded in `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 passes compile/package only; runtime acceptance is pending.
