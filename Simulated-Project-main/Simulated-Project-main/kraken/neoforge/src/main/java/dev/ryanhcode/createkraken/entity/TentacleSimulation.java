@@ -55,6 +55,8 @@ public final class TentacleSimulation {
     private final Vec3[] restNodes;
     private final double[] restLengths;
     private final double[] restBendLengths;
+    private final double wrapNaturalRadius;
+    private final double[] wrapAngleSteps;
     private final Vec3[] positions;
     private final Vec3[] previousPositions;
     private final Vec3[] renderPreviousPositions;
@@ -65,6 +67,9 @@ public final class TentacleSimulation {
         this.restNodes = createRestNodes(modelScale);
         this.restLengths = createRestLengths(this.restNodes);
         this.restBendLengths = createRestBendLengths(this.restNodes);
+        final WrapGeometry wrapGeometry = createWrapGeometry(this.restLengths);
+        this.wrapNaturalRadius = wrapGeometry.radius();
+        this.wrapAngleSteps = wrapGeometry.angleSteps();
         this.positions = this.restNodes.clone();
         this.previousPositions = this.restNodes.clone();
         this.renderPreviousPositions = this.restNodes.clone();
@@ -466,6 +471,38 @@ public final class TentacleSimulation {
         return new SegmentPose(start, end, rotation);
     }
 
+    private static WrapGeometry createWrapGeometry(final double[] restLengths) {
+        double maximumLink = 0.0;
+        double totalLength = 0.0;
+        for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
+            maximumLink = Math.max(maximumLink, restLengths[i]);
+            totalLength += restLengths[i];
+        }
+
+        double lowRadius = maximumLink * 0.5 + 1.0E-4;
+        double highRadius = totalLength;
+        for (int iteration = 0; iteration < 28; iteration++) {
+            final double radius = (lowRadius + highRadius) * 0.5;
+            double totalAngle = 0.0;
+            for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
+                final double ratio = Mth.clamp(restLengths[i] / (2.0 * radius), 0.0, 1.0);
+                totalAngle += 2.0 * Math.asin(ratio);
+            }
+            if (totalAngle > Math.PI * 2.0) {
+                lowRadius = radius;
+            } else {
+                highRadius = radius;
+            }
+        }
+
+        final double[] angleSteps = new double[SEGMENT_COUNT - FIRST_WRAP_NODE];
+        for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
+            final double ratio = Mth.clamp(restLengths[i] / (2.0 * highRadius), 0.0, 1.0);
+            angleSteps[i - FIRST_WRAP_NODE] = 2.0 * Math.asin(ratio);
+        }
+        return new WrapGeometry(highRadius, angleSteps);
+    }
+
     private static Vec3[] createRestNodes(final float modelScale) {
         final Vec3[] result = new Vec3[SEGMENT_COUNT + 1];
         final double baseX = MODEL_PIVOTS[0][0];
@@ -508,36 +545,19 @@ public final class TentacleSimulation {
         final double startAngle = Math.atan2(rootDirection.z, rootDirection.x);
         final double direction = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
 
-        double totalLength = 0.0;
-        double maximumLink = 0.0;
-        for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
-            totalLength += this.restLengths[i];
-            maximumLink = Math.max(maximumLink, this.restLengths[i]);
-        }
-
-        double lowRadius = maximumLink * 0.5 + 1.0E-4;
-        double highRadius = totalLength;
-        for (int iteration = 0; iteration < 28; iteration++) {
-            final double radius = (lowRadius + highRadius) * 0.5;
-            double totalAngle = 0.0;
-            for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
-                final double ratio = Mth.clamp(this.restLengths[i] / (2.0 * radius), 0.0, 1.0);
-                totalAngle += 2.0 * Math.asin(ratio);
-            }
-            if (totalAngle > Math.PI * 2.0) {
-                lowRadius = radius;
-            } else {
-                highRadius = radius;
-            }
-        }
-
         final double targetRadius = Math.hypot(targetBounds.getXsize() * 0.5, targetBounds.getZsize() * 0.5)
                 + this.modelScale * 0.20;
-        final double radius = Math.max(highRadius, targetRadius);
+        final double radius = Math.max(this.wrapNaturalRadius, targetRadius);
         double angleOffset = 0.0;
         for (int i = FIRST_WRAP_NODE; i < nodeIndex; i++) {
-            final double ratio = Mth.clamp(this.restLengths[i] / (2.0 * radius), 0.0, 1.0);
-            angleOffset += 2.0 * Math.asin(ratio);
+            final double angleStep;
+            if (radius <= this.wrapNaturalRadius + 1.0E-5) {
+                angleStep = this.wrapAngleSteps[i - FIRST_WRAP_NODE];
+            } else {
+                final double ratio = Mth.clamp(this.restLengths[i] / (2.0 * radius), 0.0, 1.0);
+                angleStep = 2.0 * Math.asin(ratio);
+            }
+            angleOffset += angleStep;
         }
 
         final double verticalAmplitude = Math.min(targetBounds.getYsize() * 0.16, this.modelScale * 0.22);
@@ -563,6 +583,9 @@ public final class TentacleSimulation {
         );
         rotation.transform(transformed);
         return new Vec3(transformed.x, transformed.y, transformed.z);
+    }
+
+    private record WrapGeometry(double radius, double[] angleSteps) {
     }
 
     private record EntityImpact(Vec3 normal, double penetrationDepth) {

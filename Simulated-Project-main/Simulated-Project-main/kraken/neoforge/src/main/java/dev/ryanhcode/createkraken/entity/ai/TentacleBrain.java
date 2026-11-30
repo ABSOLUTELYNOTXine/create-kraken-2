@@ -294,7 +294,7 @@ public final class TentacleBrain {
             if (!this.isValidCaptureTarget(tentacle)) {
                 this.finishCaptureSequence(tentacle, false);
             } else {
-                final double progress = smoothStep((gameTime - this.capturePhaseStartTick) / 8.0);
+                final double progress = smoothStep((gameTime - this.capturePhaseStartTick) / 10.0);
                 final Vec3 lifted = this.liftedPosition;
                 TentacleCaptureManager.setDesiredPosition(
                         this.target,
