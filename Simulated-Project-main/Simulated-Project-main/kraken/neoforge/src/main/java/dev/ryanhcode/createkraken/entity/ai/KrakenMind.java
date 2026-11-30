@@ -1,0 +1,154 @@
+package dev.ryanhcode.createkraken.entity.ai;
+
+import dev.ryanhcode.createkraken.CreateKraken;
+import dev.ryanhcode.createkraken.entity.TentacleEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+
+public final class KrakenMind {
+    private static final long THINK_INTERVAL = 10L;
+    private static final Map<Level, Map<UUID, KrakenMind>> MINDS = new WeakHashMap<>();
+
+    private final UUID ownerId;
+    private long lastThinkTick = Long.MIN_VALUE;
+
+    private KrakenMind(final UUID ownerId) {
+        this.ownerId = ownerId;
+    }
+
+    public static void updateLevel(
+            final Level level,
+            final Collection<TentacleEntity> loadedTentacles,
+            final long gameTime
+    ) {
+        if (level.isClientSide || loadedTentacles.isEmpty()) {
+            return;
+        }
+
+        final Map<UUID, List<TentacleEntity>> groups = new HashMap<>();
+        for (final TentacleEntity tentacle : loadedTentacles) {
+            if (!tentacle.isRemoved() && tentacle.isAlive()) {
+                groups.computeIfAbsent(tentacle.getKrakenOwnerId(), ignored -> new ArrayList<>()).add(tentacle);
+            }
+        }
+
+        final Map<UUID, KrakenMind> levelMinds = MINDS.computeIfAbsent(level, ignored -> new HashMap<>());
+        levelMinds.keySet().retainAll(groups.keySet());
+
+        for (final Map.Entry<UUID, List<TentacleEntity>> group : groups.entrySet()) {
+            final KrakenMind mind = levelMinds.computeIfAbsent(group.getKey(), KrakenMind::new);
+            mind.think(group.getValue(), gameTime);
+        }
+    }
+
+    private void think(final List<TentacleEntity> tentacles, final long gameTime) {
+        if (gameTime - this.lastThinkTick < THINK_INTERVAL) {
+            return;
+        }
+        this.lastThinkTick = gameTime;
+
+        tentacles.sort(Comparator
+                .comparingInt(TentacleEntity::getMountIndex)
+                .thenComparing(tentacle -> tentacle.getUUID().toString()));
+
+        final Map<TentacleEntity, List<TentacleBrain.TargetCandidate>> candidateMap = new IdentityHashMap<>();
+        final Set<UUID> reservedTargets = new HashSet<>();
+        final Set<TentacleEntity> assignedTentacles = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+        for (final TentacleEntity tentacle : tentacles) {
+            final TentacleBrain brain = tentacle.brain();
+            final List<TentacleBrain.TargetCandidate> candidates = brain.findCandidates(tentacle);
+            candidateMap.put(tentacle, candidates);
+
+            final UUID currentTargetId = brain.targetId();
+            if (currentTargetId == null) {
+                continue;
+            }
+
+            final Mob currentTarget = candidates.stream()
+                    .map(TentacleBrain.TargetCandidate::target)
+                    .filter(target -> target.getUUID().equals(currentTargetId))
+                    .findFirst()
+                    .orElse(null);
+
+            if (currentTarget != null && reservedTargets.add(currentTargetId)) {
+                assignedTentacles.add(tentacle);
+            } else {
+                if (brain.assignTarget(null)) {
+                    this.logAssignment(tentacle, null, gameTime);
+                }
+            }
+        }
+
+        final List<AssignmentCandidate> assignmentCandidates = new ArrayList<>();
+        for (final TentacleEntity tentacle : tentacles) {
+            if (assignedTentacles.contains(tentacle)) {
+                continue;
+            }
+
+            for (final TentacleBrain.TargetCandidate candidate : candidateMap.getOrDefault(tentacle, List.of())) {
+                if (!reservedTargets.contains(candidate.target().getUUID())) {
+                    assignmentCandidates.add(new AssignmentCandidate(
+                            tentacle,
+                            candidate.target(),
+                            candidate.score()
+                    ));
+                }
+            }
+        }
+
+        assignmentCandidates.sort(Comparator
+                .comparingDouble(AssignmentCandidate::score)
+                .thenComparingInt(candidate -> candidate.tentacle().getMountIndex())
+                .thenComparing(candidate -> candidate.target().getUUID().toString())
+                .thenComparing(candidate -> candidate.tentacle().getUUID().toString()));
+
+        for (final AssignmentCandidate candidate : assignmentCandidates) {
+            final TentacleEntity tentacle = candidate.tentacle();
+            final UUID targetId = candidate.target().getUUID();
+            if (assignedTentacles.contains(tentacle) || !reservedTargets.add(targetId)) {
+                continue;
+            }
+
+            if (tentacle.brain().assignTarget(candidate.target())) {
+                this.logAssignment(tentacle, candidate.target(), gameTime);
+            }
+            assignedTentacles.add(tentacle);
+        }
+
+        for (final TentacleEntity tentacle : tentacles) {
+            if (!assignedTentacles.contains(tentacle) && tentacle.brain().targetId() != null) {
+                if (tentacle.brain().assignTarget(null)) {
+                    this.logAssignment(tentacle, null, gameTime);
+                }
+            }
+        }
+    }
+
+    private void logAssignment(final TentacleEntity tentacle, final Mob target, final long gameTime) {
+        CreateKraken.LOGGER.info(
+                "[Create Kraken mind] owner={} mount={} tentacle={} task={} target={} gameTime={}",
+                this.ownerId,
+                tentacle.getMountIndex(),
+                tentacle.getUUID(),
+                target == null ? "IDLE" : "APPROACH_MOB",
+                target == null ? "none" : target.getUUID(),
+                gameTime
+        );
+    }
+
+    private record AssignmentCandidate(TentacleEntity tentacle, Mob target, double score) {
+    }
+}
