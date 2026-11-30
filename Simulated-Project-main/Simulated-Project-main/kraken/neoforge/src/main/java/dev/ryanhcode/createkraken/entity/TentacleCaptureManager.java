@@ -27,12 +27,15 @@ public final class TentacleCaptureManager {
         if (existing != null) {
             return existing.holder() == holder;
         }
-        if (target instanceof Player) {
-            if (target.isPassenger() || !holder.getPassengers().isEmpty() || !target.startRiding(holder, true)) {
-                return false;
-            }
+        if (target instanceof Player && (target.isPassenger() || !holder.getPassengers().isEmpty())) {
+            return false;
         }
-        CAPTURED.put(target, new CaptureData(holder, target.position()));
+        final CaptureData capture = new CaptureData(holder, target.position());
+        CAPTURED.put(target, capture);
+        if (target instanceof Player && !target.startRiding(holder, true)) {
+            CAPTURED.remove(target);
+            return false;
+        }
         target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
         return true;

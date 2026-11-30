@@ -596,12 +596,8 @@ public final class TentacleSimulation {
         final int vertex = Math.floorMod(nodeIndex - FIRST_WRAP_NODE, 3);
         final double angle = startAngle + winding * vertex * (Math.PI * 2.0 / 3.0);
 
-        // The triangle's inradius encloses the player's half-width plus the limb's
-        // inner half-thickness; the three physical links remain at their model lengths.
-        final double bodyHalfWidth = Math.max(targetBounds.getXsize(), targetBounds.getZsize()) * 0.5;
-        final double limbHalfThickness = this.modelScale * 0.14;
-        final double inRadius = bodyHalfWidth + limbHalfThickness + 0.035;
-        final double radius = Math.max(this.wrapNaturalRadius, inRadius * 2.0);
+        // The natural radius is solved from the three real link lengths so vertex 10
+        // returns exactly to vertex 7. Do not enlarge it: that would leave the triangle open.
 
         return new Vec3(
                 center.x + Math.cos(angle) * radius,
