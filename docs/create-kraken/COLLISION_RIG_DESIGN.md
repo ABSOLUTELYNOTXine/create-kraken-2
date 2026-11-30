@@ -285,6 +285,6 @@ The custom per-part outlines now follow Minecraft 1.21.1's own F3+B state via `E
 
 ### Step 2.6.1 — debug stick and block-break cue
 
-`debug_stick` is registered in Tools & Utilities, has a permanent enchantment glint, and is deliberately non-damaging. A player hit is tested against the exact segment OBB ray result; the selected segment's neighbouring chain nodes receive a lateral impulse away from the player. It is a physics test tool, not a damage or attack mechanic.
+`debug_stick` is registered in Tools & Utilities, has a permanent enchantment glint, and is deliberately non-damaging. On right-click, the item raycasts the 42 segment OBBs, selects the nearest exact hit, and applies a lateral impulse to that segment's neighbouring chain nodes away from the player. It does not intercept or replace the normal attack action and cannot damage the tentacle. It is a physics test tool, not a weapon.
 
 The selected future block-break cue is `SoundEvents.WITHER_BREAK_BLOCK`, corresponding to `minecraft:entity.wither.break_block`. `TentacleEntity.playBlockBreakSound(BlockPos)` provides the shared sound entry point. Block destruction itself is not implemented yet, so this helper is not called by gameplay in this stage.
