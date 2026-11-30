@@ -307,8 +307,8 @@ public final class SegmentCollisionRig {
                 simulation.applyBlockContact(segmentIndex, worldNormal, depth, entity.getYRot());
 
                 final double impulseStrength = Math.min(
-                        0.65,
-                        (0.12 + Math.min(depth, 0.30) * 1.4) * Math.max(0.0, timeStep * 20.0)
+                        0.95,
+                        (0.18 + Math.min(depth, 0.35) * 1.8) * Math.max(0.0, timeStep * 20.0)
                 );
                 final Vec3 worldImpulse = worldNormal.scale(-impulseStrength);
                 final Vec3 localPoint = subLevel.logicalPose().transformPositionInverse(contact.hitbox().center());
