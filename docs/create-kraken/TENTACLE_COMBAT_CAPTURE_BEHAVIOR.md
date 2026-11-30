@@ -138,3 +138,21 @@ The first capture loop is implemented for both Mobs and Players:
 This is not a passenger mount and does not teleport the target. No damage is applied. The wrapping path currently guides the distal four nodes around the target's horizontal body bounds; it is a first procedural hold, not the final whole-body multi-coil capture rig. Slam, block-breaking escape, severing and detached ragdoll remain unimplemented.
 
 The owner has changed the earlier persistent-capture escape requirement for this prototype: the initial behavior now releases and throws after a variable hold period. A future persistent hold mode may still use the severing/ragdoll counter, but it is not part of this pass.
+
+
+## 13. Revised fast wrap, lift, back-swing and throw prototype
+
+**This section supersedes the implementation details in section 12 for Build #101.** The owner reported that the earlier approach was too slow, the target could repeatedly dodge, the coil did not visibly enclose the body and the player was not lifted.
+
+The Build #104 behavior is:
+
+1. Pursuit and sensing update every two ticks. Target steering gain is 0.16 and the goal can advance by 0.36 average link lengths per tick.
+2. At near-body tip contact, the server immediately claims the LivingEntity. The player/Mob is restrained while the wrap closes, rather than being allowed to run for the full wrap timer.
+3. Four chain links, nodes 6–10, trace a full circular 360-degree coil around the target's AABB. Coil radius derives from the actual four-link rest length and the target dimensions; a small vertical pitch distributes the loop over the body.
+4. The target is moved with a server-authoritative desired-position controller through vanilla Entity.move collision clipping. It is not mounted, teleported or frozen in place for the whole attack.
+5. The target is lifted at least 1.8 blocks (or 1.1 × its height), held for 4–8 ticks, drawn backward for 8 ticks, then thrown forward and released with a 2.25 horizontal / 0.78 vertical velocity plus a small capped tip-velocity component.
+6. The horizontal launch is tuned for around 20 blocks in open air. Exact travel distance is affected by drag, user input and collision geometry.
+
+The code is build-verified in GitHub Actions Build #104, but the new wrap geometry, lift, movement Mixin, multiplayer prediction and actual throw distance still require owner testing in Minecraft. The previous Build #101 55–145 tick hold and weak 0.52 horizontal release are no longer the active values.
+
+See TEST_REPORT_022_FAST_WRAP_LIFT_BACKSWING_THROW.md for implementation values and the owner test matrix.

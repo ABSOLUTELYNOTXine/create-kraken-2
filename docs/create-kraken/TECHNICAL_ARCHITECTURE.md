@@ -778,3 +778,35 @@ Research supports short-range local sensory control, distributed arm/limb neural
 Sources: https://pubmed.ncbi.nlm.nih.gov/37793413/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC10620692/ ; https://www.nature.com/articles/s41467-024-55475-5
 
 Full runtime matrix: `TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIANTS.md`.
+
+
+## 37. Fast procedural capture, lift and release
+
+Build #104 supersedes the Build #101 motor/capture implementation details in section 36.
+
+### Pursuit motor
+
+The cooperative Kraken mind now thinks every 2 ticks. Local target observation also runs every 2 ticks, estimated target speed is capped at 0.55 blocks/tick, and target-driven muscle gain is 0.16. The requested goal is rate-limited to 0.36 average chain-link lengths per tick. The XPBD node step cap is 0.075 rest-link lengths per substep, with air damping 0.86 and water damping 0.84. The intent is fast interception with rapid velocity decay, not a high-speed uncontrolled idle wave.
+
+### Four-link enclosure
+
+On near-surface tip contact, TentacleCaptureManager claims the target immediately. TentacleSimulation applies a spring goal to nodes 6–10 (four links), tracing 360 degrees around the target AABB. Coil radius is derived from those links' rest lengths and target horizontal size; a limited vertical pitch distributes the loop over the body. Target movement is constrained at the same time, so the target cannot simply outrun the closing chain.
+
+### Entity movement
+
+A capture stores a desired target position. A server-side ModifyVariable injection on Entity.move supplies a capped displacement toward that desired position. Vanilla block clipping remains active. Captured target movement bypasses the tentacle's own virtual block-like collider insertion and SAT ejection so that the restraint is not immediately pushed out of its own coil. This is actual movement through the entity collision path; it is not a passenger mount or teleport.
+
+### Lift / wind-up / throw
+
+After the 18-tick coil closure:
+- lift the target for 12 ticks by at least 1.8 blocks (or 1.1 × target height);
+- hold for 4–8 ticks;
+- draw back over 8 ticks, at least 1.2 blocks (or 0.75 average link lengths);
+- move forward through a 10-tick release arc, then release with 2.25 horizontal and 0.78 upward velocity plus a small capped measured tip-velocity component;
+- uncoil over 16 recovery ticks.
+
+The launch is tuned for approximately 20 blocks in ordinary open-air conditions. It is an impulse/velocity transfer and the actual range varies with target movement, drag and obstacles.
+
+The capture manager remains a non-persistent in-memory prototype. Runtime tests must verify Mixin application, server/client prediction, collision against blocks, target death/disconnect, removal and moving SubLevels. Build #104 verifies compile and packaging only.
+
+See docs/create-kraken/TEST_REPORT_022_FAST_WRAP_LIFT_BACKSWING_THROW.md.

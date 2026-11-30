@@ -661,3 +661,52 @@ See `docs/create-kraken/TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIAN
 
 
 Build #101 compile/package verification: **SUCCESS** on code commit `757a7dd97f2ac28187733ea3bc917ebd58b096ad`, GitHub Actions run [46471039590](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46471039590), artifact ID `15402659735`. ZIP SHA-256: `981874400475d36491901a63f044872444d9da02cb592e2880a7498881c423e3`; JAR SHA-256: `15168b51f82ebc67832cababa8440c2048033dceac16a1f69c64416a2bb04a56`. The downloaded JAR and Sources JAR were inspected for the two entity registrations, scale constants, instance simulation, capture manager, brain phases and movement Mixin. This is compile/package verification only; owner runtime approval is pending.
+
+
+## 37. Fast contact capture, four-link wrap, lift and throw
+
+The owner runtime-tested Build #101 and reported that its target approach was too slow, the player could repeatedly evade it, the capture did not visibly lift the target, and the small distal coil did not read as a proper body wrap. Build #104 supersedes the Build #101 motor/capture tuning.
+
+### Contact and pursuit
+
+- KrakenMind refreshes assignments every 2 game ticks instead of every 10; the local target observation interval is also 2 ticks.
+- Target velocity estimation is capped at 0.55 blocks/tick.
+- Target steering gain is 0.16. The smoothed target goal may advance by 0.36 average link lengths per game tick.
+- Target acceleration is capped at 0.75; the per-node Verlet displacement cap is 0.075 of that link's rest length per substep.
+- Air damping is 0.86 and water damping is 0.84, so the more responsive motor still loses residual velocity faster than the earlier prototype.
+- On reaching the near-body contact threshold, the server immediately claims the LivingEntity. The target is restrained while the coil closes; it no longer gets 18 free ticks to sprint out of the forming wrap.
+
+### Procedural wrap
+
+- The wrap now uses nodes 6–10, i.e. four chain links/four segments.
+- Their spring goals trace a full 360-degree turn around the target's current bounding box.
+- Coil radius is derived from the total rest length of those four links and the target's horizontal dimensions. A small vertical pitch makes the loop rise across the body rather than remaining a perfectly flat horizontal ring.
+- The chain continues to move through TentacleSimulation/XPBD. The target is not mounted, attached to a tip point or teleported.
+
+### Lift and throw sequence
+
+1. WRAPPING: 18 ticks; target ownership begins at contact and its movement is held at the captured start position while the four-link coil closes.
+2. LIFTING: 12 ticks; the target is moved upward by at least 1.8 blocks, or 1.1 times its bounding-box height if greater.
+3. HOLDING: 4–8 ticks, varied deterministically per capture.
+4. WINDUP: 8 ticks; the target is drawn backward by at least 1.2 blocks or 0.75 average link lengths, whichever is greater.
+5. THROWING: 10 ticks; the target follows the forward part of the release arc and then receives a 2.25-block/tick outward velocity, 0.78 upward velocity and a small capped contribution from measured tip velocity.
+6. RECOVERING: 16 ticks; the chain uncoils before target search resumes.
+
+The horizontal launch speed is tuned for roughly a 20-block throw under ordinary open-air travel. Actual distance depends on target movement state, player input, ground/air drag and obstacles; it is not a fixed displacement or a teleport.
+
+### Capture movement and collision
+
+TentacleCaptureManager now stores a per-target desired position. EntityPlayerCollisionMixin modifies the requested Entity.move displacement on the logical server for a captured LivingEntity. Vanilla movement clipping still handles world blocks; the tentacle's own virtual player colliders and SAT ejection are skipped while the target is captured. This makes the lift and wind-up actual entity movement, subject to normal world collision, rather than a frozen player or a coordinate teleport.
+
+The manager remains an in-memory server-thread prototype. Client prediction/network correction, death/disconnect cleanup, tentacle removal, crowded multiplayer capture and moving Sable ship environments still require runtime tests. No slam, damage, block breaking, severing or ragdoll is added by this pass.
+
+### Build #104
+
+Code commit: f9d8f1f7c94a3a948d7750e4844e1c476265077a  
+GitHub Actions: [Build #104](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46475363245)  
+Artifact ID: 15404209938  
+Artifact ZIP SHA-256: a3a653203b36d284de513230b1ddfa590240208efe66e69d3608e70197eddadf  
+Mod JAR SHA-256: 317c930946b4bc11a6d54e2d079be7b496389e149c6512adac1db1abf3a5e978  
+Sources JAR SHA-256: 2fcbcddc5b9776ad132505f0f842725b4cd2e3c77a2f2d8ed25bbf806624249f
+
+The GitHub-hosted Actions job passed compile and packaging. The JAR and Sources JAR were downloaded and inspected for the new chain rig, brain states, target-position movement manager and Mixin. This is not owner runtime approval.

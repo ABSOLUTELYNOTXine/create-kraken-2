@@ -85,3 +85,8 @@ Build #100 failed due generic inference in the new entity factory and two leftov
 ## Owner runtime status
 
 No Minecraft runtime behavior is yet owner-approved. The in-game checklist above must be completed, especially visible coil placement, whether a Player remains restrained without being ejected, variable hold, procedural opening, throw impulse and rapid settling.
+
+
+## Superseded by Build #104
+
+The capture/motor values in this report describe Build #101 only. The owner tested that build and reported that the approach was too slow, the distal coil did not visibly wrap the target, and the target was not lifted. The active implementation is documented in TEST_REPORT_022_FAST_WRAP_LIFT_BACKSWING_THROW.md, built in Actions run [#104](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46475363245). Do not use this report's old 55–145 tick hold or 0.52-block/tick release as current behavior.
