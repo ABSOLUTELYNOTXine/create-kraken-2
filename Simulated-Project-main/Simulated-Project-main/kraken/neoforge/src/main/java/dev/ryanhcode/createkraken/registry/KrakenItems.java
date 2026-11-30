@@ -33,7 +33,7 @@ public final class KrakenItems {
     @SubscribeEvent
     public static void addToCreativeTab(final BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(DEBUG_STICK);
+            event.accept(DEBUG_STICK.get());
         }
     }
 }
