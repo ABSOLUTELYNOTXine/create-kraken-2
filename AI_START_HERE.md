@@ -869,3 +869,14 @@ The fixed-duration `THROWN` controller is removed. At the end of the six-tick fo
 The backward wind-up and forward chain snap remain driven by the procedural arm-pose spring in the XPBD simulation. The release velocity is the launch at the end of that motion, not an animated target path.
 
 See `docs/create-kraken/TEST_REPORT_028_CONTACT_CAPTURE_PLAYER_SYNC_AND_IMPULSE_THROW.md`. Build #114 is not runtime-approved until the owner verifies contact capture for both Mobs and Players, responsive Player synchronization, and a free impulse-driven throw.
+
+
+### Build #115 compile/package verification
+
+**SUCCESS** on code commit `503fe7b26830ef533efb6b8070592948f06186cb`; GitHub Actions [Build #115](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46506603813), artifact ID `15419949320`.
+
+- Artifact ZIP SHA-256: `077ce96367cad59b864ae8d6b7af4f4dfc033582a0db52486552da9924421da4`
+- Mod JAR SHA-256: `bafd1230313831ae57e49d5e04f150607e5c3832241cd17a5f170220be87c6b2`
+- Sources JAR SHA-256: `3ab50e6717fecdbeb8e71493cc3924ee25cb7bb06f04b4d356aa2f06a81b82cf`
+
+The downloaded ZIP and both JARs were inspected. Compiled classes include the updated capture manager, brain, entity, collision rig and player movement Mixin. The Sources JAR confirms the `THROWN` trajectory controller is absent, terminal OBB contact triggers wrapping, Player movement corrections are throttled to one per four ticks, and release applies a single velocity plus a ServerPlayer motion packet. Build #114's initial compile attempt failed only because the new rig import was missing; Build #115 includes that correction and passed. This verifies compilation and packaging only. Owner runtime acceptance remains pending.

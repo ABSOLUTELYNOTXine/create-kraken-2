@@ -332,3 +332,8 @@ Build #114 supersedes the Build #113 point-distance capture trigger and the scri
 Player post-tick movement passes the desired grip-anchor displacement through collision-aware `Player.move`. The explicit controller context allows that displacement through the Entity Mixin. The Player path no longer shares the same-tick movement deduplication slot with ordinary movement. Position correction teleports are throttled to once every four ticks rather than every tick.
 
 The fixed-duration `THROWN` movement controller is removed. The target receives one launch velocity at release (2.05 horizontal + 0.90 upward, plus capped measured segment_07 velocity) and is then governed by vanilla movement, gravity and block collision. Build #114 compile/package verification and owner runtime acceptance are pending. See `TEST_REPORT_028_CONTACT_CAPTURE_PLAYER_SYNC_AND_IMPULSE_THROW.md`.
+
+
+## 24. Build #115 verification
+
+Build #115 passed compile and packaging on source commit `503fe7b26830ef533efb6b8070592948f06186cb`; Actions run [46506603813](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46506603813), artifact ID `15419949320`. ZIP SHA-256: `077ce96367cad59b864ae8d6b7af4f4dfc033582a0db52486552da9924421da4`; mod JAR SHA-256: `bafd1230313831ae57e49d5e04f150607e5c3832241cd17a5f170220be87c6b2`; Sources JAR SHA-256: `3ab50e6717fecdbeb8e71493cc3924ee25cb7bb06f04b4d356aa2f06a81b82cf`. The downloaded archive and both JARs were inspected. Compilation/packaging is verified; contact capture, Player movement and impulse throw still require owner runtime approval.

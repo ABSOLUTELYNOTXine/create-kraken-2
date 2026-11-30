@@ -44,7 +44,16 @@ The six-tick arm snap and procedural backward wind-up remain in TentacleBrain/XP
 
 ## Verification boundary
 
-GitHub Actions compile/package verification is pending. Runtime approval is pending.
+**GitHub Actions compile/package verification: SUCCESS, Build #115.**
+
+- Source commit: `503fe7b26830ef533efb6b8070592948f06186cb`
+- Workflow: [Build #115](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46506603813)
+- Artifact ID: `15419949320`
+- ZIP SHA-256: `077ce96367cad59b864ae8d6b7af4f4dfc033582a0db52486552da9924421da4`
+- Mod JAR SHA-256: `bafd1230313831ae57e49d5e04f150607e5c3832241cd17a5f170220be87c6b2`
+- Sources JAR SHA-256: `3ab50e6717fecdbeb8e71493cc3924ee25cb7bb06f04b4d356aa2f06a81b82cf`
+
+The artifact ZIP and both JARs were downloaded and inspected. Compilation and packaging passed. **Owner runtime approval remains pending.**
 
 Owner runtime checks:
 1. Approach a stationary Mob until one of the terminal three OBBs touches it. Confirm immediate WRAPPING and no outward repulsion.
