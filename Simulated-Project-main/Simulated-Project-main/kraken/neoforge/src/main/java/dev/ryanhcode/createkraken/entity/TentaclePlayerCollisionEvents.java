@@ -57,6 +57,11 @@ public final class TentaclePlayerCollisionEvents {
         int aabbCandidates = 0;
         int satContacts = 0;
         double deepestObservedPenetration = 0.0;
+        final Vec3 startingPlayerPosition = player.position();
+        int separationPasses = 0;
+        int blockedSeparationPasses = 0;
+        double totalActualSeparation = 0.0;
+        double remainingPenetration = 0.0;
 
         for (final TentacleEntity tentacle : tentacles) {
             if (tentacle.isRemoved() || !tentacle.isAlive()) {
@@ -84,6 +89,7 @@ public final class TentaclePlayerCollisionEvents {
             double strongestContactDepth = 0.0;
 
             for (int pass = 0; pass < 4; pass++) {
+                separationPasses++;
                 final var penetration = rig.deepestPenetration(tentacle, player.getBoundingBox());
                 if (penetration.isEmpty()) {
                     break;
@@ -100,8 +106,19 @@ public final class TentaclePlayerCollisionEvents {
                 player.move(MoverType.SELF, outward.scale(separationDistance));
 
                 final double actualSeparation = player.position().subtract(previousPosition).dot(outward);
+                totalActualSeparation += actualSeparation;
                 final boolean movementBlocked = actualSeparation < separationDistance * 0.65;
                 final boolean stillOverlapping = rig.intersects(tentacle, player.getBoundingBox());
+
+                if (movementBlocked) {
+                    blockedSeparationPasses++;
+                }
+                if (stillOverlapping) {
+                    final var remaining = rig.deepestPenetration(tentacle, player.getBoundingBox());
+                    if (remaining.isPresent()) {
+                        remainingPenetration = Math.max(remainingPenetration, remaining.get().depth());
+                    }
+                }
 
                 if (movementBlocked && stillOverlapping) {
                     crushedThisTick = true;
@@ -145,7 +162,7 @@ public final class TentaclePlayerCollisionEvents {
 
         if (player.tickCount % 20 == 0) {
             CreateKraken.LOGGER.info(
-                    "[Create Kraken collision probe] player={} trackedTentacles={} nearbyLoadedTentacles={} totalTentacles={} nearbyOBBParts={} AABBCandidates={} SATContacts={} maxPenetration={} pos={}",
+                    "[Create Kraken collision probe] player={} trackedTentacles={} nearbyLoadedTentacles={} totalTentacles={} nearbyOBBParts={} AABBCandidates={} SATContacts={} maxPenetration={} separationPasses={} blockedPasses={} movedDistance={} actualSeparation={} remainingPenetration={} pos={}",
                     player.getGameProfile().getName(),
                     tracked.size(),
                     tentacles.size() - tracked.size(),
@@ -154,6 +171,11 @@ public final class TentaclePlayerCollisionEvents {
                     aabbCandidates,
                     satContacts,
                     deepestObservedPenetration,
+                    separationPasses,
+                    blockedSeparationPasses,
+                    player.position().distanceTo(startingPlayerPosition),
+                    totalActualSeparation,
+                    remainingPenetration,
                     player.position()
             );
         }
