@@ -327,4 +327,4 @@ Build verification: **BUILD SUCCESSFUL**, commit `2d20847d68734a6c2c69c4dccd1b9e
 
 Ship interaction still queries SubLevel block VoxelShapes and applies point impulses to the associated Sable `RigidBodyHandle`. Generic non-block physics bodies, independent kinematic children, relative-velocity response and continuous collision detection are not claimed by this step.
 
-Implementation commits: `9a5c3e955d635c67bc7590504c9267a21732653c` and `429d161d0efd6c5d4aa2b8728e82d6d66553a818`. See `TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
+Implementation commits: `9a5c3e955d635c67bc7590504c9267a21732653c` and `429d161d0efd6c5d4aa2b8728e82d6d66553a818`. Build **passed** in [GitHub Actions run #64](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548); artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548/artifacts/15338665957), ID `15338665957`. Runtime checks are still pending. See `TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
