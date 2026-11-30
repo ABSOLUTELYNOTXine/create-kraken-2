@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -25,6 +26,7 @@ import java.util.WeakHashMap;
 
 @Mixin(Entity.class)
 public abstract class EntityPlayerCollisionMixin {
+    @Unique
     private static final Map<Player, Integer> LAST_PLAYER_PROBE_TICK = new WeakHashMap<>();
 
     @Inject(method = "collectColliders", at = @At("RETURN"), cancellable = true)
