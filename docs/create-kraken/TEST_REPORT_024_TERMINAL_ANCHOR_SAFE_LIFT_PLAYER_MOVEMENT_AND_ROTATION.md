@@ -131,4 +131,4 @@ Owner runtime approval: **pending**.
 
 ## Superseded by Test Report 025
 
-The Build #124 segment-7 anchor and absolute height budget remain the height/reach basis. Its horizontal grip interpretation, no-passenger Player movement bridge and 0.36 moving-body yaw factor are superseded by the vertical support triangle, synchronized upright Player passenger anchor and 0.08 stationary-body factor documented in `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. The later Player passenger implementation is compile/package verified by Actions run #135; Minecraft runtime approval remains pending.
+The Build #124 segment-7 anchor and absolute height budget remain the height/reach basis. Its horizontal grip interpretation, no-passenger Player movement bridge and 0.36 moving-body yaw factor are superseded by the vertical support triangle, synchronized upright Player passenger anchor and 0.08 stationary-body factor documented in `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. The later Player passenger implementation is compile/package verified by Actions run #138; Minecraft runtime approval remains pending.
