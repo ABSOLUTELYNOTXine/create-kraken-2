@@ -306,3 +306,25 @@ The selected future block-break cue is `SoundEvents.WITHER_BREAK_BLOCK`, corresp
 See `TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`. Runtime approval is pending.
 
 Build verification: **BUILD SUCCESSFUL**, commit `2d20847d68734a6c2c69c4dccd1b9e127b05bc9d`, workflow [46328837118](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46328837118), artifact `15337425454`. This remains build-verified only; owner runtime approval is pending.
+
+### Step 2.6.3 — firm player collision, crush response and ship impulse
+
+- [x] increase solver convergence to ten iterations per substep;
+- [x] lower distance compliance to `0.0004` and bend compliance to `0.025`;
+- [x] increase spring-like idle muscle drive to `0.024` without changing the authored idle wave or model;
+- [x] keep player contacts out of chain-node correction;
+- [x] move players out of OBB overlap with collision-aware `MoverType.SELF` movement;
+- [x] accumulate crush time only when world collision blocks separation and overlap remains;
+- [x] apply `cramming` damage only after ten consecutive blocked-overlap ticks, then every ten ticks;
+- [x] multiply the existing debug-stick external impulse input by 3.5;
+- [x] strengthen the point impulse applied to Sable-backed Aeronautics ship SubLevels;
+- [ ] verify ordinary side contact and standing contact do not deal damage when the player can separate;
+- [ ] verify wall/floor pinning causes damage only while blocked and overlapping;
+- [ ] verify a player cannot shove or walk through the chain;
+- [ ] check that the stronger chain still bends and the tip still lags naturally;
+- [ ] verify the debug impulse remains controllable at base, middle and tip;
+- [ ] test stationary, translating and rotating Aeronautics ships in-game.
+
+Ship interaction still queries SubLevel block VoxelShapes and applies point impulses to the associated Sable `RigidBodyHandle`. Generic non-block physics bodies, independent kinematic children, relative-velocity response and continuous collision detection are not claimed by this step.
+
+Implementation commits: `9a5c3e955d635c67bc7590504c9267a21732653c` and `429d161d0efd6c5d4aa2b8728e82d6d66553a818`. See `TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
