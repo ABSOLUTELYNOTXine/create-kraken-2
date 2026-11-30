@@ -3,7 +3,6 @@ package dev.ryanhcode.createkraken.mixin;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +14,7 @@ public abstract class PlayerCapturePoseMixin {
             method = "setupAnim*",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;isPassenger()Z",
+                    target = "Lnet/minecraft/world/entity/Entity;isPassenger()Z"
             )
     )
     private boolean create_kraken$keepCapturedPlayerUpright(final Entity entity) {
