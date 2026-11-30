@@ -320,3 +320,17 @@ The selected sound is `minecraft:entity.wither.break_block`, represented by `Sou
 ### Verification
 
 The dynamic entity/ship contact code compiles and packages successfully on commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f` (workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174), artifact `15335997987`). The final right-click tool-use code is build-verified on commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e`, workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781), artifact `15336389356` (SHA-256 `d918af924e43295512101df8948dd07809b4fce9eded3b74b7ac355b2c7b6b6e`). The current stiffness and one-way player-contact tuning is recorded in `docs/create-kraken/TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`; owner runtime acceptance is still pending.
+
+
+## 16. Tentacle stiffness and one-way player contact tuning
+
+The current code is build-verified on commit `2d20847d68734a6c2c69c4dccd1b9e127b05bc9d` (GitHub Actions [46328837118](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46328837118), artifact `15337425454`). See `docs/create-kraken/TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`.
+
+Current solver tuning:
+- 4 substeps and 8 constraint iterations per game tick;
+- distance compliance `0.0005` (previously `0.0008`);
+- second-neighbour bend compliance `0.035` (previously `0.07`).
+
+Gravity, water buoyancy/damping, inverse mass gradient, procedural wave and muscle drive remain unchanged. Player contact is one-way: player OBB overlap is still detected, but the player is excluded from chain-node correction and receives a stronger bounded push. Non-player pushable entities retain their previous two-way contact response.
+
+This tuning has not yet been tested in a running Minecraft client. The next owner test is to check that the tentacle is firm against player contact, still flexes naturally under gravity and at the tip, and does not jitter at block contacts. Broader physical-object interaction remains a separate next stage, to be defined after this feel review.
