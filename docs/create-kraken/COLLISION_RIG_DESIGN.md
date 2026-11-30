@@ -43,7 +43,7 @@ Renderer и collision system не должны независимо вычисл
 
 `SegmentCollisionRig` строит общие серверно-безопасные формы для всех 42 частей, а renderer рисует те же локальные bounds относительно Pivot группы сегмента. При отображении к ним применяется та же последовательность start translation и segment rotation, что и к самой модели.
 
-Таким образом, renderer, server-side overlap queries и debug visualization используют один набор геометрии и общий `SegmentPose`. Проверки против Minecraft block collision shapes и entity AABBs реализованы; физическая реакция и запросы к Sable/SubLevels ещё не подключены.
+Таким образом, renderer, server-side overlap queries и debug visualization используют один набор геометрии и общий `SegmentPose`. Проверки против статических Minecraft block collision shapes и entity AABBs реализованы. Entity-контакты теперь корректируют мягкую цепь и прикладывают импульс к игрокам и pushable entities. Контакты с корабельными block shapes читаются из SubLevel plot storage и прикладывают импульс через соответствующий `RigidBodyHandle`. Runtime-поведение этих новых контактов ещё не проверено в Minecraft.
 
 Целевой поток данных:
 
@@ -100,7 +100,7 @@ TentacleSimulation
 
 **ATTACK_HITBOX** — включаемая поведением атакующая форма.
 
-Пока реализована только геометрия model-part boxes и её debug preview. Серверные collision queries, damage и physics response ещё не подключены.
+Реализованы геометрия 42 model-part OBB, F3+B debug preview и серверные collision queries. Физический отклик включает статические блоки, игроков/pushable entities и физические SubLevel-корабли. Damage, severing, захват и игровые атаки пока не реализованы.
 
 ## 5. Точность формы: сегмент и его дочерние формы
 
@@ -170,9 +170,9 @@ BODY_CONTACT, HURTBOX и INTERACTION_SENSOR имеют разные назнач
 - применение физических сил через `ForceTotal` и `RigidBodyHandle`;
 - создание/использование `PhysicsConstraintHandle`.
 
-Эти примеры подтверждают важность локальных/мировых координат и дают основу для изучения физической интеграции. Они сами по себе не подтверждают наличие готового публичного API для произвольного capsule-vs-SubLevel collision query.
+Эти примеры подтверждают важность локальных/мировых координат и дают основу физической интеграции. Текущий контакт с корабельной геометрией использует `ServerSubLevel.getPlot()`: локальный блок преобразуется в storage position через `getPlot().toGlobal()`, состояние читается из родительского `ServerLevel`, а collision shape переводится из SubLevel-local в world space через `logicalPose()`. Контакт прикладывает импульс к кораблю через `ForceTotal.applyImpulseAtPoint()` и `RigidBodyHandle.applyForcesAndReset()`.
 
-До реального контакта с кораблём нужно исследовать доступный API текущей версии Sable, collision pipeline SubLevel и способы регистрации/обновления внешних collision shapes. Не делать Mixin в Aeronautics только потому, что в исходниках есть похожее имя collider.
+Это не готовый универсальный collision API Sable: Kraken сам выполняет broad-phase, OBB-vs-OBB SAT и выбор контактов. Для этой стадии отдельный Mixin в Aeronautics не требуется. Явный член относительной линейной/угловой скорости корабля и continuous collision detection пока не реализованы; поведение на быстро движущемся корабле требует runtime проверки.
 
 ## 10. Следующий порядок разработки
 
@@ -221,7 +221,7 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 
 Проверенный CI build и границы реализации: `docs/create-kraken/TEST_REPORT_005_AUTHORITATIVE_HITBOX.md`.
 
-Текущий сканер только обнаруживает и сохраняет контакты. Он не разрешает проникновение, не двигает цели, не наносит урон и не прикладывает силы к кораблю.
+Текущая серверная система не ограничивается обнаружением: контакты со статическими блоками и сущностями разрешаются через коррекцию chain nodes; игроки и pushable entities получают ограниченный импульс без урона; контакты с block shapes внутри Sable SubLevel также корректируют цепь и передают импульс физическому кораблю. Damage, severing и захват не реализованы.
 
 ### Step 2.5 — мягкая физика и статический мир (код реализован, in-game review pending)
 
@@ -241,14 +241,22 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 
 Финальная сборка с серверной синхронизацией прошла: workflow [46325318272](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46325318272), code commit `c8ab91bcf344983a1e8f3d82bd8c83a5ff6d3f1d`, artifact ID `15334784503`. Полный отчёт: `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`. Runtime не подтверждён CI.
 
-**Границы текущего этапа:** физически разрешаются блоки статического Minecraft мира. Entity overlap по-прежнему собирается в contact snapshot, но не отталкивает сущности. Sable/SubLevel и движущиеся корабли пока не подключены.
+**Границы текущего этапа:** физика блоков статического мира остаётся частью XPBD chain solver. Игроки и pushable entities теперь получают импульс по точным OBB-контактам. Sable/SubLevel-корабли проходят отдельный collision pass с plot block shapes и импульсом в `RigidBodyHandle`. Важно: CI подтверждает только компиляцию и упаковку. Контакты с игроками, сущностями и кораблями ещё нужно проверить в запущенном Minecraft; relative-velocity/CCD для быстрых кораблей пока отсутствуют.
 
-### Step 2.6 — Sable/SubLevel и динамические контрагенты (не начато)
+### Step 2.6 — entity и Sable/SubLevel contacts (код реализован, runtime review pending)
 
-- исследовать доступный Sable collision pipeline и coordinate spaces;
-- подключить контакты с движущимися SubLevel/кораблями, не смешивая local/logical/world coordinates;
-- учитывать скорость и движение самого SubLevel, а не только мировую block geometry;
-- после валидации контакта переходить к физическим силам на корабль.
+- [x] использовать 42 OBB щупальца для проверок против player/pushable entity AABBs;
+- [x] корректировать соседние узлы цепи по contact normal;
+- [x] применять ограниченный импульс к игрокам и pushable entities без нанесения урона;
+- [x] искать содержащий корабельный `ServerSubLevel` по hitbox center и углам;
+- [x] получать SubLevel block shapes из plot storage через `getPlot().toGlobal()`;
+- [x] переводить SubLevel-local shapes в world-space OBB через `logicalPose()` и выполнять OBB-vs-OBB SAT;
+- [x] передавать импульс кораблю через `ForceTotal` и `RigidBodyHandle` в точке контакта;
+- [ ] проверить контакт с неподвижным, движущимся и вращающимся кораблём в Minecraft;
+- [ ] настроить устойчивость и проверить отсутствие повторного разгона/проникновения;
+- [ ] при необходимости добавить относительную линейную/угловую скорость и continuous collision detection.
+
+Build verification: commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f`, workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174). См. `TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
 
 ### Step 2.7 — масштабирование (не начато)
 
@@ -273,3 +281,10 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 ### Step 2.3.1 — vanilla debug integration
 
 The custom per-part outlines now follow Minecraft 1.21.1's own F3+B state via `EntityRenderDispatcher.shouldRenderHitBoxes()`. The K mapping and custom toggle handler are removed. F3+B continues to show the vanilla white outer AABB; the green/amber outlines are drawn alongside it. The white envelope remains the engine broad-phase/culling bounds, not the custom narrow-phase geometry.
+
+
+### Step 2.6.1 — debug stick and block-break cue
+
+`debug_stick` is registered in Tools & Utilities, has a permanent enchantment glint, and is deliberately non-damaging. A player hit is tested against the exact segment OBB ray result; the selected segment's neighbouring chain nodes receive a lateral impulse away from the player. It is a physics test tool, not a damage or attack mechanic.
+
+The selected future block-break cue is `SoundEvents.WITHER_BREAK_BLOCK`, corresponding to `minecraft:entity.wither.break_block`. `TentacleEntity.playBlockBreakSound(BlockPos)` provides the shared sound entry point. Block destruction itself is not implemented yet, so this helper is not called by gameplay in this stage.
