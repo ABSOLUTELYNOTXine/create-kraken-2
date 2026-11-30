@@ -329,3 +329,26 @@ Build verification: **BUILD SUCCESSFUL**, commit `2d20847d68734a6c2c69c4dccd1b9e
 Ship interaction still queries SubLevel block VoxelShapes and applies point impulses to the associated Sable `RigidBodyHandle`. Generic non-block physics bodies, independent kinematic children, relative-velocity response and continuous collision detection are not claimed by this step.
 
 Implementation commits: `9a5c3e955d635c67bc7590504c9267a21732653c` and `429d161d0efd6c5d4aa2b8728e82d6d66553a818`. Build **passed** in [GitHub Actions run #64](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548); artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548/artifacts/15338665957), ID `15338665957`. Runtime checks are still pending. See `TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
+
+### Step 2.6.4 — player post-tick collision and Sable world-space SubLevel discovery
+
+- [x] remove player separation/crush logic from `TentacleSimulation` entity tick;
+- [x] resolve player OBB contacts on logical-server `PlayerTickEvent.Post`, after normal player movement;
+- [x] query current player AABB against exact model-derived OBB parts and resolve the deepest penetration;
+- [x] keep player contact one-way so it cannot displace chain nodes;
+- [x] retain crush gating: blocked world separation plus persistent overlap for ten consecutive ticks before damage;
+- [x] replace `Sable.HELPER.getContaining(worldPosition)` with `Sable.HELPER.getAllIntersecting(worldBounds)` for ship broadphase discovery;
+- [x] preserve plot-storage local-block mapping, logical-pose shape conversion, exact OBB SAT, and point impulse to `RigidBodyHandle`;
+- [ ] test side contact in open space and confirm the player is consistently moved out;
+- [ ] verify the player cannot walk/sprint through the tentacle from either direction;
+- [ ] verify ordinary contact does not damage the player and wall/floor pinning does;
+- [ ] test a static Aeronautics ship and confirm the tentacle OBB is detected at multiple hull positions;
+- [ ] test moving/rotating ships and check for tunneling or excessive impulses;
+- [ ] inspect F3+B contours against the visible model and all contact cases.
+
+Why this lookup changed: Sable's `getContaining(level, worldPosition)` is a storage plot locator, not a world-space SubLevel overlap query. `getAllIntersecting(level, BoundingBox3d)` delegates to the server physics system's intersection query against actual SubLevel world bounds. Only after this broadphase returns a physical SubLevel do we map local block coordinates into plot storage.
+
+Current adapter still resolves block VoxelShapes in Sable-backed SubLevels. It does not yet resolve arbitrary Sable `ArbitraryPhysicsObject` or independent kinematic child geometry. Relative ship velocity and continuous collision detection remain unimplemented.
+
+Code HEAD: `90270e3f430619c976337f76eb97c5ee83747e11`. **BUILD SUCCESSFUL.** GitHub Actions workflow [#68](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783/artifacts/15338594964), ID `15338594964`. Artifact ZIP SHA-256: `ab00cd6708fa3f924b656d4013c964a08a58308b24f12602621527a2b62dde7f`. Mod JAR SHA-256: `ac6ee9b7fbceff225bb2ca49566b0f7bbd6bcb5dd1863f4e3858f0328d31cc31`. CI confirms compile and packaging only, not Minecraft runtime acceptance.
+See `TEST_REPORT_011_PLAYER_COLLISION_SABLE_WORLD_QUERY.md`.
