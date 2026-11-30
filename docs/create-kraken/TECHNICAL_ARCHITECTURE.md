@@ -470,4 +470,4 @@ The chosen future block-break sound is `SoundEvents.WITHER_BREAK_BLOCK` (`minecr
 
 ### Build and verification state
 
-Build passed on code commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f` with workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174) and artifact ID `15335997987`. The artifact verifies compilation and packaging only. No Minecraft runtime test was performed for entity contacts, Sable ship contacts or the debug stick. See `docs/create-kraken/TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
+Build passed on code commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e` with workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781) and artifact ID `15336389356` (SHA-256 `d918af924e43295512101df8948dd07809b4fce9eded3b74b7ac355b2c7b6b6e`). The artifact verifies compilation and packaging only. No Minecraft runtime test was performed for entity contacts, Sable ship contacts or the debug stick. See `docs/create-kraken/TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
