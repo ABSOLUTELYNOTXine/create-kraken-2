@@ -2,8 +2,8 @@
 
 Date: 2026-12-01  
 Branch: `rebuild/build104-foundation`  
-Code commit: `65cb8dac6cccc32980f44762a18586a2e801bceb`  
-GitHub Actions run: [#135](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46533756976)
+Code commit: `a908281e7d05376297970d980e51ebcbd6d7c050`  
+GitHub Actions run: [#135](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46534167089)
 
 ## 1. Owner-requested behavior
 
@@ -56,14 +56,14 @@ The final implementation uses a narrowly scoped `@Redirect` on the `Entity.isPas
 
 ## 6. Build verification
 
-**GitHub Actions run #135: SUCCESS.**
+**GitHub Actions run #138: SUCCESS.**
 
-- Run ID: `46533756976`
-- Code commit: `65cb8dac6cccc32980f44762a18586a2e801bceb`
-- Artifact ID: `15432558804`
-- Artifact ZIP SHA-256: `488e67e04331e287ffaab5234642b549c20c2ae5543c1ab56e9deafc1d501467`
-- Mod JAR SHA-256: `4743ad09675c562c33f6a4c7df6d23fb978c16cafde38c37b21a5d7f13a12b19`
-- Sources JAR SHA-256: `e31f4d72fed965e57e885bf54f7bc10a3f5d42c8a1a14877534d37f4028f2633`
+- Run ID: `46534167089`
+- Code commit: `a908281e7d05376297970d980e51ebcbd6d7c050`
+- Artifact ID: `15433103746`
+- Artifact ZIP SHA-256: `86b8b35cdfd5803652650092bf5226966ab8fbf8452e0bea6decea95f73c0e0e`
+- Mod JAR SHA-256: `af7d8cbbf91f62cf0692f819833d1d7611c8bfd13a9bd12c5370b587fb0aa4ba`
+- Sources JAR SHA-256: `87bd295f57dc458121b9f3cf8194e699916e3e42607945a63c511dac46bb36ad`
 
 The ZIP was downloaded and inspected. The Mod JAR contains `PlayerCapturePoseMixin.class`, `TentacleEntity.class`, `TentacleCaptureManager.class`, `TentacleSimulation.class`, `TentacleBrain.class` and `create_kraken.mixins.json`. The Sources JAR contains the final synchronized-lock Player pose redirect.
 
