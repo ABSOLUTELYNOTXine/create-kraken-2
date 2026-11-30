@@ -55,3 +55,10 @@ CI must confirm the new Mixin target, refmap and metadata packaging. Even after 
 Expected behavior: the player is blocked by the native collision solver rather than being moved out after clipping through the tentacle. Standing on a hitbox should set vanilla ground contact when its upper surface blocks downward movement.
 
 This report records implementation and the verification boundary; it does not claim runtime acceptance.
+
+
+### Build #84 verification
+
+GitHub Actions run [#84](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46441297116) passed for commit `02adc0cecc23b495b55ee486f545e50ba1b7e971`. Inspection of the downloaded JAR confirmed that it contains `EntityPlayerCollisionMixin.class` and `create_kraken.mixins.json`, and the Mixin configuration is registered in `neoforge.mods.toml`.
+
+The Mixin AP log states that no obfuscation data are available in this ModDevGradle compile environment and reports no obfuscation mapping for `collectColliders`. This does not establish runtime success or failure. The user's in-game test must verify that the config loads and that player movement is clipped by the virtual VoxelShapes. Artifact JAR SHA-256: `e946d64018fa8f69995049e2b88ee3da739b4d473d7dfc09b9cd95825ca00ae6`.
