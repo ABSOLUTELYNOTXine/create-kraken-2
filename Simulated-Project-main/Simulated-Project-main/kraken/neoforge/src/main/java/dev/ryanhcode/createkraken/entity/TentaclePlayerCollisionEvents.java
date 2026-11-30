@@ -38,6 +38,13 @@ public final class TentaclePlayerCollisionEvents {
         ));
 
         if (tentacles.isEmpty()) {
+            CRUSH_TICKS.remove(player);
+            if (player.tickCount % 100 == 0) {
+                CreateKraken.LOGGER.info(
+                        "[Create Kraken collision probe] PlayerTickEvent.Post received for player={} but no tracked or nearby tentacle entity was found.",
+                        player.getGameProfile().getName()
+                );
+            }
             return;
         }
 
