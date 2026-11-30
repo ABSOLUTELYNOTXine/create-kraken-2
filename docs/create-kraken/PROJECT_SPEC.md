@@ -355,7 +355,7 @@ Target-facing yaw now uses a proportional angle-following step based on the owne
 
 See `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compile/package passes; runtime approval remains pending.
 
-## 25. Vertical terminal grip and Player anchor passenger (Build #135)
+## 25. Vertical terminal grip and Player anchor passenger (Build #138)
 
 This section supersedes the Build #124 description in section 24 where it conflicts.
 
@@ -365,4 +365,4 @@ Captured Players use the existing `TentacleEntity` as an invisible passenger pos
 
 Root target-facing yaw uses the stationary Ancient Nature factor: wrapped error clamped to ±30 degrees, followed by 0.08 of that error per tick. Idle sweep remains 0.12 degrees per tick.
 
-See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. GitHub Actions run #135 passed compile/package; artifact ZIP and JAR hashes are recorded in the report. Minecraft runtime acceptance remains pending.
+See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. GitHub Actions run #138 passed compile/package; artifact ZIP and JAR hashes are recorded in the report. Minecraft runtime acceptance remains pending.
