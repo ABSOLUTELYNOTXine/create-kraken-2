@@ -178,7 +178,7 @@ This section supersedes the provisional lift rule and yaw description in section
 
 Exact formula, code files, build hashes and owner test matrix: `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compiles and packages successfully; Minecraft runtime behavior remains pending.
 
-## 16. Build #135 — vertical support grip and upright Player passenger transport
+## 16. Build #138 — vertical support grip and upright Player passenger transport
 
 This section supersedes the Build #124 attachment description in section 15 and older descriptions that explicitly prohibited passenger mounting.
 
@@ -190,4 +190,4 @@ The Player remains visually upright: the client pose Mixin redirects the passeng
 
 The root uses the Ancient Nature stationary follow factor (0.08) with a ±30-degree wrapped error cap; idle sweep remains 0.12 degrees per tick. Yaw stays locked while the target is wrapped, lifted, held or released.
 
-Build #135 compile/package verification passed. Runtime acceptance is still pending. See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
+Build #138 compile/package verification passed. Runtime acceptance is still pending. See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
