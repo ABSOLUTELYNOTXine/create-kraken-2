@@ -25,7 +25,8 @@ public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 12;
     private static final int WRAP_DURATION_TICKS = 30;
     private static final int LIFT_DURATION_TICKS = 24;
-    private static final double MAX_LIFT_HEIGHT = 10.0;
+    private static final double SMALL_TENTACLE_MAX_TARGET_HEIGHT = 10.0;
+    private static final double PRE_WRAP_REACH_SAFETY_FACTOR = 0.95;
     private static final int SENSE_INTERVAL_TICKS = 2;
     private static final int MAX_TARGET_MEMORY_TICKS = 35;
     private static final int BLOCKED_RETRY_TICKS = 10;
@@ -55,6 +56,7 @@ public final class TentacleBrain {
     private long capturePhaseStartTick;
     private long holdDurationTicks;
     private Vec3 captureStartPosition;
+    private Vec3 liftedTargetPosition;
     private Vec3 throwDirection = new Vec3(1.0, 0.0, 0.0);
     private double liftHeight;
     private double backSwingDistance;
@@ -161,12 +163,23 @@ public final class TentacleBrain {
 
     public AABB captureBounds() {
         if (this.state == State.RECOVERING) return this.releaseWrapBounds;
-        if (this.state == State.WRAPPING || this.state == State.LIFTING
-                || this.state == State.HOLDING || this.state == State.WINDUP
-                || this.state == State.THROWING) {
-            return this.target == null ? null : this.target.getBoundingBox();
+        if (this.state != State.WRAPPING && this.state != State.LIFTING
+                && this.state != State.HOLDING && this.state != State.WINDUP
+                && this.state != State.THROWING) {
+            return null;
         }
-        return null;
+        if (this.target == null) {
+            return null;
+        }
+
+        final AABB bounds = this.target.getBoundingBox();
+        final long age = Math.max(0L, this.target.level().getGameTime() - this.capturePhaseStartTick);
+        final double liftOffset = switch (this.state) {
+            case LIFTING -> this.liftHeight * smoothStep(age / (double) LIFT_DURATION_TICKS);
+            case HOLDING, WINDUP, THROWING -> this.liftHeight;
+            default -> 0.0;
+        };
+        return liftOffset > 0.0 ? bounds.move(0.0, liftOffset, 0.0) : bounds;
     }
 
     public double wrapProgress(final long gameTime) {
@@ -240,10 +253,26 @@ public final class TentacleBrain {
             outward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
         }
         this.throwDirection = outward.normalize();
-        this.liftHeight = Math.min(
-                MAX_LIFT_HEIGHT,
-                tentacle.simulation().maximumReach() * 0.65
+        final double modelScaleFactor = tentacle.getModelScale() / 0.5;
+        final double maximumFootHeight = SMALL_TENTACLE_MAX_TARGET_HEIGHT * modelScaleFactor;
+        final double safeReach = tentacle.simulation().maximumReachBeforeTerminalWrap()
+                * PRE_WRAP_REACH_SAFETY_FACTOR;
+        final AABB targetBounds = this.target.getBoundingBox();
+        final Vec3 targetCenter = targetBounds.getCenter();
+        final double horizontalDistance = Math.hypot(
+                targetCenter.x - tentacle.getX(),
+                targetCenter.z - tentacle.getZ()
         );
+        final double maximumCenterHeight = Math.sqrt(Math.max(
+                0.0,
+                safeReach * safeReach - horizontalDistance * horizontalDistance
+        ));
+        final double maximumFootY = tentacle.getY() + Math.min(
+                maximumFootHeight,
+                maximumCenterHeight - this.target.getBbHeight() * 0.5
+        );
+        this.liftHeight = Math.max(0.0, maximumFootY - this.target.getY());
+        this.liftedTargetPosition = null;
         this.backSwingDistance = Math.max(1.2, averageLinkLength(tentacle) * 0.75);
 
         this.state = State.WRAPPING;
@@ -272,15 +301,14 @@ public final class TentacleBrain {
             if (!this.isValidCaptureTarget(tentacle)) {
                 this.finishCaptureSequence(tentacle, false);
             } else {
-                final double progress = smoothStep(
-                        (gameTime - this.capturePhaseStartTick) / (double) LIFT_DURATION_TICKS
-                );
+                final Vec3 attachmentPosition = this.getTerminalAttachmentFeetPosition(tentacle);
                 TentacleCaptureManager.setDesiredPosition(
                         this.target,
                         tentacle,
-                        this.captureStartPosition.add(0.0, this.liftHeight * progress, 0.0)
+                        attachmentPosition
                 );
                 if (gameTime - this.capturePhaseStartTick >= LIFT_DURATION_TICKS) {
+                    this.liftedTargetPosition = attachmentPosition;
                     this.state = State.HOLDING;
                     this.capturePhaseStartTick = gameTime;
                 }
@@ -289,10 +317,11 @@ public final class TentacleBrain {
             if (!this.isValidCaptureTarget(tentacle)) {
                 this.finishCaptureSequence(tentacle, false);
             } else {
+                this.liftedTargetPosition = this.getTerminalAttachmentFeetPosition(tentacle);
                 TentacleCaptureManager.setDesiredPosition(
                         this.target,
                         tentacle,
-                        this.captureStartPosition.add(0.0, this.liftHeight, 0.0)
+                        this.liftedTargetPosition
                 );
                 if (gameTime - this.capturePhaseStartTick >= this.holdDurationTicks) {
                     this.state = State.WINDUP;
@@ -304,7 +333,9 @@ public final class TentacleBrain {
                 this.finishCaptureSequence(tentacle, false);
             } else {
                 final double progress = smoothStep((gameTime - this.capturePhaseStartTick) / 8.0);
-                final Vec3 lifted = this.captureStartPosition.add(0.0, this.liftHeight, 0.0);
+                final Vec3 lifted = this.liftedTargetPosition == null
+                        ? this.target.position()
+                        : this.liftedTargetPosition;
                 TentacleCaptureManager.setDesiredPosition(
                         this.target,
                         tentacle,
@@ -320,7 +351,9 @@ public final class TentacleBrain {
                 this.finishCaptureSequence(tentacle, false);
             } else {
                 final double progress = smoothStep((gameTime - this.capturePhaseStartTick) / 10.0);
-                final Vec3 lifted = this.captureStartPosition.add(0.0, this.liftHeight, 0.0);
+                final Vec3 lifted = this.liftedTargetPosition == null
+                        ? this.target.position()
+                        : this.liftedTargetPosition;
                 final double forwardTravel = -this.backSwingDistance
                         + (this.backSwingDistance + 0.65) * progress;
                 TentacleCaptureManager.setDesiredPosition(
@@ -350,6 +383,14 @@ public final class TentacleBrain {
         return tip;
     }
 
+    private Vec3 getTerminalAttachmentFeetPosition(final TentacleEntity tentacle) {
+        final Vec3 attachmentCenter = tentacle.simulation().getTerminalAttachmentWorldPosition(
+                tentacle,
+                this.target.getBoundingBox()
+        );
+        return attachmentCenter.add(0.0, -this.target.getBbHeight() * 0.5, 0.0);
+    }
+
     private boolean isValidCaptureTarget(final TentacleEntity tentacle) {
         return this.target != null && this.target.isAlive() && !this.target.isRemoved()
                 && this.target.level() == tentacle.level();
@@ -362,6 +403,7 @@ public final class TentacleBrain {
         this.captureClaimed = false;
         this.releaseWrapBounds = null;
         this.captureStartPosition = null;
+        this.liftedTargetPosition = null;
         this.throwDirection = new Vec3(1.0, 0.0, 0.0);
         this.liftHeight = 0.0;
         this.backSwingDistance = 0.0;
