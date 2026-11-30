@@ -191,3 +191,18 @@ At the end of the 18-tick wrap, the simulation saves its current chain pose. The
 The player sequence remains: lift 12 ticks, hold 4–8 ticks, wind-up 10 ticks, forward snap 6 ticks, sustained 20-tick launch at 1.25 horizontal velocity with 0.98 drag and gravity 0.08, then 16-tick recovery. Actual throw distance remains dependent on block collision.
 
 Build #107 is compile/package verified only. The actual triangular enclosure and whole-arm motion still require owner testing in Minecraft. See `TEST_REPORT_024_THREE_LINK_TRIANGULAR_GRIP_AND_WHOLE_ARM_SWING.md`.
+
+## 16. Player passenger anchoring and strict triangular grip
+
+Build #110 adds a Player-only passenger attachment during capture and throw. This addresses the difference between a Mob's server AI movement and a Player's client/server movement packet path. Mobs keep their existing movement controller.
+
+At grip contact, CaptureData is registered and the Player becomes a passenger of the TentacleEntity. The tentacle's synced chain-state carries the desired player position. The server's positionRider callback moves the player using Entity.move; the client callback applies the synchronized rider position. This should keep the player with the moving grip while retaining ordinary world-block collision. At throw completion or cancellation, the player is dismounted and normal controls return.
+
+The terminal three links make the triangular grip:
+- segment_07 (owner link 3) anchors first;
+- segment_08 (owner link 2) folds around one side;
+- segment_9_tip (owner link 1) closes the other side.
+
+Per-link angles are calculated from the three real rest lengths and close at 360 degrees. Terminal bend constraints are softened during wrapping, while distance constraints preserve link lengths.
+
+Build #110 is compile/package verified only. In-game player lifting, synchronized passenger position, exact visual closure, Mob regression, dismount and collision behavior remain pending. See TEST_REPORT_025_PLAYER_PASSENGER_FIX_AND_CLOSED_TRIANGLE.md.

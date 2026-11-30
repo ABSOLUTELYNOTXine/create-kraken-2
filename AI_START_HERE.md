@@ -772,3 +772,17 @@ The offset is distributed quadratically over proximal nodes 1–6, leaving node 
 The 20-tick server launch from Build #106 is retained: horizontal speed 1.25, drag 0.98 and gravity 0.08, yielding about 20.8 blocks of unblocked horizontal travel. See `TEST_REPORT_024_THREE_LINK_TRIANGULAR_GRIP_AND_WHOLE_ARM_SWING.md`.
 
 Build #107 passed CI compile/package verification; owner runtime approval is still pending.
+
+## 42. Player lift fix and strict terminal triangle — Build #110
+
+The owner reported that Mob capture/lift worked but Player capture did not. The earlier implementation replaced the Entity.move argument, but that did not make the server authoritative across the Player's client movement packet path. Build #110 adds a Player-only passenger anchor:
+
+- A Player is mounted on the TentacleEntity during capture and the 20-tick throw window. Mob capture remains on the previous server-side movement path.
+- CaptureData is installed before startRiding.
+- The desired player position is synchronized through the tentacle's existing chain-state CompoundTag.
+- Server positionRider moves the player with Entity.move toward the manager's desired position; vanilla collision clipping remains active.
+- Client positionRider uses the synchronized rider position. The player is dismounted when the throw ends, on cancellation, or when the tentacle is removed.
+
+The terminal three links are indices 7–9: segment_07 anchors first; segment_08 and segment_9_tip close around the player. Their individual rest lengths define three distinct chord-angle increments that sum to 360 degrees, so the final node closes back at the first. Bend constraints on those terminal links are softened during wrapping, while distance constraints preserve each link length. The remaining seven links are still the support arm.
+
+Build #110 compile/package success: [Actions run 46491357396](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46491357396), artifact ID 15412946398. JAR SHA-256: 7dab3e6a0f0286dbe2c5421632b8633238fda96631c4d2f75971e517ef231927. Runtime verification is pending. See TEST_REPORT_025_PLAYER_PASSENGER_FIX_AND_CLOSED_TRIANGLE.md.

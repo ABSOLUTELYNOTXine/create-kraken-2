@@ -81,3 +81,8 @@ The ZIP and both JARs were inspected. Compiled classes include `TentacleSimulati
 6. collision clipping, network synchronization, control restoration, recovery and settling are correct.
 
 No slam, damage, block-breaking escape, severing or detached ragdoll is added.
+
+
+## Superseded by Build #110
+
+Build #110 replaces the old Player Entity.move-only capture path with Player-only passenger anchoring and replaces the approximate terminal loop with a closed triangle using the individual rest length of each of the three terminal links. Mobs retain their previous movement path. See TEST_REPORT_025_PLAYER_PASSENGER_FIX_AND_CLOSED_TRIANGLE.md and [Actions #110](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46491357396).

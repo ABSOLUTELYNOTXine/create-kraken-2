@@ -838,3 +838,13 @@ The proximal chain (indices 0–6) now receives a shared world-space pose offset
 The pose timeline is lift 12 ticks, hold 4–8, back-swing 10, forward snap 6, recovery 16. The sustained 20-tick server launch from Build #106 remains active. See `TEST_REPORT_024_THREE_LINK_TRIANGULAR_GRIP_AND_WHOLE_ARM_SWING.md`.
 
 This code passed Build #107 compile/package verification but has not yet received owner runtime approval.
+
+## 43. Player-specific capture anchoring and strict triangular grip
+
+Build #110 changes only the Player transport path. Mobs continue to use the pre-existing desired-position movement path. A captured Player becomes a passenger of the TentacleEntity for the grip and 20-tick throw period. The manager supplies a desired world position. Server-side positionRider moves the Player through Entity.move, so normal world collision clipping still applies. The desired position is synchronized through the tentacle's existing chain-state CompoundTag and is applied by the client-side passenger callback. The player is dismounted on release, completed throw, capture cancellation or tentacle removal.
+
+This is intended to resolve the difference between Mob AI movement and Player client/server movement packets. It is code-path reasoning, not a claim of runtime success until the owner tests it.
+
+The final three links are model indices 7–9: segment_07 is the anchor side, segment_08 and segment_9_tip close the other sides. Their individual rest lengths define the natural radius and per-link chord-angle increments; the three angles close at 360 degrees. Terminal bend constraints are softened during wrapping, while distance constraints keep the link lengths. The proximal seven links remain the supporting arm.
+
+Build #110 compile/package success is recorded in TEST_REPORT_025_PLAYER_PASSENGER_FIX_AND_CLOSED_TRIANGLE.md. Minecraft runtime acceptance is still pending.
