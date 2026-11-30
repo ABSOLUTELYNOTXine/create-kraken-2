@@ -608,3 +608,10 @@ Each part's world AABB is converted to a VoxelShape. The ordinary vanilla moveme
 The authored 42 OBB rig remains the source geometry, and the Sable ship contact path is unaffected. The player collider is an axis-aligned enclosing box for each OBB, since the vanilla VoxelShape movement API is axis-aligned. This intentionally trades some tightness around rotated parts for predictable block-like movement. These shapes are virtual and do not alter world block states.
 
 The old `TentaclePlayerCollisionEvents` post-tick push handler and its registration are removed. Runtime diagnostic marker: `[Create Kraken player collision shapes]`. Full behavior and test checklist: `TEST_REPORT_014_BLOCKLIKE_PLAYER_COLLIDERS.md`.
+
+
+## 28. Build #84 packaging verification
+
+GitHub Actions build #84 passed on code commit `02adc0cecc23b495b55ee486f545e50ba1b7e971`. The produced JAR contains `EntityPlayerCollisionMixin.class` and `create_kraken.mixins.json`; the config is registered in `neoforge.mods.toml`. The previous post-tick push event class and registration are removed.
+
+The Mixin AP reports that this standard ModDevGradle compile has no obfuscation mapping data for `collectColliders`. This is a compile-time mapping diagnostic, not proof that runtime injection works or fails. Only an actual Minecraft launch and movement test can settle that. Keep the test status separate from CI build success.
