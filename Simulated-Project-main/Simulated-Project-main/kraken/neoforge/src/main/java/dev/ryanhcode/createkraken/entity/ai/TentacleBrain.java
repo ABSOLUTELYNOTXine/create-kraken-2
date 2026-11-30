@@ -2,6 +2,7 @@ package dev.ryanhcode.createkraken.entity.ai;
 
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.TentacleSimulation;
+import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
