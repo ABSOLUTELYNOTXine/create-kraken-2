@@ -23,15 +23,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class TentacleEntity extends Entity {
-    private static final float TARGET_BASE_TURN_SPEED = 1.2F;
+    private static final float TARGET_YAW_FOLLOW_FACTOR = 0.36F;
+    private static final float MAX_TARGET_YAW_STEP = 30.0F;
     private static final float SEARCH_BASE_TURN_SPEED = 0.12F;
-    private static final float BASE_YAW_RESPONSE = 0.14F;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation;
     private final float modelScale;
     private final TentacleBrain brain = new TentacleBrain();
-    private float baseYawVelocity;
     private AABB renderCullingBounds;
     private UUID krakenOwnerId;
     private int mountIndex = -1;
@@ -79,39 +78,28 @@ public final class TentacleEntity extends Entity {
         if (state == TentacleBrain.State.WRAPPING || state == TentacleBrain.State.LIFTING
                 || state == TentacleBrain.State.HOLDING || state == TentacleBrain.State.WINDUP
                 || state == TentacleBrain.State.THROWING || state == TentacleBrain.State.RECOVERING) {
-            this.baseYawVelocity = 0.0F;
             return;
         }
 
         final float currentYaw = this.getYRot();
         final var target = this.brain.target();
-        final float desiredYawVelocity;
         if (target == null || !target.isAlive() || target.isRemoved()) {
-            desiredYawVelocity = SEARCH_BASE_TURN_SPEED;
-        } else {
-            final Vec3 direction = target.getBoundingBox().getCenter().subtract(this.position());
-            if (direction.horizontalDistanceSqr() <= 1.0E-6) {
-                this.baseYawVelocity = 0.0F;
-                return;
-            }
-            final float targetYaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
-            final float yawError = Mth.wrapDegrees(targetYaw - currentYaw);
-            desiredYawVelocity = Mth.clamp(
-                    yawError * 0.045F,
-                    -TARGET_BASE_TURN_SPEED,
-                    TARGET_BASE_TURN_SPEED
-            );
+            this.setYRot(currentYaw + SEARCH_BASE_TURN_SPEED);
+            return;
         }
 
-        this.baseYawVelocity = Mth.lerp(
-                BASE_YAW_RESPONSE,
-                this.baseYawVelocity,
-                desiredYawVelocity
-        );
-        if (Math.abs(desiredYawVelocity) < 0.015F && Math.abs(this.baseYawVelocity) < 0.025F) {
-            this.baseYawVelocity = 0.0F;
+        final Vec3 direction = target.getBoundingBox().getCenter().subtract(this.position());
+        if (direction.horizontalDistanceSqr() <= 1.0E-6) {
+            return;
         }
-        this.setYRot(currentYaw + this.baseYawVelocity);
+
+        final float targetYaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
+        final float yawDifference = Mth.clamp(
+                Mth.wrapDegrees(targetYaw - currentYaw),
+                -MAX_TARGET_YAW_STEP,
+                MAX_TARGET_YAW_STEP
+        );
+        this.setYRot(currentYaw + yawDifference * TARGET_YAW_FOLLOW_FACTOR);
     }
 
     @Override
