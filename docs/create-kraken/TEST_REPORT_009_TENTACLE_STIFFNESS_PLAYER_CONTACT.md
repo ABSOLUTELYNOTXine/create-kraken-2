@@ -52,9 +52,15 @@ No new physical-object interaction behavior was added in this pass. The existing
 
 ## Build and runtime status
 
-This report documents the source changes. The corresponding GitHub Actions build must be checked separately; this report does not claim in-game acceptance.
+**BUILD SUCCESSFUL** on code commit `2d20847d68734a6c2c69c4dccd1b9e127b05bc9d`.
 
-The CI build does not launch Minecraft. The owner must test:
+- GitHub Actions run: [46328837118](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46328837118)
+- Task: `:kraken:neoforge:build`
+- Artifact ID: `15337425454`
+- [Download JAR artifact](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46328837118/artifacts/15337425454)
+- SHA-256: `860a71bd211242738d0d9c907594ed0c78802981c80901f912afcf2a28cf2344`
+
+This confirms compilation and packaging only. CI does not launch Minecraft and does not confirm the new physical feel. The owner must test:
 1. Walk into the base, middle and tip repeatedly; verify the player is pushed away and the tentacle does not yield to the player.
 2. Observe natural sag under gravity and compare the amount of bending to the previous build.
 3. Check that the tip still has delayed, organic movement rather than following as a rigid rod.
