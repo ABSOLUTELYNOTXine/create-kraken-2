@@ -25,8 +25,7 @@ public final class TentacleSimulation {
     private static final double DISTANCE_COMPLIANCE = 0.0004;
     private static final double BEND_COMPLIANCE = 0.025;
     private static final double IDLE_MUSCLE_STRENGTH = 0.024;
-    private static final double TARGET_MUSCLE_STRENGTH = 0.018;
-    private static final double MAX_TARGET_STEERING_ERROR = 12.0;
+    private static final double TARGET_MUSCLE_STRENGTH = 0.075;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
@@ -111,8 +110,9 @@ public final class TentacleSimulation {
                     .rotationY((float) Math.toRadians(entity.getYRot()));
             final Vec3 localTarget = rotate(desiredTipPosition.subtract(entity.position()), worldToLocal);
             final Vec3 error = localTarget.subtract(this.positions[SEGMENT_COUNT]);
-            targetSteeringError = error.length() > MAX_TARGET_STEERING_ERROR
-                    ? error.normalize().scale(MAX_TARGET_STEERING_ERROR)
+            final double maxSteeringError = maximumReach() * 0.55;
+            targetSteeringError = error.length() > maxSteeringError
+                    ? error.normalize().scale(maxSteeringError)
                     : error;
         }
 
@@ -132,7 +132,10 @@ public final class TentacleSimulation {
             final double zWave = Math.cos(time * 0.63 - i * 0.35 + phase * 1.17) * 0.9 * weightSquared;
             final Vec3 proceduralTarget = REST_NODES[i].add(xWave, 0.0, zWave);
             final Vec3 muscleAcceleration = proceduralTarget.subtract(current).scale(IDLE_MUSCLE_STRENGTH);
-            final Vec3 targetAcceleration = targetSteeringError.scale(weightSquared * TARGET_MUSCLE_STRENGTH);
+            final double targetInfluence = weight * (0.35 + 0.65 * weight);
+            final Vec3 targetAcceleration = targetSteeringError.scale(
+                    targetInfluence * TARGET_MUSCLE_STRENGTH
+            );
             final Vec3 environmentalAcceleration = new Vec3(0.0, -GRAVITY * gravityScale, 0.0);
             final Vec3 acceleration = environmentalAcceleration.add(muscleAcceleration).add(targetAcceleration);
 
