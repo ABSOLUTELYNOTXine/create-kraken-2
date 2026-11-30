@@ -10,6 +10,9 @@ authors = "${mod_author}"
 credits = "${credits}"
 description = '''${description}'''
 
+[[mixins]]
+config = "create_kraken.mixins.json"
+
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
 type = "required"
