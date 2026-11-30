@@ -256,7 +256,7 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 - [ ] настроить устойчивость и проверить отсутствие повторного разгона/проникновения;
 - [ ] при необходимости добавить относительную линейную/угловую скорость и continuous collision detection.
 
-Build verification: commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f`, workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174). См. `TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
+Build verification: commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e`, workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781), artifact `15336389356`. См. `TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
 
 ### Step 2.7 — масштабирование (не начато)
 
