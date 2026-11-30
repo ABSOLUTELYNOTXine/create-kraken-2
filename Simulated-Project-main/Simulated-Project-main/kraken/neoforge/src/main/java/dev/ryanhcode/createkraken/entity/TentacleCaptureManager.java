@@ -25,6 +25,15 @@ public final class TentacleCaptureManager {
             return existing.holder() == holder;
         }
         CAPTURED.put(target, new CaptureData(holder, target.position()));
+        if (target instanceof Player player) {
+            holder.setCapturePassengerAnchor(target.position());
+            holder.setCapturePassengerLocked(true);
+            if (!player.startRiding(holder, true)) {
+                holder.setCapturePassengerLocked(false);
+                CAPTURED.remove(target);
+                return false;
+            }
+        }
         target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
         return true;
@@ -38,6 +47,9 @@ public final class TentacleCaptureManager {
         final CaptureData data = getCaptureData(target);
         if (data != null && data.holder() == holder && desiredPosition != null) {
             data.desiredPosition = desiredPosition;
+            if (target instanceof Player) {
+                holder.setCapturePassengerAnchor(desiredPosition);
+            }
         }
     }
 
@@ -89,6 +101,10 @@ public final class TentacleCaptureManager {
             return;
         }
         CAPTURED.remove(target);
+        if (target instanceof Player player && player.getVehicle() == holder) {
+            holder.setCapturePassengerLocked(false);
+            player.stopRiding();
+        }
         if (target.isAlive() && !target.isRemoved()) {
             target.setDeltaMovement(velocity);
             target.hurtMarked = true;
@@ -100,12 +116,16 @@ public final class TentacleCaptureManager {
         if (holder == null) {
             return;
         }
+        holder.setCapturePassengerLocked(false);
         final Iterator<Map.Entry<LivingEntity, CaptureData>> iterator = CAPTURED.entrySet().iterator();
         while (iterator.hasNext()) {
             final Map.Entry<LivingEntity, CaptureData> entry = iterator.next();
             if (entry.getValue().holder() == holder) {
                 final LivingEntity target = entry.getKey();
                 iterator.remove();
+                if (target instanceof Player player && player.getVehicle() == holder) {
+                    player.stopRiding();
+                }
                 if (target != null && target.isAlive() && !target.isRemoved()) {
                     target.setDeltaMovement(Vec3.ZERO);
                     target.hurtMarked = true;
