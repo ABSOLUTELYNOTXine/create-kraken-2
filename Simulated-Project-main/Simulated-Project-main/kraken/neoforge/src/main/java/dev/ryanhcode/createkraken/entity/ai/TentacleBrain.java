@@ -60,6 +60,7 @@ public final class TentacleBrain {
     private Vec3 throwDirection = new Vec3(1.0, 0.0, 0.0);
     private double liftHeight;
     private double backSwingDistance;
+    private AABB captureWrapStartBounds;
     private AABB releaseWrapBounds;
     private boolean captureClaimed;
 
@@ -172,7 +173,9 @@ public final class TentacleBrain {
             return null;
         }
 
-        final AABB bounds = this.target.getBoundingBox();
+        final AABB bounds = this.captureWrapStartBounds == null
+                ? this.target.getBoundingBox()
+                : this.captureWrapStartBounds;
         final long age = Math.max(0L, this.target.level().getGameTime() - this.capturePhaseStartTick);
         final double liftOffset = switch (this.state) {
             case LIFTING -> this.liftHeight * smoothStep(age / (double) LIFT_DURATION_TICKS);
@@ -246,6 +249,7 @@ public final class TentacleBrain {
 
         this.captureClaimed = true;
         this.captureStartPosition = this.target.position();
+        this.captureWrapStartBounds = this.target.getBoundingBox();
         Vec3 outward = this.target.getBoundingBox().getCenter().subtract(tentacle.position());
         outward = new Vec3(outward.x, 0.0, outward.z);
         if (outward.lengthSqr() < 1.0E-6) {
@@ -384,9 +388,10 @@ public final class TentacleBrain {
     }
 
     private Vec3 getTerminalAttachmentFeetPosition(final TentacleEntity tentacle) {
+        final AABB anchorBounds = this.captureBounds();
         final Vec3 attachmentCenter = tentacle.simulation().getTerminalAttachmentWorldPosition(
                 tentacle,
-                this.target.getBoundingBox()
+                anchorBounds == null ? this.target.getBoundingBox() : anchorBounds
         );
         return attachmentCenter.add(0.0, -this.target.getBbHeight() * 0.5, 0.0);
     }
@@ -404,6 +409,7 @@ public final class TentacleBrain {
         this.releaseWrapBounds = null;
         this.captureStartPosition = null;
         this.liftedTargetPosition = null;
+        this.captureWrapStartBounds = null;
         this.throwDirection = new Vec3(1.0, 0.0, 0.0);
         this.liftHeight = 0.0;
         this.backSwingDistance = 0.0;
