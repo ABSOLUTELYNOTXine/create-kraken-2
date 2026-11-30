@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import com.google.common.collect.Sets;
+import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.createmod.catnip.data.WorldAttached;
@@ -9,10 +10,13 @@ import net.minecraft.world.level.Level;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public final class TentaclePhysicsHandler {
     private static final WorldAttached<Set<TentacleEntity>> TENTACLES =
             new WorldAttached<>(level -> Sets.newIdentityHashSet());
+    private static final Map<Level, Long> LAST_PHYSICS_PROBE_TIME = new WeakHashMap<>();
 
     private TentaclePhysicsHandler() {
     }
@@ -32,6 +36,17 @@ public final class TentaclePhysicsHandler {
     public static void physicsTick(final SubLevelPhysicsSystem physicsSystem, final double timeStep) {
         final Level level = physicsSystem.getLevel();
         final Collection<TentacleEntity> tentacles = List.copyOf(TENTACLES.get(level));
+        final long gameTime = level.getGameTime();
+
+        if (gameTime % 20L == 0L && LAST_PHYSICS_PROBE_TIME.getOrDefault(level, Long.MIN_VALUE) != gameTime) {
+            LAST_PHYSICS_PROBE_TIME.put(level, gameTime);
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken Sable probe] dimension={} trackedTentacles={} substepSeconds={}",
+                    level.dimension().location(),
+                    tentacles.size(),
+                    timeStep
+            );
+        }
 
         for (final TentacleEntity tentacle : tentacles) {
             if (tentacle.isRemoved() || !tentacle.isAlive()) {
