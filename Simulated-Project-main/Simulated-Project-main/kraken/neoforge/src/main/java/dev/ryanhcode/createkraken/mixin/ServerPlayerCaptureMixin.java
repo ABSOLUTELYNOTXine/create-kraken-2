@@ -14,7 +14,7 @@ public abstract class ServerPlayerCaptureMixin {
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
     private void create_kraken$moveCapturedPlayer(final CallbackInfo ci) {
         final ServerPlayer player = (ServerPlayer) (Object) this;
-        if (player.isAlive() && TentacleCaptureManager.isCaptured(player)) {
+        if (player.isAlive() && !player.isPassenger() && TentacleCaptureManager.isCaptured(player)) {
             player.move(MoverType.PLAYER, Vec3.ZERO);
         }
     }
