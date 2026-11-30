@@ -283,4 +283,40 @@ The current physics stage is implemented in code on the working branch:
 
 The final soft-chain solver and server synchronization are build-verified on code commit `c8ab91bcf344983a1e8f3d82bd8c83a5ff6d3f1d` (workflow [46325318272](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46325318272), artifact ID `15334784503`). The build and runtime boundary are recorded in `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`. CI did not launch Minecraft; the new physical feel, block contacts, water response, multiplayer sync, and chunk persistence still require owner runtime testing.
 
-**Do not treat as complete physics integration yet:** this stage resolves static Minecraft block collision only. Contact with other entities is currently detection-only. Sable/SubLevel/ship collision is the next distinct integration stage after in-game tests confirm that the chain remains flexible and stable.
+The static-block physics stage is now extended by the dynamic-contact stage described in Section 15. Those additions are build-verified but not yet owner-tested in Minecraft.
+
+
+## 15. Dynamic contacts, Sable ships and debug impulse tool
+
+The latest code extends the same 42-part OBB rig and soft XPBD chain. It does not replace the solver or create rigid Minecraft entities for individual segments.
+
+### Player and regular entity contacts
+
+- The server performs OBB-vs-AABB SAT checks between all 42 segment parts and nearby players/pushable entities.
+- Contact corrections are applied to the same adjacent nodes used by the soft chain solver.
+- Players and pushable entities receive one bounded push response per simulation tick.
+- No damage is applied by contact.
+
+### Aeronautics / Sable physical ships
+
+- Active tentacles are tracked server-side per world by `TentaclePhysicsHandler`.
+- The handler subscribes to Sable physics ticks.
+- Candidate ServerSubLevels are found from each OBB center/corners.
+- Sable block geometry is retrieved from plot storage through `getPlot().toGlobal()`, not by pretending ServerSubLevel is a BlockGetter.
+- Plot block VoxelShapes are transformed through `logicalPose()` into world-space OBBs and tested against tentacle OBBs.
+- Contact corrections are applied to the chain; ship impulses are passed through `ForceTotal` and the matching `RigidBodyHandle`.
+- No Aeronautics or Simulated source files were modified.
+
+Known boundaries: the ship pass tests current logical pose/current overlap; explicit relative linear/angular ship velocity and continuous collision detection are not implemented. Fast ship motion may tunnel. Only plot block VoxelShapes are queried, not separate moving non-block bodies or kinematic children.
+
+### Debug stick
+
+`debug_stick` is added to Tools & Utilities and always displays an enchantment glint. Right-click performs a raycast against the 42 exact segment OBBs, selects the nearest hit within six blocks, and applies a lateral impulse to the struck segment's neighbouring chain nodes. The item does not intercept normal attack input and cannot damage the tentacle.
+
+### Block-break sound
+
+The selected sound is `minecraft:entity.wither.break_block`, represented by `SoundEvents.WITHER_BREAK_BLOCK`. `TentacleEntity.playBlockBreakSound(BlockPos)` is the shared entry point. Actual block breaking is not implemented yet, so this method is not called during gameplay.
+
+### Verification
+
+The dynamic entity/ship contact code compiles and packages successfully on commit `33d2d6d368e2df2b427d4f7f1dbd745f7fbd9c0f` (workflow [46327214174](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327214174), artifact `15335997987`). The separate right-click tool-use code is currently being build-verified on commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e`, workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781). Do not claim in-game acceptance until the owner tests player contact, regular entities, ship movement/rotation and the debug stick. See `docs/create-kraken/TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
