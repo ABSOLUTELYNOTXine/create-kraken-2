@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
+import dev.ryanhcode.createkraken.entity.ai.TentacleBrain;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,11 +18,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public final class TentacleEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation = new TentacleSimulation();
+    private final TentacleBrain brain = new TentacleBrain();
+    private UUID krakenOwnerId;
+    private int mountIndex = -1;
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
             new SegmentCollisionRig.CollisionSnapshot(java.util.List.of(), java.util.List.of(), java.util.List.of());
 
@@ -45,7 +50,7 @@ public final class TentacleEntity extends Entity {
             this.simulation.readSyncState(this.entityData.get(CHAIN_STATE));
         } else {
             TentaclePhysicsHandler.track(this);
-            this.simulation.tick(this);
+            this.simulation.tick(this, this.brain.desiredTipPosition(this));
             this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }
@@ -54,6 +59,10 @@ public final class TentacleEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(final CompoundTag tag) {
         tag.put("TentacleChain", this.simulation.writeSyncState());
+        if (this.krakenOwnerId != null) {
+            tag.putUUID("KrakenOwner", this.krakenOwnerId);
+        }
+        tag.putInt("KrakenMount", this.mountIndex);
     }
 
     @Override
@@ -61,6 +70,8 @@ public final class TentacleEntity extends Entity {
         if (tag.contains("TentacleChain")) {
             this.simulation.readSyncState(tag.getCompound("TentacleChain"));
         }
+        this.krakenOwnerId = tag.hasUUID("KrakenOwner") ? tag.getUUID("KrakenOwner") : null;
+        this.mountIndex = tag.contains("KrakenMount") ? tag.getInt("KrakenMount") : -1;
     }
 
     @Override
@@ -122,6 +133,31 @@ public final class TentacleEntity extends Entity {
 
     public TentacleSimulation simulation() {
         return this.simulation;
+    }
+
+    public TentacleBrain brain() {
+        return this.brain;
+    }
+
+    public UUID getKrakenOwnerId() {
+        return this.krakenOwnerId == null ? this.getUUID() : this.krakenOwnerId;
+    }
+
+    public int getMountIndex() {
+        return this.mountIndex;
+    }
+
+    public void attachToKraken(final UUID ownerId, final int socketIndex) {
+        if (ownerId == null || socketIndex < 0) {
+            throw new IllegalArgumentException("A tentacle mount requires a Kraken UUID and non-negative socket index.");
+        }
+        this.krakenOwnerId = ownerId;
+        this.mountIndex = socketIndex;
+    }
+
+    public void detachFromKraken() {
+        this.krakenOwnerId = null;
+        this.mountIndex = -1;
     }
 
     public SegmentCollisionRig.CollisionSnapshot collisionSnapshot() {
