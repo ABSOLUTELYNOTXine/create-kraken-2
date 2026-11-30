@@ -478,3 +478,12 @@ The 42 oriented visual/narrow-phase OBBs and all authored model data remain unch
 The mixin is registered through `META-INF/neoforge.mods.toml` and `create_kraken.mixins.json`. Server logs use `[Create Kraken player collision shapes]` with the number of VoxelShapes added during movement. The previous post-tick push/crush handler is removed to avoid competing with vanilla collision resolution.
 
 Implementation details and runtime test checklist: `docs/create-kraken/TEST_REPORT_014_BLOCKLIKE_PLAYER_COLLIDERS.md`. Build verification and owner runtime acceptance must be recorded separately.
+
+
+## 28. Build #84 — native player collider packaging verified
+
+Build #84 completed successfully on commit `02adc0cecc23b495b55ee486f545e50ba1b7e971` (GitHub Actions run `46441297116`). The artifact contains `EntityPlayerCollisionMixin.class` and `create_kraken.mixins.json`; `neoforge.mods.toml` registers the Mixin config. The old `TentaclePlayerCollisionEvents` class is no longer part of the source.
+
+The Mixin annotation processor reports that no obfuscation data is available in this ModDevGradle NeoForge 1.21.1 compile environment and cannot resolve an obfuscation mapping for `collectColliders`. Do not interpret this as runtime verification either way. The target is the Mojmap `Entity.collectColliders(Entity, Level, List<VoxelShape>, AABB)` method; runtime application and actual movement behavior must be checked in Minecraft with the built JAR.
+
+Build #84 artifact: `create-kraken-neoforge-1.21.1-1.3.3.jar`. ZIP SHA-256: `750567a57d07bc85cc71297aa705e81f680372124aa529037e06664dd7757114`. JAR SHA-256: `e946d64018fa8f69995049e2b88ee3da739b4d473d7dfc09b9cd95825ca00ae6`.
