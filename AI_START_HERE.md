@@ -848,3 +848,24 @@ Owner runtime testing must check downward and sideward pursuit, a closer Mob ent
 Build #113 compile/package verification: **SUCCESS** on commit `3c392ab8f6a3932daf6440a26f85fa5736e9266e`, GitHub Actions run [46499082078](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46499082078), artifact ID `15416405855`. ZIP SHA-256: `ebd9b6ba4d2b78345f6ce983a43c38992dd57a6ccc74fa5b22812a6b160980e2`; mod JAR SHA-256: `5ff8c25250097058e8e730963074334f7ddc92f7795f54b6bba13d2128c0e41f`; Sources JAR SHA-256: `11591215a7cbb1f39f40daf12138ef5d2b9e9a3175cab8f317803f8bf74ce330`. The ZIP was downloaded and inspected; both JARs contain the expected updated brain, mind and simulation classes. This verifies compilation and packaging only. Owner runtime testing remains pending.
 
 The current compile-verified source is Build #113. Do not mark downward pursuit, adaptive reassignment or idle restoration as runtime-approved until the owner tests them in Minecraft.
+
+
+## 47. Build #114 — terminal-contact capture, player movement correction and impulse throw
+
+Build #114 supersedes the Build #113 approach-to-capture contact trigger and the earlier scripted throw movement controller. KrakenMind's adaptive target scoring is unchanged.
+
+### Capture by the actual terminal OBBs
+
+The old tip-distance threshold was too strict for a chain whose target could be repelled by the contact solver. The currently assigned target is now excluded from entity repulsion, while other entities retain normal contact response. A dedicated contact query checks transformed OBBs for the final three model segments (indices 7–9) against the target AABB with a size-scaled margin. Contact at those three segments starts WRAPPING immediately. The query works for Players and Mobs and does not require positive-volume overlap in the general collision snapshot.
+
+### Player synchronization
+
+Player capture now directly moves the Player toward the live segment_07 anchor via collision-aware `Player.move`. The explicit movement context lets that controller displacement pass through the Entity Mixin; ordinary movement remains suppressed while captured. The prior same-tick movement deduplication conflict is removed from the Player path. Position correction packets are limited to once every four ticks instead of every tick, avoiding repeated teleport-ack traffic.
+
+### Impulse-only release
+
+The fixed-duration `THROWN` controller is removed. At the end of the six-tick forward arm snap, capture is released and a single launch velocity is applied: horizontal 2.05 blocks/tick outward, vertical 0.90, plus a capped measured segment_07 velocity contribution. ServerPlayer receives a motion packet. After release, Create: Kraken no longer substitutes movement vectors; vanilla entity physics, gravity, air drag and block collision determine the actual flight.
+
+The backward wind-up and forward chain snap remain driven by the procedural arm-pose spring in the XPBD simulation. The release velocity is the launch at the end of that motion, not an animated target path.
+
+See `docs/create-kraken/TEST_REPORT_028_CONTACT_CAPTURE_PLAYER_SYNC_AND_IMPULSE_THROW.md`. Build #114 is not runtime-approved until the owner verifies contact capture for both Mobs and Players, responsive Player synchronization, and a free impulse-driven throw.

@@ -236,3 +236,16 @@ The increased idle muscle from Build #112 had been restoring the chain toward it
 Candidate reach is measured from the tentacle root to the nearest target AABB surface, with a 90%-of-physical-chain-reach cap for bend margin. The score prioritizes root distance, includes a smaller tip-distance term, and penalizes targets near maximum extension. KrakenMind now reevaluates all candidate pairs every two ticks, gives the existing target a small retention bonus, and still reserves captured/thrown targets. It assigns one active tentacle per target in the same owner group.
 
 Build #113 compile/package verification succeeded on code commit `3c392ab8f6a3932daf6440a26f85fa5736e9266e`; GitHub Actions run [46499082078](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46499082078), artifact ID `15416405855`. ZIP SHA-256: `ebd9b6ba4d2b78345f6ce983a43c38992dd57a6ccc74fa5b22812a6b160980e2`; mod JAR SHA-256: `5ff8c25250097058e8e730963074334f7ddc92f7795f54b6bba13d2128c0e41f`; Sources JAR SHA-256: `11591215a7cbb1f39f40daf12138ef5d2b9e9a3175cab8f317803f8bf74ce330`. Compilation and packaging passed. Runtime checks remain pending: the owner must verify downward pursuit, selection of a closer newly visible Mob, stable target retention, and unchanged idle after targets disappear. See `TEST_REPORT_027_ADAPTIVE_REACH_AND_TARGET_SELECTION.md`.
+
+
+## 19. Build #114: contact-driven grip and impulse-only throw
+
+This section supersedes the Build #113 point-distance capture trigger and fixed-duration target movement override.
+
+The assigned target is no longer repelled by the tentacle's entity-contact solver. The capture sensor checks transformed terminal OBBs for segment indices 7–9 against an expanded target AABB. Contact with any of those final three segments starts WRAPPING immediately; it does not require the model tip to reach within 0.12 average link lengths of the target surface. The same query handles Players and Mobs.
+
+The Player controller computes a collision-aware movement delta directly toward the current segment_07 anchor. It executes through an explicit Mixin movement context and is not deduplicated against ordinary Player movement. Repeated server teleport corrections are throttled to one per four ticks, rather than being issued on every captured move.
+
+At the end of the backward wind-up and six-tick forward arm snap, the target is released and receives one velocity assignment (2.05 outward horizontal, 0.90 upward, plus capped measured segment_07 velocity). The `THROWN` map, fixed 20-tick movement replacement and per-tick scripted trajectory are removed. From that point onward the entity is moved by vanilla physics and world collision.
+
+See `TEST_REPORT_028_CONTACT_CAPTURE_PLAYER_SYNC_AND_IMPULSE_THROW.md`. Build #114 compile/package status and owner runtime acceptance remain pending.
