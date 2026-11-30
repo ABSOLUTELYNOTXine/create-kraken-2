@@ -879,3 +879,15 @@ For Players, `ServerPlayerCaptureMixin` issues one ordinary `Entity.move(MoverTy
 Root yaw now follows a proportional wrapped-angle rule: clamp target-angle error to ±30 degrees, then apply 0.36 of that error per tick. The idle sweep remains 0.12 degrees per tick. The inspiration is the decompiled `SmoothBodyRotationControl` from `ancient_nature-0.1.1.jar`; the dependency itself is not added to this mod.
 
 Implementation and test matrix: `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compile/package succeeds, but runtime acceptance remains pending.
+
+## 40. Build #135 — vertical terminal constraint and Player passenger synchronization
+
+The final three chain links are guided into a vertical triangle during capture. Segment 7 is the lower support bar under the target, segment 8 runs from one end to the upper apex, and segment 9 returns to the other end. The apex offset and vertical height are derived from the three rest lengths. `getTerminalAttachmentWorldPosition` reads the actual world-space midpoint of nodes 7 and 8, adds half the target height and a small clearance; the brain subtracts half target height to obtain the target feet position. During wrapping/lift the stored initial capture bounds plus planned smooth lift offset remain the solver reference. The terminal bend constraints are softened as wrap progresses; distance constraints still preserve the three link lengths.
+
+Captured Players now use the existing tentacle entity as a hidden passenger transport. `CAPTURE_PASSENGER_ANCHOR` is synchronized as a CompoundTag with double-precision world X/Y/Z. `getPassengerRidingPosition` returns this segment-7-derived anchor; the capture manager updates it as the requested feet position changes. Normal passenger positioning therefore moves the Player without relying on client movement packets. The ServerPlayer movement bridge skips already-mounted Players and is retained only as a fallback for a captured Player who is not a passenger.
+
+`PlayerCapturePoseMixin` redirects the `Entity.isPassenger()` invocation in `HumanoidModel.setupAnim`. For a Player whose vehicle is a capture-locked TentacleEntity, it returns false so the model keeps the ordinary upright pose. The redirect reads synchronized entity data and must not use the server-only capture-manager map. `EntityPlayerCollisionMixin.stopRiding` blocks both client-side and server-side manual dismount while the same lock is active. Capture release clears the lock before the intentional `stopRiding` call. No visible Armor Stand, extra seat entity or user-facing Shift hint exists.
+
+The root is stationary. Target-facing yaw follows the Ancient Nature stationary-body behavior: wrap and clamp the difference to ±30 degrees, apply 0.08 of that difference per tick. The idle sweep remains 0.12 degrees per tick, and capture/release states lock yaw.
+
+See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. Actions run #135 passed compile/package; runtime verification is still the owner's test.
