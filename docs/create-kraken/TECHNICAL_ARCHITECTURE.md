@@ -597,3 +597,14 @@ The resolver now uses the transformed `blockPos` directly for `ServerLevel.getBl
 The Build #75 player counters confirmed SAT contacts but did not expose the result of `Player.move`. Build #77 adds requested/accepted separation diagnostics and remaining penetration. It intentionally does not change player response behavior yet.
 
 Code commits: `42cedb7cdfcaeca9f3959d8e64f3691abdf143a2` (Sable lookup fix), `2efb5cb11679dca0d6d58e356ebc13e8e27fa168` (player response probes). Build #77 passed workflow [46430248788](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46430248788), artifact ID `15382968551`. This remains compile/package verification only; runtime results are pending. See `TEST_REPORT_013_SABLE_PLOT_STORAGE_COORDINATES.md`.
+
+
+## 27. Native block-like player movement colliders
+
+The previous post-tick player correction has been replaced. A Mixin on `Entity.collectColliders(Entity, Level, List<VoxelShape>, AABB)` adds the nearby tentacle parts to the movement collision list for Player entities on both client and server.
+
+Each part's world AABB is converted to a VoxelShape. The ordinary vanilla movement solver consequently handles all axes, including downward clipping/landing, side blocking, step-up candidate checks, and standing on a tentacle surface. This avoids the old arrangement where the server moved the player after movement while the client predicted movement without those obstacles.
+
+The authored 42 OBB rig remains the source geometry, and the Sable ship contact path is unaffected. The player collider is an axis-aligned enclosing box for each OBB, since the vanilla VoxelShape movement API is axis-aligned. This intentionally trades some tightness around rotated parts for predictable block-like movement. These shapes are virtual and do not alter world block states.
+
+The old `TentaclePlayerCollisionEvents` post-tick push handler and its registration are removed. Runtime diagnostic marker: `[Create Kraken player collision shapes]`. Full behavior and test checklist: `TEST_REPORT_014_BLOCKLIKE_PLAYER_COLLIDERS.md`.
