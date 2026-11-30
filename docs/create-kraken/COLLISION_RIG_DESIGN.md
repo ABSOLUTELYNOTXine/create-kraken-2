@@ -370,3 +370,18 @@ Diagnostic marker interpretation is documented in `TEST_REPORT_012_COLLISION_PIP
 The diagnostic pass does not alter the authored model, OBB dimensions, spring stiffness, Sable impulse coefficients, or Aeronautics source. It is build-verified only, pending the owner runtime test.
 
 Code HEAD: `dce66ea3b82fddfdbfd19c2192e907a27d36dc25`. **BUILD SUCCESSFUL.** GitHub Actions workflow [#75](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46335036185/artifacts/15339602384), ID `15339602384`. Artifact ZIP SHA-256: `99c91a1fce7d509c44ee0671fb0cde93367f1ae711e85ec73147e57e6c4357a4`. Mod JAR SHA-256: `7d3c8ad15dbdd7ababb47d21c0ce9651fe84f0bf1ac2db02fe750a0aa6cb46c4`. CI confirms compile and packaging only; Minecraft runtime behavior is not verified.
+
+
+### Step 2.6.6 — Sable plot-storage coordinate correction
+
+- [x] remove the duplicate plot-offset conversion after the inverse `logicalPose()` transform;
+- [x] read the plot-storage block state using the transformed `blockPos` directly;
+- [x] preserve the existing world-shape transform, OBB SAT and rigid-body impulse path;
+- [x] add player separation outcome fields to the diagnostic log without changing player response behavior;
+- [ ] runtime-test Build #77 against a physical Aeronautics ship and a player;
+- [ ] confirm non-empty ship VoxelShapes, SAT contacts and impulses in the next log;
+- [ ] confirm whether the player actually clears the overlap using the new movement diagnostics.
+
+The bug was a double application of the Sable plot offset: the inverse logical-pose result already represented plot-storage coordinates, but the old helper converted it through `LevelPlot.toGlobal` a second time. Full reasoning: `TEST_REPORT_013_SABLE_PLOT_STORAGE_COORDINATES.md`.
+
+Build #77 passes compilation and packaging. No runtime acceptance is claimed.
