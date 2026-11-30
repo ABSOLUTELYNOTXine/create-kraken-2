@@ -416,7 +416,7 @@ The visual idle chain has been extended into a force-driven soft-body simulation
 - Node 0 remains pinned to the entity's summon anchor.
 - Ten distance constraints use small XPBD compliance to retain link length without a hard lock.
 - Nine second-neighbour constraints resist sharp kinks with much higher compliance, so the chain can still bend.
-- The solver uses four substeps and six constraint iterations per game tick.
+- The solver uses four substeps and eight constraint iterations per game tick. Current XPBD compliance is `0.0005` for adjacent-node distance and `0.035` for second-neighbour bend constraints.
 
 ### Forces and procedural drive
 
@@ -448,7 +448,7 @@ This stage extends the 42-part OBB rig from static world blocks to dynamic count
 
 ### Player and entity response
 
-`SegmentCollisionRig.resolveEntityContacts` broad-phases against the combined OBB bounds and performs OBB-vs-AABB SAT for candidate entities. The deepest contact is retained per tentacle segment and per target entity. The chain receives a positional/contact-velocity correction on adjacent nodes. Players and pushable entities receive one bounded `Entity.push` response per simulation tick, with no damage.
+`SegmentCollisionRig.resolveEntityContacts` broad-phases against the combined OBB bounds and performs OBB-vs-AABB SAT for candidate entities. The deepest contact is retained per tentacle segment and per target entity. Player contact is one-way: it does not correct or displace chain nodes; the player receives a stronger bounded `Entity.push` response away from the tentacle. Non-player pushable entities keep the current two-way response, with chain correction and a bounded push. Contact does not apply damage.
 
 This keeps the tentacle as a soft chain. Entity collision does not create a rigid body per segment and does not use the entity's outer AABB as the narrow-phase collider.
 
@@ -470,4 +470,17 @@ The chosen future block-break sound is `SoundEvents.WITHER_BREAK_BLOCK` (`minecr
 
 ### Build and verification state
 
-Build passed on code commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e` with workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781) and artifact ID `15336389356` (SHA-256 `d918af924e43295512101df8948dd07809b4fce9eded3b74b7ac355b2c7b6b6e`). The artifact verifies compilation and packaging only. No Minecraft runtime test was performed for entity contacts, Sable ship contacts or the debug stick. See `docs/create-kraken/TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
+Build passed on code commit `0d68261aa3dcca133c928b36e0ed3ee8670c787e` with workflow [46327716781](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46327716781) and artifact ID `15336389356` (SHA-256 `d918af924e43295512101df8948dd07809b4fce9eded3b74b7ac355b2c7b6b6e`). The artifact verifies compilation and packaging only. No Minecraft runtime test was performed for entity contacts, Sable ship contacts or the debug stick. The subsequent stiffness and one-way player-contact tuning is recorded in `TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`. See `docs/create-kraken/TEST_REPORT_008_DYNAMIC_CONTACTS_DEBUG_STICK.md`.
+
+## 22. Moderate stiffness and one-way player contact tuning
+
+The current solver was tuned to feel firmer without becoming a straight rod:
+
+- Distance compliance changed from `0.0008` to `0.0005`.
+- Second-neighbour bend compliance changed from `0.07` to `0.035`.
+- Constraint iterations increased from six to eight per substep.
+- Four substeps, gravity, water buoyancy/damping, inverse-mass profile, idle wave frequencies/amplitudes and muscle drive remain unchanged.
+
+Player collision is now intentionally one-way. Player overlap is still detected by the 42 OBB rig, but Player contacts are excluded from chain-node correction. The player receives a stronger bounded push away from the tentacle. This means a player cannot shove the tentacle away simply by walking into it. Non-player pushable entities retain their existing two-way response, pending a separate physical-object interaction design.
+
+This is a tuning pass, not runtime-approved physics. Build success confirms compilation and packaging only. Owner testing must judge whether the chain now feels like a living tentacle rather than cotton or a rigid bar.
