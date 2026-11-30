@@ -33,7 +33,7 @@ public final class KrakenMind {
             final Collection<TentacleEntity> loadedTentacles,
             final long gameTime
     ) {
-        if (level.isClientSide || loadedTentacles.isEmpty()) {
+        if (level.isClientSide) {
             return;
         }
 
@@ -54,7 +54,7 @@ public final class KrakenMind {
     }
 
     private void think(final List<TentacleEntity> tentacles, final long gameTime) {
-        if (gameTime - this.lastThinkTick < THINK_INTERVAL) {
+        if (this.lastThinkTick != Long.MIN_VALUE && gameTime - this.lastThinkTick < THINK_INTERVAL) {
             return;
         }
         this.lastThinkTick = gameTime;
