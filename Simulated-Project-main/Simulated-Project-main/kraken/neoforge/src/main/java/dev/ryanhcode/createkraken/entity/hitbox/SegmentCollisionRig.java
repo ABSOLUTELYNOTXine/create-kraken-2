@@ -8,10 +8,18 @@ import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.SegmentPose;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.TentacleSimulation;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.physics.force.ForceTotal;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.companion.math.JOMLConversion;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -26,6 +34,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -152,6 +161,171 @@ public final class SegmentCollisionRig {
         }
     }
 
+    public void resolveEntityContacts(final TentacleEntity entity, final TentacleSimulation simulation) {
+        final List<WorldHitbox> hitboxes = this.transform(entity, 1.0F);
+        if (hitboxes.isEmpty()) {
+            return;
+        }
+
+        final List<Entity> candidates = entity.level().getEntities(entity, encompassingBounds(hitboxes));
+        final Map<Integer, ContactCandidate> deepestBySegment = new HashMap<>();
+        final Map<Entity, ContactCandidate> deepestByEntity = new IdentityHashMap<>();
+
+        for (final WorldHitbox hitbox : hitboxes) {
+            final AABB hitboxBounds = hitbox.bounds();
+            for (final Entity target : candidates) {
+                if (!target.isAlive() || target.isSpectator()
+                        || (!target.isPushable() && !(target instanceof Player))) {
+                    continue;
+                }
+
+                final AABB targetBounds = target.getBoundingBox();
+                if (!hitboxBounds.intersects(targetBounds)) {
+                    continue;
+                }
+
+                final Optional<Penetration> penetration = hitbox.penetration(targetBounds);
+                if (penetration.isEmpty()) {
+                    continue;
+                }
+
+                final Penetration contact = penetration.get();
+                final ContactCandidate segmentPrevious = deepestBySegment.get(hitbox.segmentIndex());
+                if (segmentPrevious == null || contact.depth() > segmentPrevious.penetrationDepth()) {
+                    deepestBySegment.put(
+                            hitbox.segmentIndex(),
+                            new ContactCandidate(contact.normal(), contact.depth())
+                    );
+                }
+
+                final ContactCandidate entityPrevious = deepestByEntity.get(target);
+                if (entityPrevious == null || contact.depth() > entityPrevious.penetrationDepth()) {
+                    deepestByEntity.put(
+                            target,
+                            new ContactCandidate(contact.normal(), contact.depth())
+                    );
+                }
+            }
+        }
+
+        for (final Map.Entry<Integer, ContactCandidate> entry : deepestBySegment.entrySet()) {
+            final ContactCandidate contact = entry.getValue();
+            simulation.applyBlockContact(
+                    entry.getKey(),
+                    contact.normal(),
+                    contact.penetrationDepth(),
+                    entity.getYRot()
+            );
+        }
+
+        for (final Map.Entry<Entity, ContactCandidate> entry : deepestByEntity.entrySet()) {
+            final ContactCandidate contact = entry.getValue();
+            simulation.queueEntityImpact(entry.getKey(), contact.normal(), contact.penetrationDepth());
+        }
+    }
+
+    public void resolveSubLevelContacts(
+            final TentacleEntity entity,
+            final TentacleSimulation simulation,
+            final SubLevelPhysicsSystem physicsSystem,
+            final double timeStep
+    ) {
+        final Map<ServerSubLevel, Map<Integer, ShipContact>> contactsBySubLevel = new IdentityHashMap<>();
+
+        for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
+            final ServerSubLevel subLevel = findContainingSubLevel(entity, hitbox);
+            if (subLevel == null) {
+                continue;
+            }
+
+            final AABB localBounds = toLocalBounds(subLevel, hitbox.bounds());
+            final int minX = Mth.floor(localBounds.minX);
+            final int minY = Mth.floor(localBounds.minY);
+            final int minZ = Mth.floor(localBounds.minZ);
+            final int maxX = Mth.floor(localBounds.maxX);
+            final int maxY = Mth.floor(localBounds.maxY);
+            final int maxZ = Mth.floor(localBounds.maxZ);
+            ShipContact deepest = null;
+
+            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                final BlockPos blockPos = mutablePos.immutable();
+                final BlockState state = subLevel.getBlockState(blockPos);
+                final VoxelShape shape = state.getCollisionShape(subLevel, blockPos, CollisionContext.empty());
+                if (shape.isEmpty()) {
+                    continue;
+                }
+
+                for (final AABB localShape : shape.toAabbs()) {
+                    final AABB positionedShape = localShape.move(
+                            blockPos.getX(),
+                            blockPos.getY(),
+                            blockPos.getZ()
+                    );
+                    final WorldHitbox worldShape = transformSubLevelShape(subLevel, positionedShape);
+                    if (!hitbox.bounds().intersects(worldShape.bounds())) {
+                        continue;
+                    }
+
+                    final Optional<Penetration> penetration = hitbox.penetration(worldShape);
+                    if (penetration.isPresent()
+                            && (deepest == null || penetration.get().depth() > deepest.penetration().depth())) {
+                        deepest = new ShipContact(hitbox, penetration.get());
+                    }
+                }
+            }
+
+            if (deepest != null) {
+                final Map<Integer, ShipContact> segmentContacts = contactsBySubLevel.computeIfAbsent(
+                        subLevel,
+                        ignored -> new HashMap<>()
+                );
+                final ShipContact previous = segmentContacts.get(hitbox.segmentIndex());
+                if (previous == null || deepest.penetration().depth() > previous.penetration().depth()) {
+                    segmentContacts.put(hitbox.segmentIndex(), deepest);
+                }
+            }
+        }
+
+        for (final Map.Entry<ServerSubLevel, Map<Integer, ShipContact>> entry : contactsBySubLevel.entrySet()) {
+            final ServerSubLevel subLevel = entry.getKey();
+            final ForceTotal forces = new ForceTotal();
+
+            for (final Map.Entry<Integer, ShipContact> segmentEntry : entry.getValue().entrySet()) {
+                final int segmentIndex = segmentEntry.getKey();
+                final ShipContact contact = segmentEntry.getValue();
+                final Vec3 worldNormal = contact.penetration().normal();
+                final double depth = contact.penetration().depth();
+
+                simulation.applyBlockContact(segmentIndex, worldNormal, depth, entity.getYRot());
+
+                final double impulseStrength = Math.min(
+                        0.65,
+                        (0.12 + Math.min(depth, 0.30) * 1.4) * Math.max(0.0, timeStep * 20.0)
+                );
+                final Vec3 worldImpulse = worldNormal.scale(-impulseStrength);
+                final Vec3 localPoint = subLevel.logicalPose().transformPositionInverse(contact.hitbox().center());
+                final Vector3f impulseInput = new Vector3f(
+                        (float) worldImpulse.x,
+                        (float) worldImpulse.y,
+                        (float) worldImpulse.z
+                );
+                final org.joml.Vector3d localImpulse = subLevel.logicalPose().transformNormalInverse(
+                        new org.joml.Vector3d(impulseInput.x, impulseInput.y, impulseInput.z),
+                        new org.joml.Vector3d()
+                );
+
+                forces.applyImpulseAtPoint(
+                        subLevel,
+                        JOMLConversion.toJOML(localPoint),
+                        localImpulse
+                );
+            }
+
+            final RigidBodyHandle handle = physicsSystem.getPhysicsHandle(subLevel);
+            handle.applyForcesAndReset(forces);
+        }
+    }
+
     public boolean intersects(final TentacleEntity entity, final AABB targetBounds) {
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
             if (hitbox.intersects(targetBounds)) {
@@ -257,6 +431,93 @@ public final class SegmentCollisionRig {
         }
 
         return new CollisionSnapshot(worldHitboxes, List.copyOf(blockContacts), entityContacts);
+    }
+
+    private static ServerSubLevel findContainingSubLevel(
+            final TentacleEntity entity,
+            final WorldHitbox hitbox
+    ) {
+        SubLevel containing = Sable.HELPER.getContaining(entity.level(), hitbox.center());
+        if (containing instanceof ServerSubLevel serverSubLevel) {
+            return serverSubLevel;
+        }
+
+        for (int x = -1; x <= 1; x += 2) {
+            for (int y = -1; y <= 1; y += 2) {
+                for (int z = -1; z <= 1; z += 2) {
+                    containing = Sable.HELPER.getContaining(entity.level(), hitbox.corner(x, y, z));
+                    if (containing instanceof ServerSubLevel serverSubLevel) {
+                        return serverSubLevel;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static AABB toLocalBounds(final ServerSubLevel subLevel, final AABB worldBounds) {
+        double minX = Double.POSITIVE_INFINITY;
+        double minY = Double.POSITIVE_INFINITY;
+        double minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        double maxZ = Double.NEGATIVE_INFINITY;
+
+        for (int x = 0; x <= 1; x++) {
+            for (int y = 0; y <= 1; y++) {
+                for (int z = 0; z <= 1; z++) {
+                    final Vec3 worldPoint = new Vec3(
+                            x == 0 ? worldBounds.minX : worldBounds.maxX,
+                            y == 0 ? worldBounds.minY : worldBounds.maxY,
+                            z == 0 ? worldBounds.minZ : worldBounds.maxZ
+                    );
+                    final Vec3 localPoint = subLevel.logicalPose().transformPositionInverse(worldPoint);
+                    minX = Math.min(minX, localPoint.x);
+                    minY = Math.min(minY, localPoint.y);
+                    minZ = Math.min(minZ, localPoint.z);
+                    maxX = Math.max(maxX, localPoint.x);
+                    maxY = Math.max(maxY, localPoint.y);
+                    maxZ = Math.max(maxZ, localPoint.z);
+                }
+            }
+        }
+
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    private static WorldHitbox transformSubLevelShape(
+            final ServerSubLevel subLevel,
+            final AABB localBounds
+    ) {
+        final Vec3 localCenter = new Vec3(
+                (localBounds.minX + localBounds.maxX) * 0.5,
+                (localBounds.minY + localBounds.maxY) * 0.5,
+                (localBounds.minZ + localBounds.maxZ) * 0.5
+        );
+        final Vec3 worldCenter = subLevel.logicalPose().transformPosition(localCenter);
+        final Vec3 axisX = subLevel.logicalPose().transformPosition(localCenter.add(1.0, 0.0, 0.0))
+                .subtract(worldCenter).normalize();
+        final Vec3 axisY = subLevel.logicalPose().transformPosition(localCenter.add(0.0, 1.0, 0.0))
+                .subtract(worldCenter).normalize();
+        final Vec3 axisZ = subLevel.logicalPose().transformPosition(localCenter.add(0.0, 0.0, 1.0))
+                .subtract(worldCenter).normalize();
+        final Vec3 halfExtents = new Vec3(
+                (localBounds.maxX - localBounds.minX) * 0.5,
+                (localBounds.maxY - localBounds.minY) * 0.5,
+                (localBounds.maxZ - localBounds.minZ) * 0.5
+        );
+
+        return new WorldHitbox(
+                -1,
+                -1,
+                AccurateHitbox.PartKind.BODY,
+                worldCenter,
+                halfExtents,
+                axisX,
+                axisY,
+                axisZ
+        );
     }
 
     private static AABB encompassingBounds(final List<WorldHitbox> hitboxes) {
@@ -401,6 +662,9 @@ public final class SegmentCollisionRig {
     public record Penetration(Vec3 normal, double depth) {
     }
 
+    private record ShipContact(WorldHitbox hitbox, Penetration penetration) {
+    }
+
     private record ContactCandidate(Vec3 normal, double penetrationDepth) {
         private Penetration penetration() {
             return new Penetration(this.normal, this.penetrationDepth);
@@ -446,6 +710,25 @@ public final class SegmentCollisionRig {
             };
         }
 
+        private WorldHitbox(
+                final int segmentIndex,
+                final int partIndex,
+                final AccurateHitbox.PartKind kind,
+                final Vec3 center,
+                final Vec3 halfExtents,
+                final Vec3 axisX,
+                final Vec3 axisY,
+                final Vec3 axisZ
+        ) {
+            this.segmentIndex = segmentIndex;
+            this.partIndex = partIndex;
+            this.kind = kind;
+            this.center = center;
+            this.halfExtents = halfExtents;
+            this.rotation = new Quaternionf();
+            this.axes = new Vec3[]{axisX.normalize(), axisY.normalize(), axisZ.normalize()};
+        }
+
         public int segmentIndex() {
             return this.segmentIndex;
         }
@@ -460,6 +743,17 @@ public final class SegmentCollisionRig {
 
         public Vec3 center() {
             return this.center;
+        }
+
+        public Vec3 axis(final int index) {
+            return this.axes[Mth.clamp(index, 0, 2)];
+        }
+
+        public Vec3 corner(final int x, final int y, final int z) {
+            return this.center
+                    .add(this.axes[0].scale(this.halfExtents.x * x))
+                    .add(this.axes[1].scale(this.halfExtents.y * y))
+                    .add(this.axes[2].scale(this.halfExtents.z * z));
         }
 
         public Vec3 halfExtents() {
@@ -555,6 +849,80 @@ public final class SegmentCollisionRig {
             return minimumNormal == null
                     ? Optional.empty()
                     : Optional.of(new Penetration(minimumNormal, minimumDepth));
+        }
+
+        public Optional<Penetration> penetration(final WorldHitbox other) {
+            final Vec3 centerDelta = this.center.subtract(other.center);
+            double minimumDepth = Double.POSITIVE_INFINITY;
+            Vec3 minimumNormal = null;
+
+            for (final Vec3 axis : this.axes) {
+                final PenetrationAxisResult result = this.testPenetrationAxis(axis, centerDelta, other);
+                if (result.depth() <= SAT_EPSILON) {
+                    return Optional.empty();
+                }
+                if (result.depth() < minimumDepth) {
+                    minimumDepth = result.depth();
+                    minimumNormal = result.normal();
+                }
+            }
+
+            for (final Vec3 axis : other.axes) {
+                final PenetrationAxisResult result = this.testPenetrationAxis(axis, centerDelta, other);
+                if (result.depth() <= SAT_EPSILON) {
+                    return Optional.empty();
+                }
+                if (result.depth() < minimumDepth) {
+                    minimumDepth = result.depth();
+                    minimumNormal = result.normal();
+                }
+            }
+
+            for (final Vec3 first : this.axes) {
+                for (final Vec3 second : other.axes) {
+                    final PenetrationAxisResult result = this.testPenetrationAxis(
+                            first.cross(second),
+                            centerDelta,
+                            other
+                    );
+                    if (result.depth() <= SAT_EPSILON) {
+                        return Optional.empty();
+                    }
+                    if (result.depth() < minimumDepth) {
+                        minimumDepth = result.depth();
+                        minimumNormal = result.normal();
+                    }
+                }
+            }
+
+            return minimumNormal == null
+                    ? Optional.empty()
+                    : Optional.of(new Penetration(minimumNormal, minimumDepth));
+        }
+
+        private PenetrationAxisResult testPenetrationAxis(
+                final Vec3 axis,
+                final Vec3 centerDelta,
+                final WorldHitbox other
+        ) {
+            final double lengthSqr = axis.lengthSqr();
+            if (lengthSqr < 1.0E-12) {
+                return new PenetrationAxisResult(Double.POSITIVE_INFINITY, Vec3.ZERO);
+            }
+
+            final Vec3 normalizedAxis = axis.scale(1.0 / Math.sqrt(lengthSqr));
+            final double thisRadius = this.projectedRadius(normalizedAxis);
+            final double otherRadius = other.projectedRadius(normalizedAxis);
+            final double signedDistance = centerDelta.dot(normalizedAxis);
+            final double depth = thisRadius + otherRadius - Math.abs(signedDistance);
+            final Vec3 normal = signedDistance < 0.0 ? normalizedAxis.scale(-1.0) : normalizedAxis;
+            return new PenetrationAxisResult(depth, normal);
+        }
+
+        private double projectedRadius(final Vec3 normalizedAxis) {
+            return this.halfExtents.x * Math.abs(normalizedAxis.dot(this.axes[0]))
+                    + this.halfExtents.y * Math.abs(normalizedAxis.dot(this.axes[1]))
+                    + this.halfExtents.z * Math.abs(normalizedAxis.dot(this.axes[2]));
         }
 
         private PenetrationAxisResult testPenetrationAxis(
