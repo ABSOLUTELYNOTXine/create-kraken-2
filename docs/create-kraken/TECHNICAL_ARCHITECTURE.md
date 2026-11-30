@@ -899,3 +899,8 @@ Build #113 addresses the owner report that Build #112's increased idle muscle pr
 ### Verification boundary
 
 GitHub Actions compile/package verification is pending. Owner runtime testing must check downward and sideward pursuit, a closer Mob entering after a distant target was assigned, stable target retention when distances are similar, no target duplication across tentacles, route retry when blocked, and unchanged idle when no target is present. CI success will not count as runtime approval.
+
+
+### Build #113 verification
+
+Build #113 compile/package verification: **SUCCESS** on commit `3c392ab8f6a3932daf6440a26f85fa5736e9266e`, GitHub Actions run [46499082078](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46499082078), artifact ID `15416405855`. ZIP SHA-256: `ebd9b6ba4d2b78345f6ce983a43c38992dd57a6ccc74fa5b22812a6b160980e2`; mod JAR SHA-256: `5ff8c25250097058e8e730963074334f7ddc92f7795f54b6bba13d2128c0e41f`; Sources JAR SHA-256: `11591215a7cbb1f39f40daf12138ef5d2b9e9a3175cab8f317803f8bf74ce330`. The ZIP was downloaded and inspected; both JARs contain the expected updated brain, mind and simulation classes. This verifies compilation and packaging only. Owner runtime testing remains pending.

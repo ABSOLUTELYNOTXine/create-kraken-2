@@ -35,7 +35,16 @@ Every two ticks, KrakenMind now compares all available tentacle/target pairs, in
 
 ## Verification boundary
 
-GitHub Actions compile/package verification is pending. Runtime approval is pending.
+**GitHub Actions compile/package verification: SUCCESS, Build #113.**
+
+- Code commit: `3c392ab8f6a3932daf6440a26f85fa5736e9266e`
+- Workflow: [Build #113](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46499082078)
+- Artifact ID: `15416405855`
+- ZIP SHA-256: `ebd9b6ba4d2b78345f6ce983a43c38992dd57a6ccc74fa5b22812a6b160980e2`
+- Mod JAR SHA-256: `5ff8c25250097058e8e730963074334f7ddc92f7795f54b6bba13d2128c0e41f`
+- Sources JAR SHA-256: `11591215a7cbb1f39f40daf12138ef5d2b9e9a3175cab8f317803f8bf74ce330`
+
+The downloaded artifact ZIP and JAR contents were inspected. Compilation and packaging passed. **Runtime approval is pending.**
 
 Owner test matrix:
 1. Place a Mob notably below the tip and confirm the tentacle bends down to pursue it.
