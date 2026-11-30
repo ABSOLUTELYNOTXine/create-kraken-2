@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Iterator;
@@ -54,6 +55,32 @@ public final class TentacleCaptureManager {
 
     public static boolean isCaptured(final LivingEntity target) {
         return getCaptureData(target) != null;
+    }
+
+    public static boolean isPlayerMovingAwayFromTentacle(
+            final Player player,
+            final TentacleEntity tentacle
+    ) {
+        if (player == null || tentacle == null || player.isRemoved() || tentacle.isRemoved()) {
+            return false;
+        }
+
+        final Vec3 velocity = player.getDeltaMovement();
+        final Vec3 horizontalVelocity = new Vec3(velocity.x, 0.0, velocity.z);
+        if (horizontalVelocity.lengthSqr() < 1.44) {
+            return false;
+        }
+
+        final Vec3 awayFromTentacle = new Vec3(
+                player.getX() - tentacle.getX(),
+                0.0,
+                player.getZ() - tentacle.getZ()
+        );
+        if (awayFromTentacle.lengthSqr() < 0.04) {
+            return false;
+        }
+
+        return horizontalVelocity.normalize().dot(awayFromTentacle.normalize()) > 0.70;
     }
 
     public static void release(final LivingEntity target, final TentacleEntity holder, final Vec3 velocity) {

@@ -2,6 +2,7 @@ package dev.ryanhcode.createkraken.entity.ai;
 
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.TentacleSimulation;
+import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
@@ -22,6 +23,9 @@ import java.util.UUID;
 
 public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 12;
+    private static final int WRAP_DURATION_TICKS = 30;
+    private static final int LIFT_DURATION_TICKS = 24;
+    private static final double MAX_LIFT_HEIGHT = 10.0;
     private static final int SENSE_INTERVAL_TICKS = 2;
     private static final int MAX_TARGET_MEMORY_TICKS = 35;
     private static final int BLOCKED_RETRY_TICKS = 10;
@@ -60,7 +64,7 @@ public final class TentacleBrain {
     public List<TargetCandidate> findCandidates(final TentacleEntity tentacle) {
         final Level level = tentacle.level();
         final double averageLinkLength = averageLinkLength(tentacle);
-        final double maxReach = tentacle.simulation().maximumReach() + averageLinkLength * 0.65;
+        final double maxReach = tentacle.simulation().maximumReach() * 0.90;
         final AABB searchBounds = tentacle.getBoundingBox().inflate(maxReach);
         final Vec3 basePosition = tentacle.position();
         final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
@@ -101,7 +105,7 @@ public final class TentacleBrain {
                     : 0.0;
             candidates.add(new TargetCandidate(
                     living,
-                    tipDistance + baseDistance * 0.04 + memoryPenalty + movementPenalty
+                    baseDistance + tipDistance * 0.12 + memoryPenalty + movementPenalty
             ));
 
             if (living == this.target && visible) {
@@ -168,7 +172,7 @@ public final class TentacleBrain {
     public double wrapProgress(final long gameTime) {
         final long age = Math.max(0L, gameTime - this.capturePhaseStartTick);
         return switch (this.state) {
-            case WRAPPING -> smoothStep(age / 18.0);
+            case WRAPPING -> smoothStep(age / (double) WRAP_DURATION_TICKS);
             case LIFTING, HOLDING, WINDUP -> 1.0;
             case THROWING -> 1.0 - smoothStep(age / 10.0);
             case RECOVERING -> 1.0 - smoothStep(age / 16.0);
@@ -196,13 +200,16 @@ public final class TentacleBrain {
             return this.smoothGoal(tentacle, this.searchGoal(tentacle));
         }
         final Vec3 targetAnchor = this.rememberedTargetAnchor(tipPosition, gameTime);
-        final NavigationDecision navigation = this.navigate(tentacle, targetAnchor);
-        final double distanceToTarget = tipPosition.distanceTo(targetAnchor);
-        final double contactDistance = averageLinkLength(tentacle) * 0.12;
-        if (distanceToTarget <= contactDistance && navigation.directPathClear()) {
+        if (SegmentCollisionRig.instance().touchesTerminalSegments(
+                tentacle,
+                this.target.getBoundingBox()
+        )) {
             this.beginWrapping(tentacle, gameTime);
             return tipPosition;
-        } else if (navigation.blocked()) {
+        }
+
+        final NavigationDecision navigation = this.navigate(tentacle, targetAnchor);
+        if (navigation.blocked()) {
             this.state = State.BLOCKED;
         } else if (navigation.usingWaypoint()) {
             this.state = State.NAVIGATING;
@@ -233,9 +240,10 @@ public final class TentacleBrain {
             outward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
         }
         this.throwDirection = outward.normalize();
-        this.liftHeight = this.target instanceof Player
-                ? Math.max(2.4, this.target.getBbHeight() * 1.35)
-                : Math.max(1.8, this.target.getBbHeight() * 1.1);
+        this.liftHeight = Math.min(
+                MAX_LIFT_HEIGHT,
+                tentacle.simulation().maximumReach() * 0.65
+        );
         this.backSwingDistance = Math.max(1.2, averageLinkLength(tentacle) * 0.75);
 
         this.state = State.WRAPPING;
@@ -252,7 +260,7 @@ public final class TentacleBrain {
                 this.finishCaptureSequence(tentacle, false);
             } else {
                 TentacleCaptureManager.setDesiredPosition(this.target, tentacle, this.captureStartPosition);
-                if (gameTime - this.capturePhaseStartTick >= 18L) {
+                if (gameTime - this.capturePhaseStartTick >= WRAP_DURATION_TICKS) {
                     final long seed = this.target.getUUID().getMostSignificantBits()
                             ^ tentacle.getUUID().getLeastSignificantBits() ^ gameTime;
                     this.holdDurationTicks = 4L + Math.floorMod(seed, 5L);
@@ -264,13 +272,15 @@ public final class TentacleBrain {
             if (!this.isValidCaptureTarget(tentacle)) {
                 this.finishCaptureSequence(tentacle, false);
             } else {
-                final double progress = smoothStep((gameTime - this.capturePhaseStartTick) / 12.0);
+                final double progress = smoothStep(
+                        (gameTime - this.capturePhaseStartTick) / (double) LIFT_DURATION_TICKS
+                );
                 TentacleCaptureManager.setDesiredPosition(
                         this.target,
                         tentacle,
                         this.captureStartPosition.add(0.0, this.liftHeight * progress, 0.0)
                 );
-                if (gameTime - this.capturePhaseStartTick >= 12L) {
+                if (gameTime - this.capturePhaseStartTick >= LIFT_DURATION_TICKS) {
                     this.state = State.HOLDING;
                     this.capturePhaseStartTick = gameTime;
                 }
@@ -668,7 +678,7 @@ public final class TentacleBrain {
     private static Vec3 closestPoint(final AABB bounds, final Vec3 point) {
         return new Vec3(
                 Mth.clamp(point.x, bounds.minX, bounds.maxX),
-                Mth.clamp(point.y, bounds.minY, bounds.maxY),
+                (bounds.minY + bounds.maxY) * 0.5,
                 Mth.clamp(point.z, bounds.minZ, bounds.maxZ)
         );
     }

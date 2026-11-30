@@ -71,7 +71,8 @@ public abstract class EntityPlayerCollisionMixin {
         final SegmentCollisionRig rig = SegmentCollisionRig.instance();
 
         for (final TentacleEntity tentacle : tentacles) {
-            if (tentacle.isRemoved() || !tentacle.isAlive()) {
+            if (tentacle.isRemoved() || !tentacle.isAlive()
+                    || TentacleCaptureManager.isPlayerMovingAwayFromTentacle(player, tentacle)) {
                 continue;
             }
 
@@ -150,7 +151,8 @@ public abstract class EntityPlayerCollisionMixin {
             PenetrationCorrection bestCorrection = null;
 
             for (final TentacleEntity tentacle : tentacles) {
-                if (tentacle.isRemoved() || !tentacle.isAlive()) {
+                if (tentacle.isRemoved() || !tentacle.isAlive()
+                        || TentacleCaptureManager.isPlayerMovingAwayFromTentacle(player, tentacle)) {
                     continue;
                 }
 
@@ -249,7 +251,8 @@ public abstract class EntityPlayerCollisionMixin {
         int contacts = 0;
 
         for (final TentacleEntity tentacle : tentacles) {
-            if (tentacle.isRemoved() || !tentacle.isAlive()) {
+            if (tentacle.isRemoved() || !tentacle.isAlive()
+                    || TentacleCaptureManager.isPlayerMovingAwayFromTentacle(player, tentacle)) {
                 continue;
             }
             for (final SegmentCollisionRig.WorldHitbox hitbox : rig.transform(tentacle, 1.0F)) {

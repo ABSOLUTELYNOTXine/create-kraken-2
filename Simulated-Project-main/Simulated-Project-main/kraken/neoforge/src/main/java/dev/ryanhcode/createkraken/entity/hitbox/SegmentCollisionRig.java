@@ -212,7 +212,8 @@ public final class SegmentCollisionRig {
             for (final Entity target : candidates) {
                 if (!target.isAlive() || target.isSpectator()
                         || target instanceof Player
-                        || !target.isPushable()) {
+                        || !target.isPushable()
+                        || target == entity.brain().target()) {
                     continue;
                 }
 
@@ -409,6 +410,19 @@ public final class SegmentCollisionRig {
                     arbitraryObjects
             );
         }
+    }
+
+    public boolean touchesTerminalSegments(final TentacleEntity entity, final AABB targetBounds) {
+        final AABB contactBounds = targetBounds.inflate(0.035);
+        for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
+            if (hitbox.segmentIndex() < 7 || !hitbox.bounds().intersects(contactBounds)) {
+                continue;
+            }
+            if (hitbox.intersects(contactBounds)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean intersects(final TentacleEntity entity, final AABB targetBounds) {

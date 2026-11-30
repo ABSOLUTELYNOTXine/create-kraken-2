@@ -20,6 +20,7 @@ import java.util.WeakHashMap;
 
 public final class KrakenMind {
     private static final long THINK_INTERVAL = 2L;
+    private static final double TARGET_SWITCH_MARGIN = 0.80;
     private static final Map<Level, Map<UUID, KrakenMind>> MINDS = new WeakHashMap<>();
 
     private final UUID ownerId;
@@ -84,13 +85,17 @@ public final class KrakenMind {
                 continue;
             }
 
-            final LivingEntity currentTarget = candidates.stream()
-                    .map(TentacleBrain.TargetCandidate::target)
-                    .filter(target -> target.getUUID().equals(currentTargetId))
+            final TentacleBrain.TargetCandidate currentCandidate = candidates.stream()
+                    .filter(candidate -> candidate.target().getUUID().equals(currentTargetId))
                     .findFirst()
                     .orElse(null);
+            final TentacleBrain.TargetCandidate bestCandidate = candidates.isEmpty() ? null : candidates.get(0);
+            final boolean nearerAlternative = currentCandidate != null
+                    && bestCandidate != null
+                    && !bestCandidate.target().getUUID().equals(currentTargetId)
+                    && bestCandidate.score() + TARGET_SWITCH_MARGIN < currentCandidate.score();
 
-            if (currentTarget != null && reservedTargets.add(currentTargetId)) {
+            if (currentCandidate != null && !nearerAlternative && reservedTargets.add(currentTargetId)) {
                 assignedTentacles.add(tentacle);
             } else {
                 if (brain.assignTarget(null)) {

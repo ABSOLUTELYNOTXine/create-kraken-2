@@ -33,7 +33,7 @@ public final class KrakenEntityTypes {
                 .<TentacleEntity>of((type, level) -> new TentacleEntity(type, level, scale), MobCategory.MISC)
                 .sized(width, height)
                 .clientTrackingRange(16)
-                .updateInterval(3)
+                .updateInterval(1)
                 .build(id));
     }
 

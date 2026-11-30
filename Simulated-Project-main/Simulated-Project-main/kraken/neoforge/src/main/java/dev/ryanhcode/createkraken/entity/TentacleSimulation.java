@@ -32,7 +32,7 @@ public final class TentacleSimulation {
     private static final double MAX_TARGET_ACCELERATION = 0.75;
     private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
     private static final int FIRST_WRAP_NODE = 7;
-    private static final double WRAP_MUSCLE_STRENGTH = 0.16;
+    private static final double WRAP_MUSCLE_STRENGTH = 0.95;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
