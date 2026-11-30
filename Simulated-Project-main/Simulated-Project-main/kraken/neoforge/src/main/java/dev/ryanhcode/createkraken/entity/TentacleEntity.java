@@ -1,5 +1,6 @@
 package dev.ryanhcode.createkraken.entity;
 
+import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
 import dev.ryanhcode.createkraken.entity.ai.TentacleBrain;
@@ -10,7 +11,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -28,8 +28,8 @@ public final class TentacleEntity extends Entity {
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation;
     private final float modelScale;
-    private Vec3 syncedCaptureRiderPosition;
     private final TentacleBrain brain = new TentacleBrain();
+    private TentacleBrain.State lastLoggedState;
     private UUID krakenOwnerId;
     private int mountIndex = -1;
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
@@ -60,12 +60,6 @@ public final class TentacleEntity extends Entity {
         if (this.level().isClientSide) {
             final CompoundTag syncedState = this.entityData.get(CHAIN_STATE);
             this.simulation.readSyncState(syncedState);
-            this.syncedCaptureRiderPosition = syncedState.getBoolean("HasCaptureRider")
-                    ? new Vec3(
-                    syncedState.getDouble("CaptureRiderX"),
-                    syncedState.getDouble("CaptureRiderY"),
-                    syncedState.getDouble("CaptureRiderZ")
-            ) : null;
         } else {
             TentaclePhysicsHandler.track(this);
             final long gameTime = this.level().getGameTime();
@@ -77,41 +71,28 @@ public final class TentacleEntity extends Entity {
                     this.brain.wrapProgress(gameTime),
                     this.brain.armPoseOffset(gameTime)
             );
-            final CompoundTag syncedState = this.simulation.writeSyncState();
-            final Entity passenger = this.getFirstPassenger();
-            if (passenger instanceof LivingEntity living) {
-                final Vec3 riderPosition = TentacleCaptureManager.positionForRider(living, this);
-                if (riderPosition != null) {
-                    syncedState.putBoolean("HasCaptureRider", true);
-                    syncedState.putDouble("CaptureRiderX", riderPosition.x);
-                    syncedState.putDouble("CaptureRiderY", riderPosition.y);
-                    syncedState.putDouble("CaptureRiderZ", riderPosition.z);
-                }
+            final LivingEntity capturedTarget = this.brain.target();
+            if (this.brain.isCaptureActive() && capturedTarget != null
+                    && TentacleCaptureManager.isCaptured(capturedTarget)) {
+                TentacleCaptureManager.setDesiredPosition(
+                        capturedTarget,
+                        this,
+                        this.simulation.getGripAnchorWorldPosition(this, capturedTarget.getBoundingBox())
+                );
             }
-            this.entityData.set(CHAIN_STATE, syncedState);
+            this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
+            final TentacleBrain.State currentState = this.brain.state();
+            if (currentState != this.lastLoggedState) {
+                this.lastLoggedState = currentState;
+                CreateKraken.LOGGER.info(
+                        "[Create Kraken tentacle state] tentacle={} state={} target={}",
+                        this.getUUID(),
+                        currentState,
+                        this.brain.targetId()
+                );
+            }
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }
-    }
-
-    @Override
-    protected void positionRider(final Entity passenger, final Entity.MoveFunction moveFunction) {
-        if (passenger instanceof LivingEntity living && this.hasPassenger(passenger)) {
-            if (this.level().isClientSide) {
-                if (this.syncedCaptureRiderPosition != null) {
-                    final Vec3 position = this.syncedCaptureRiderPosition;
-                    moveFunction.accept(passenger, position.x, position.y, position.z);
-                    return;
-                }
-            } else {
-                final Vec3 desiredPosition = TentacleCaptureManager.positionForRider(living, this);
-                if (desiredPosition != null) {
-                    passenger.move(MoverType.PLAYER, desiredPosition.subtract(passenger.position()));
-                    moveFunction.accept(passenger, passenger.getX(), passenger.getY(), passenger.getZ());
-                    return;
-                }
-            }
-        }
-        super.positionRider(passenger, moveFunction);
     }
 
     @Override

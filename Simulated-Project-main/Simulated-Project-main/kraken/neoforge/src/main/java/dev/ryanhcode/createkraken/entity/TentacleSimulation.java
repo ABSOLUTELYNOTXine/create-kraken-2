@@ -26,11 +26,11 @@ public final class TentacleSimulation {
     private static final double WATER_GRAVITY_SCALE = 0.18;
     private static final double DISTANCE_COMPLIANCE = 0.0004;
     private static final double BEND_COMPLIANCE = 0.025;
-    private static final double IDLE_MUSCLE_STRENGTH = 0.008;
+    private static final double IDLE_MUSCLE_STRENGTH = 0.18;
     private static final double TARGET_MUSCLE_STRENGTH = 0.14;
     private static final double TARGET_VELOCITY_DAMPING = 0.34;
     private static final double MAX_TARGET_ACCELERATION = 0.75;
-    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
+    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.10;
     private static final int FIRST_WRAP_NODE = 7;
     private static final double WRAP_MUSCLE_STRENGTH = 2.0;
     private static final double ARM_POSE_MUSCLE_STRENGTH = 1.25;
@@ -195,8 +195,8 @@ public final class TentacleSimulation {
 
             final double weight = i / (double) SEGMENT_COUNT;
             final double weightSquared = weight * weight;
-            final double xWave = Math.sin(time * 0.38 - i * 0.43 + phase) * 0.55 * this.modelScale * weightSquared;
-            final double zWave = Math.cos(time * 0.31 - i * 0.35 + phase * 1.17) * 0.35 * this.modelScale * weightSquared;
+            final double xWave = Math.sin(time * 0.62 - i * 0.43 + phase) * 0.78 * this.modelScale * weightSquared;
+            final double zWave = Math.cos(time * 0.47 - i * 0.35 + phase * 1.17) * 0.52 * this.modelScale * weightSquared;
             final Vec3 proceduralTarget = this.restNodes[i].add(xWave, 0.0, zWave);
             final Vec3 muscleAcceleration = proceduralTarget.subtract(current).scale(IDLE_MUSCLE_STRENGTH);
             final double targetInfluence = weight * (0.35 + 0.65 * weight);
@@ -208,9 +208,8 @@ public final class TentacleSimulation {
                     MAX_TARGET_ACCELERATION
             ).scale(targetInfluence);
             Vec3 armPoseAcceleration = Vec3.ZERO;
-            if (this.capturePoseNodes != null && i < FIRST_WRAP_NODE
-                    && localArmPoseOffset.lengthSqr() > 1.0E-8) {
-                final double proximalWeight = i / (double) (FIRST_WRAP_NODE - 1);
+            if (this.capturePoseNodes != null && localArmPoseOffset.lengthSqr() > 1.0E-8) {
+                final double proximalWeight = i / (double) SEGMENT_COUNT;
                 final double distributedWeight = proximalWeight * proximalWeight;
                 final Vec3 desiredArmNode = this.capturePoseNodes[i]
                         .add(localArmPoseOffset.scale(distributedWeight));
@@ -479,11 +478,58 @@ public final class TentacleSimulation {
     }
 
     public Vec3 getTipWorldVelocity(final TentacleEntity entity) {
-        final Vec3 localVelocity = this.positions[SEGMENT_COUNT]
-                .subtract(this.previousPositions[SEGMENT_COUNT]).scale(SUBSTEPS);
+        return this.getSegmentWorldVelocity(entity, SEGMENT_COUNT - 1);
+    }
+
+    public Vec3 getSegmentWorldVelocity(final TentacleEntity entity, final int segmentIndex) {
+        final int safeIndex = Mth.clamp(segmentIndex, 0, SEGMENT_COUNT - 1);
+        final Vec3 firstVelocity = this.positions[safeIndex]
+                .subtract(this.previousPositions[safeIndex]).scale(SUBSTEPS);
+        final Vec3 secondVelocity = this.positions[safeIndex + 1]
+                .subtract(this.previousPositions[safeIndex + 1]).scale(SUBSTEPS);
+        final Vec3 localVelocity = firstVelocity.add(secondVelocity).scale(0.5);
         final Quaternionf worldRotation = new Quaternionf()
                 .rotationY((float) Math.toRadians(-entity.getYRot()));
         return rotate(localVelocity, worldRotation);
+    }
+
+    public Vec3 getGripAnchorWorldPosition(final TentacleEntity entity, final AABB targetBounds) {
+        final Vec3 segmentStart = this.positions[FIRST_WRAP_NODE];
+        final Vec3 segmentEnd = this.positions[FIRST_WRAP_NODE + 1];
+        final Vec3 segmentMidpointLocal = segmentStart.add(segmentEnd).scale(0.5);
+        final Quaternionf worldRotation = new Quaternionf()
+                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Vec3 segmentMidpointWorld = entity.position().add(rotate(segmentMidpointLocal, worldRotation));
+        final Vec3 targetCenter = targetBounds.getCenter();
+
+        Vec3 inward = new Vec3(
+                targetCenter.x - segmentMidpointWorld.x,
+                0.0,
+                targetCenter.z - segmentMidpointWorld.z
+        );
+        if (inward.lengthSqr() < 1.0E-8) {
+            inward = new Vec3(
+                    targetCenter.x - entity.position().x,
+                    0.0,
+                    targetCenter.z - entity.position().z
+            );
+        }
+        if (inward.lengthSqr() < 1.0E-8) {
+            final double yaw = Math.toRadians(-entity.getYRot());
+            inward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
+        }
+        inward = inward.normalize();
+
+        final double supportRadius = Math.abs(inward.x) * targetBounds.getXsize() * 0.5
+                + Math.abs(inward.z) * targetBounds.getZsize() * 0.5;
+        final Vec3 targetCenterAtGrip = segmentMidpointWorld.add(
+                inward.scale(supportRadius + Math.max(0.04, this.modelScale * 0.12))
+        );
+        return new Vec3(
+                targetCenterAtGrip.x,
+                segmentMidpointWorld.y - targetBounds.getYsize() * 0.5,
+                targetCenterAtGrip.z
+        );
     }
 
     public double maximumReach() {

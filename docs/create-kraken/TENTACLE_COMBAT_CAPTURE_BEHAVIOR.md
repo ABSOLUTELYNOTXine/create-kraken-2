@@ -206,3 +206,22 @@ The terminal three links make the triangular grip:
 Per-link angles are calculated from the three real rest lengths and close at 360 degrees. Terminal bend constraints are softened during wrapping, while distance constraints preserve link lengths.
 
 Build #110 is compile/package verified only. In-game player lifting, synchronized passenger position, exact visual closure, Mob regression, dismount and collision behavior remain pending. See TEST_REPORT_025_PLAYER_PASSENGER_FIX_AND_CLOSED_TRIANGLE.md.
+
+## 17. Build #111: segment-anchored capture without passenger mounting
+
+This implementation refinement supersedes the Player passenger workaround described in section 16.
+
+The Player is not a passenger, vehicle or rider of TentacleEntity. Capture is represented by a server-side desired position derived from the live midpoint of segment_07. The target's horizontal bounding-box support radius places its body just inside the terminal grip with the anchor link pressed against its near side. The final two links, segment_08 and segment_9_tip, close around the remaining sides.
+
+The server Player path runs after ordinary player movement through PlayerTickEvent.Post. While controlled, normal Player movement input is suppressed, then one collision-aware move is applied toward the segment_07 anchor and the server position is synchronized to the client. The move still uses vanilla block collision clipping. Mob movement continues through the existing server Entity.move controller.
+
+The chain pose, rather than an independent target waypoint, now supplies the capture movement:
+- WRAPPING closes the final three links around the live target bounds while the target is drawn onto segment_07.
+- LIFTING and HOLDING raise/retain the full arm pose.
+- WINDUP moves all chain nodes toward the base, carrying the target backward.
+- THROWING drives the whole chain forward; when the opening reaches its release point, the target inherits measured segment_07 velocity plus the forward launch impulse.
+- RECOVERING unwinds the grip and restores the normal idle drive.
+
+The simulation's idle muscle drive and traveling-wave range/frequency were increased because the owner reported that the Build #110 idle appeared nearly frozen. It remains a continuous procedural solver input. There is no keyframe animation clip.
+
+Build #111 compile/package verification is pending. The Player correction packet, collision response near walls/ceilings, Mob regression, visible three-link grip, throw and idle settling still require owner runtime testing.

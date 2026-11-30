@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -9,9 +10,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class TentacleCaptureManager {
-    private static final double MAX_CAPTURE_MOVE_PER_TICK = 0.85;
+    private static final double MAX_CAPTURE_MOVE_PER_TICK = 1.25;
     private static final double THROW_HORIZONTAL_DRAG = 0.98;
     private static final double THROW_GRAVITY = 0.08;
+    private static final ThreadLocal<Boolean> PLAYER_MOVE_CONTEXT = ThreadLocal.withInitial(() -> false);
     private static final Map<LivingEntity, CaptureData> CAPTURED = new WeakHashMap<>();
     private static final Map<LivingEntity, ThrowData> THROWN = new WeakHashMap<>();
 
@@ -27,15 +29,8 @@ public final class TentacleCaptureManager {
         if (existing != null) {
             return existing.holder() == holder;
         }
-        if (target instanceof Player && (target.isPassenger() || !holder.getPassengers().isEmpty())) {
-            return false;
-        }
         final CaptureData capture = new CaptureData(holder, target.position());
         CAPTURED.put(target, capture);
-        if (target instanceof Player && !target.startRiding(holder, true)) {
-            CAPTURED.remove(target);
-            return false;
-        }
         target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
         return true;
@@ -52,16 +47,22 @@ public final class TentacleCaptureManager {
         }
     }
 
-    public static Vec3 positionForRider(final LivingEntity target, final TentacleEntity holder) {
-        final CaptureData capture = getCaptureData(target);
-        if (capture != null && capture.holder() == holder) {
-            return capture.desiredPosition;
+    public static boolean isApplyingPlayerMovement() {
+        return PLAYER_MOVE_CONTEXT.get();
+    }
+
+    public static void movePlayer(final Player player) {
+        if (player == null || !isControlled(player)) {
+            return;
         }
-        final ThrowData thrown = getThrowData(target);
-        if (thrown != null && thrown.holder() == holder) {
-            return target.position().add(thrown.velocity);
+        final boolean previousContext = PLAYER_MOVE_CONTEXT.get();
+        PLAYER_MOVE_CONTEXT.set(true);
+        try {
+            player.move(MoverType.PLAYER, Vec3.ZERO);
+        } finally {
+            PLAYER_MOVE_CONTEXT.set(previousContext);
         }
-        return null;
+        afterMove(player);
     }
 
     public static Vec3 movementForMove(final LivingEntity target, final Vec3 requestedMovement) {
@@ -122,9 +123,6 @@ public final class TentacleCaptureManager {
         if (thrown.remainingTicks <= 0
                 || thrown.velocity.horizontalDistanceSqr() < 0.0025 && Math.abs(thrown.velocity.y) < 0.05) {
             THROWN.remove(target);
-            if (target.getVehicle() == thrown.holder()) {
-                target.stopRiding();
-            }
             target.setDeltaMovement(Vec3.ZERO);
         }
     }
@@ -147,9 +145,6 @@ public final class TentacleCaptureManager {
             return;
         }
         CAPTURED.remove(target);
-        if (target.getVehicle() == holder) {
-            target.stopRiding();
-        }
         if (target.isAlive() && !target.isRemoved()) {
             target.setDeltaMovement(velocity);
             target.hurtMarked = true;
@@ -185,9 +180,6 @@ public final class TentacleCaptureManager {
                 final LivingEntity target = entry.getKey();
                 iterator.remove();
                 if (target != null) {
-                    if (target.getVehicle() == holder) {
-                        target.stopRiding();
-                    }
                     if (target.isAlive() && !target.isRemoved()) {
                         target.setDeltaMovement(Vec3.ZERO);
                         target.hurtMarked = true;
@@ -202,8 +194,7 @@ public final class TentacleCaptureManager {
             if (entry.getValue().holder() == holder) {
                 final LivingEntity target = entry.getKey();
                 thrownIterator.remove();
-                if (target != null && target.getVehicle() == holder) {
-                    target.stopRiding();
+                if (target != null) {
                     target.setDeltaMovement(Vec3.ZERO);
                     target.hurtMarked = true;
                 }

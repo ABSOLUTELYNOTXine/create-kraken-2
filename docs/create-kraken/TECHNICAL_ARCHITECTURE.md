@@ -848,3 +848,15 @@ This is intended to resolve the difference between Mob AI movement and Player cl
 The final three links are model indices 7–9: segment_07 is the anchor side, segment_08 and segment_9_tip close the other sides. Their individual rest lengths define the natural radius and per-link chord-angle increments; the three angles close at 360 degrees. Terminal bend constraints are softened during wrapping, while distance constraints keep the link lengths. The proximal seven links remain the supporting arm.
 
 Build #110 compile/package success is recorded in TEST_REPORT_025_PLAYER_PASSENGER_FIX_AND_CLOSED_TRIANGLE.md. Minecraft runtime acceptance is still pending.
+
+## 44. Non-passenger capture anchored to segment_07
+
+Build #111 supersedes the Player passenger workaround in section 43. Capture never mounts a Player on the TentacleEntity.
+
+The capture manager stores the desired world position and controls ordinary LivingEntity movement. For Players, a logical-server `PlayerTickEvent.Post` handler runs one controlled `Player.move` after normal player input/movement, retaining vanilla block collision clipping. The Entity Mixin suppresses Player movement outside this controlled post-tick call. The resulting position is synchronized to the client. The target is not attached as a vehicle passenger and no `positionRider` transform exists.
+
+The desired position is computed from the live midpoint of chain link 7 / model `segment_07`, with the target's AABB support radius offset inward so the body is held against that link. The simulation updates the target anchor after the XPBD solver has advanced the chain. The final links 8 and 9 continue to close the terminal triangle around the target.
+
+Lift, hold, wind-up and forward snap now move the complete chain pose through its spring motor, including nodes 7–10. The target follows the segment_07 anchor while the chain pulls it backward and then drives it forward. Release velocity uses measured segment_07 velocity plus the intentional forward launch. This does not prove runtime alignment; in-game validation remains required.
+
+Idle muscle drive was increased and the low-frequency traveling wave was widened/re-timed so it produces visible continuous motion under the existing damping. Capture still reduces idle drive, and recovery restores it. No recorded animation clip or direct node-position overwrite was introduced.

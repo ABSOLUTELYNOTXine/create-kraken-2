@@ -786,3 +786,20 @@ The owner reported that Mob capture/lift worked but Player capture did not. The 
 The terminal three links are indices 7–9: segment_07 anchors first; segment_08 and segment_9_tip close around the player. Their individual rest lengths define three distinct chord-angle increments that sum to 360 degrees, so the final node closes back at the first. Bend constraints on those terminal links are softened during wrapping, while distance constraints preserve each link length. The remaining seven links are still the support arm.
 
 Build #110 compile/package success: [Actions run 46491357396](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46491357396), artifact ID 15412946398. JAR SHA-256: 7dab3e6a0f0286dbe2c5421632b8633238fda96631c4d2f75971e517ef231927. Runtime verification is pending. See TEST_REPORT_025_PLAYER_PASSENGER_FIX_AND_CLOSED_TRIANGLE.md.
+
+## 43. Non-passenger segment-anchored grip and full-arm throw
+
+Build #111 replaces the Player passenger workaround from Build #110. A captured Player is never mounted on the TentacleEntity and the capture state does not use vanilla vehicle/passenger relationships.
+
+- The server keeps the player target in the existing capture manager and applies movement from `PlayerTickEvent.Post`.
+- Normal Player movement is suppressed while captured or in the throw window. The post-tick controller applies one collision-aware `Player.move` toward the live grip anchor, then sends the resulting server position to the client. No passenger attachment, `positionRider` callback or dismount phase is used.
+- The grip anchor is the world-space midpoint of model segment_07 (chain link 7), offset by the target bounding-box support radius so the target body is held against that segment rather than at the tentacle entity's origin or AABB.
+- Segment_08 and segment_9_tip remain the two closing sides of the three-link terminal triangle.
+- During wrapping, the target follows segment_07 as the terminal links close. During lift, hold, wind-up and forward snap, the same live segment anchor carries the target with the chain.
+- The proximal chain and all three terminal links receive the arm-pose spring offset. WINDUP moves the complete chain pose back toward the base; THROWING moves it forward. The release inherits measured velocity from segment_07, not the distant tip.
+- Player and Mob capture share the same segment anchor and phase sequence. The Player-specific event exists only to make server movement authoritative against client input packets.
+- Idle muscle gain and wave amplitude/frequency have been raised from the nearly imperceptible Build #110 values. This remains a continuous procedural drive, not an animation clip. The low idle contribution is retained during capture and ramps back during recovery.
+
+New runtime state-transition lines use `[Create Kraken tentacle state]` so the next log can show SEARCHING/APPROACHING/WRAPPING/LIFTING/HOLDING/WINDUP/THROWING/RECOVERING transitions.
+
+Build #111 compile/package verification is pending. The changes are not considered runtime-approved until the owner verifies that no passenger icon or vehicle relationship appears, the Player remains magnetized to segment_07 without AABB-height snapping, the final two links close around the body, the whole arm clearly winds back and snaps forward, Mobs still work, and idle motion is visible and settles naturally. See `docs/create-kraken/TEST_REPORT_026_NON_PASSENGER_SEGMENT_ANCHOR_AND_IDLE.md`.
