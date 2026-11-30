@@ -115,4 +115,4 @@ Until those points are resolved by the asset, prior discussion or owner testing,
 
 ## 10. Current implementation boundary
 
-As of the date above, only the initial cooperative approach AI exists. Player targeting, wrapping, restraint, slam, throw, block-breaking escape, severing and the detached ragdoll lifetime are **design requirements only**. Do not report them as implemented.
+As of 2026-11-30, the initial cooperative Mob-approach AI now includes local block-aware waypoint selection and a blocked-state retry. This is still approach-only. Player targeting, wrapping, restraint, slam, throw, block-breaking escape, severing and the detached ragdoll lifetime are **design requirements only**. Do not report them as implemented.

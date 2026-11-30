@@ -711,3 +711,14 @@ The new server diagnostic is `[Create Kraken player SAT resolver]`. Build #95 pa
 The initial target steering gain was too weak in the owner's first behavior test. Current tuning uses `TARGET_MUSCLE_STRENGTH = 0.075` (previously `0.018`). Per-node influence is `weight * (0.35 + 0.65 * weight)`, which retains a stronger tip pull while making the middle and proximal chain participate. The steering error cap is `maximumReach() * 0.55`, so it adapts to the parsed chain scale rather than retaining a fixed world-block constant.
 
 This only modifies target-seeking drive. The accepted idle drive, XPBD constraints/compliance, damping, gravity and solver iteration schedule are unchanged. Runtime tests should watch for overshoot/oscillation around the target and confirm the idle baseline is unchanged. See `TEST_REPORT_017_STRONGER_TARGET_PULL.md`.
+
+
+## 34. Local obstacle-aware target steering
+
+`TentacleBrain` now performs a block-collision ray test from the current tip to its Mob target. A clear line uses the target anchor directly. An obstructed line produces a local waypoint search around the first blocking block's actual `VoxelShape` bounds. Each candidate must have a clear first leg from tip to waypoint, remain within the chain's model-derived reach, and avoid an excessive detour away from the target. Its score adds penalties for an occluded second leg and for sharp turns relative to the current tip tangent and the next leg.
+
+The selected waypoint is retained while the first leg remains clear, preventing per-tick direction thrashing. A substantial target displacement or a newly blocked waypoint causes replanning. If every candidate is rejected, the brain enters `BLOCKED`, returns the current tip position as its desired goal (zero target-directed error), and retries after a short delay. New states are `NAVIGATING` and `BLOCKED`.
+
+`TARGET_MUSCLE_STRENGTH` is now `0.02`, replacing Build #96's `0.075`. This parameter affects target-seeking acceleration only. Idle drive, XPBD compliance/iterations, environmental forces, block/entity contact solvers and shared segment poses are untouched.
+
+Limit: this is a local first-obstacle waypoint planner. It does not guarantee a route through complex multi-room geometry or narrow spaces that cannot accommodate the chain. The physical XPBD chain and block contact solver remain authoritative; the planner proposes a tip goal and never writes node positions. See `TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.

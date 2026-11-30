@@ -281,3 +281,10 @@ A supplemental post-movement SAT correction was added for the reported case wher
 ## 18. Stronger target pull tuning
 
 The owner reported that the first Mob approach was too weak. Target-driven muscle strength was increased from `0.018` to `0.075`, influence is shared farther down the chain using `weight * (0.35 + 0.65 * weight)`, and the maximum steering error now scales with 55% of actual chain reach. Original idle behavior and XPBD stiffness/compliance remain unchanged. See `TEST_REPORT_017_STRONGER_TARGET_PULL.md`. This tuning still requires a successful build and owner runtime review.
+
+
+## 19. Obstacle-aware target approach
+
+The first target approach pass now uses block-aware local route selection. Before steering directly toward a Mob, the brain ray-tests the path against block collision shapes. On obstruction, it evaluates nearby detour waypoints around the first blocking shape and scores them for distance, line-of-sight beyond the waypoint and chain turn smoothness. It follows the selected waypoint until it is reached or invalidated. If no usable waypoint exists, it pauses target-directed pull and retries rather than repeatedly pushing into the block.
+
+Target muscle strength is reduced from the Build #96 value of `0.075` to `0.02`. The original idle behavior and XPBD physical solver remain unchanged. This is local obstacle avoidance, not a complete global 3D pathfinder. See `TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.

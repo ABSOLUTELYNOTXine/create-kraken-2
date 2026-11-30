@@ -547,3 +547,18 @@ Build #95 passed on code commit `43f6cceebfbe05912ccc87491981798fd546bd79`; work
 ## 33. Stronger Mob approach steering
 
 The owner reported that the first target-driven approach was too weak. In code commit `eaf959cd77723176f0b1fd4f76093f207730b0e1`, target muscle strength increased from `0.018` to `0.075`; target influence is distributed with `weight * (0.35 + 0.65 * weight)` so the middle chain contributes instead of almost only the tip; and steering error is capped at 55% of the model-derived maximum reach instead of a fixed 12 blocks. The approved idle muscle/wave and XPBD physical constraints were not changed. See `docs/create-kraken/TEST_REPORT_017_STRONGER_TARGET_PULL.md`. Build and runtime results must be checked separately.
+
+
+## 34. Obstacle-aware Mob approach and reduced steering force
+
+The owner reported that the Build #96 pull was stronger than needed and that a tentacle must reason about its route instead of pushing its tip blindly into bends or solid blocks.
+
+The current target muscle strength is now `0.02`, superseding Build #96's `0.075`. Idle muscle, XPBD constraints, gravity, damping and collision resolution are unchanged.
+
+`TentacleBrain` now checks the block-collision ray between the current tip and the Mob target. If the direct route is blocked, it evaluates candidate waypoints around the first obstructing block's actual collision-shape bounds. Candidate scoring accounts for route length, visibility of the target beyond the waypoint, the current tip tangent and the turn required at the waypoint. The clearance and reach checks derive from the chain's rest lengths.
+
+The brain follows a selected clear first leg rather than selecting a new direction every tick. If the target moves substantially or the waypoint becomes blocked, it replans. If no candidate is reachable, target-driven steering pauses at the current tip and retries after a short interval instead of continuing to push into the obstruction.
+
+New local behavior states: `NAVIGATING` and `BLOCKED`. The current feature remains Mob approach only; this does not add wrapping, attacks, block destruction or player targeting. The waypoint planner is a first local obstacle-avoidance pass, not a global pathfinder through arbitrary multi-room mazes. Runtime inspection is still required to tune corner traversal and avoid oscillation.
+
+See `docs/create-kraken/TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.

@@ -25,7 +25,7 @@ public final class TentacleSimulation {
     private static final double DISTANCE_COMPLIANCE = 0.0004;
     private static final double BEND_COMPLIANCE = 0.025;
     private static final double IDLE_MUSCLE_STRENGTH = 0.024;
-    private static final double TARGET_MUSCLE_STRENGTH = 0.075;
+    private static final double TARGET_MUSCLE_STRENGTH = 0.02;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
