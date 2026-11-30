@@ -21,18 +21,18 @@ public final class TentacleSimulation {
     private static final int SUBSTEPS = 4;
     private static final int SOLVER_ITERATIONS = 10;
     private static final double GRAVITY = 0.08;
-    private static final double AIR_DAMPING = 0.93;
-    private static final double WATER_DAMPING = 0.90;
+    private static final double AIR_DAMPING = 0.86;
+    private static final double WATER_DAMPING = 0.84;
     private static final double WATER_GRAVITY_SCALE = 0.18;
     private static final double DISTANCE_COMPLIANCE = 0.0004;
     private static final double BEND_COMPLIANCE = 0.025;
     private static final double IDLE_MUSCLE_STRENGTH = 0.008;
-    private static final double TARGET_MUSCLE_STRENGTH = 0.024;
+    private static final double TARGET_MUSCLE_STRENGTH = 0.14;
     private static final double TARGET_VELOCITY_DAMPING = 0.34;
-    private static final double MAX_TARGET_ACCELERATION = 0.18;
-    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.018;
-    private static final int FIRST_WRAP_NODE = 7;
-    private static final double WRAP_MUSCLE_STRENGTH = 0.085;
+    private static final double MAX_TARGET_ACCELERATION = 0.75;
+    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
+    private static final int FIRST_WRAP_NODE = 6;
+    private static final double WRAP_MUSCLE_STRENGTH = 0.16;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
@@ -144,7 +144,7 @@ public final class TentacleSimulation {
                     .rotationY((float) Math.toRadians(entity.getYRot()));
             final Vec3 localTarget = rotate(desiredTipPosition.subtract(entity.position()), worldToLocal);
             final Vec3 error = localTarget.subtract(this.positions[SEGMENT_COUNT]);
-            final double maxSteeringError = this.maximumReach() * 0.38;
+            final double maxSteeringError = this.maximumReach() * 0.55;
             targetSteeringError = error.length() > maxSteeringError
                     ? error.normalize().scale(maxSteeringError)
                     : error;
@@ -506,12 +506,18 @@ public final class TentacleSimulation {
         final double startAngle = Math.atan2(rootDirection.z, rootDirection.x);
         final double direction = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
         final double t = (nodeIndex - FIRST_WRAP_NODE) / (double) (SEGMENT_COUNT - FIRST_WRAP_NODE);
-        final double remainingCoilLength = this.restLengths[7] + this.restLengths[8] + this.restLengths[9];
+        double remainingCoilLength = 0.0;
+        for (int i = FIRST_WRAP_NODE; i < SEGMENT_COUNT; i++) {
+            remainingCoilLength += this.restLengths[i];
+        }
+        final int wrapSegmentCount = SEGMENT_COUNT - FIRST_WRAP_NODE;
         final double targetHalfWidth = Math.max(targetBounds.getXsize(), targetBounds.getZsize()) * 0.5;
-        final double radius = Math.max(targetHalfWidth + this.modelScale * 0.18,
-                remainingCoilLength / (Math.PI * 2.0 * 0.88));
-        final double angle = startAngle + direction * t * Math.PI * 1.76;
-        final double verticalRange = Math.min(targetBounds.getYsize() * 0.24, this.maximumReach() * 0.025);
+        final double radius = Math.max(
+                targetHalfWidth + this.modelScale * 0.24,
+                remainingCoilLength / (wrapSegmentCount * Math.sqrt(2.0))
+        );
+        final double angle = startAngle + direction * t * Math.PI * 2.0;
+        final double verticalRange = Math.min(targetBounds.getYsize() * 0.42, remainingCoilLength * 0.10);
         final double y = center.y + (t - 0.5) * verticalRange;
         return new Vec3(center.x + Math.cos(angle) * radius, y, center.z + Math.sin(angle) * radius);
     }

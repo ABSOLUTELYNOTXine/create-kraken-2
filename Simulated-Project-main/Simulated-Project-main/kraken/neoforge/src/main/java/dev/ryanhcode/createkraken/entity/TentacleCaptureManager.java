@@ -3,11 +3,13 @@ package dev.ryanhcode.createkraken.entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class TentacleCaptureManager {
-    private static final Map<LivingEntity, TentacleEntity> CAPTURED = new WeakHashMap<>();
+    private static final double MAX_CAPTURE_MOVE_PER_TICK = 0.65;
+    private static final Map<LivingEntity, CaptureData> CAPTURED = new WeakHashMap<>();
 
     private TentacleCaptureManager() {
     }
@@ -17,30 +19,46 @@ public final class TentacleCaptureManager {
                 || target.level().isClientSide || holder.level().isClientSide) {
             return false;
         }
-        final TentacleEntity existing = CAPTURED.get(target);
-        if (existing != null && existing.isAlive()) {
-            return existing == holder;
+        final CaptureData existing = CAPTURED.get(target);
+        if (existing != null && existing.holder().isAlive()) {
+            return existing.holder() == holder;
         }
-        CAPTURED.put(target, holder);
+        CAPTURED.put(target, new CaptureData(holder, target.position()));
         target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
         return true;
     }
 
+    public static void setDesiredPosition(
+            final LivingEntity target,
+            final TentacleEntity holder,
+            final Vec3 desiredPosition
+    ) {
+        final CaptureData data = getCaptureData(target);
+        if (data != null && data.holder() == holder && desiredPosition != null) {
+            data.desiredPosition = desiredPosition;
+        }
+    }
+
+    public static Vec3 movementForMove(final LivingEntity target, final Vec3 requestedMovement) {
+        final CaptureData data = getCaptureData(target);
+        if (data == null) {
+            return requestedMovement;
+        }
+        if (data.lastMovementTick == target.tickCount) {
+            return Vec3.ZERO;
+        }
+        data.lastMovementTick = target.tickCount;
+        return clampLength(data.desiredPosition.subtract(target.position()), MAX_CAPTURE_MOVE_PER_TICK);
+    }
+
     public static boolean isCaptured(final LivingEntity target) {
-        if (target == null) {
-            return false;
-        }
-        final TentacleEntity holder = CAPTURED.get(target);
-        if (holder == null || holder.isRemoved() || !holder.isAlive()) {
-            CAPTURED.remove(target);
-            return false;
-        }
-        return true;
+        return getCaptureData(target) != null;
     }
 
     public static void release(final LivingEntity target, final TentacleEntity holder, final Vec3 velocity) {
-        if (target == null || holder == null || CAPTURED.get(target) != holder) {
+        final CaptureData data = getCaptureData(target);
+        if (data == null || data.holder() != holder) {
             return;
         }
         CAPTURED.remove(target);
@@ -55,16 +73,52 @@ public final class TentacleCaptureManager {
         if (holder == null) {
             return;
         }
-        CAPTURED.entrySet().removeIf(entry -> {
-            if (entry.getValue() != holder) {
-                return false;
+        final Iterator<Map.Entry<LivingEntity, CaptureData>> iterator = CAPTURED.entrySet().iterator();
+        while (iterator.hasNext()) {
+            final Map.Entry<LivingEntity, CaptureData> entry = iterator.next();
+            if (entry.getValue().holder() == holder) {
+                final LivingEntity target = entry.getKey();
+                iterator.remove();
+                if (target != null && target.isAlive() && !target.isRemoved()) {
+                    target.setDeltaMovement(Vec3.ZERO);
+                    target.hurtMarked = true;
+                }
             }
-            final LivingEntity target = entry.getKey();
-            if (target != null && target.isAlive() && !target.isRemoved()) {
-                target.setDeltaMovement(Vec3.ZERO);
-                target.hurtMarked = true;
-            }
-            return true;
-        });
+        }
+    }
+
+    private static CaptureData getCaptureData(final LivingEntity target) {
+        if (target == null) {
+            return null;
+        }
+        final CaptureData data = CAPTURED.get(target);
+        if (data == null) {
+            return null;
+        }
+        if (target.isRemoved() || !target.isAlive() || data.holder().isRemoved() || !data.holder().isAlive()) {
+            CAPTURED.remove(target);
+            return null;
+        }
+        return data;
+    }
+
+    private static Vec3 clampLength(final Vec3 value, final double maximumLength) {
+        final double length = value.length();
+        return length > maximumLength && length > 1.0E-8 ? value.scale(maximumLength / length) : value;
+    }
+
+    private static final class CaptureData {
+        private final TentacleEntity holder;
+        private Vec3 desiredPosition;
+        private int lastMovementTick = Integer.MIN_VALUE;
+
+        private CaptureData(final TentacleEntity holder, final Vec3 initialPosition) {
+            this.holder = holder;
+            this.desiredPosition = initialPosition;
+        }
+
+        private TentacleEntity holder() {
+            return this.holder;
+        }
     }
 }

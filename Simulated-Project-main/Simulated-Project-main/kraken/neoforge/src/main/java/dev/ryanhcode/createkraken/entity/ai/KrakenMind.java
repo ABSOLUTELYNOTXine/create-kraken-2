@@ -2,6 +2,7 @@ package dev.ryanhcode.createkraken.entity.ai;
 
 import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
+import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
@@ -18,7 +19,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 public final class KrakenMind {
-    private static final long THINK_INTERVAL = 10L;
+    private static final long THINK_INTERVAL = 2L;
     private static final Map<Level, Map<UUID, KrakenMind>> MINDS = new WeakHashMap<>();
 
     private final UUID ownerId;
@@ -74,6 +75,12 @@ public final class KrakenMind {
 
             final UUID currentTargetId = brain.targetId();
             if (currentTargetId == null) {
+                continue;
+            }
+
+            if (TentacleCaptureManager.isCaptured(brain.target())) {
+                reservedTargets.add(currentTargetId);
+                assignedTentacles.add(tentacle);
                 continue;
             }
 
