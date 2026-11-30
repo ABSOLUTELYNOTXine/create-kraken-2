@@ -824,3 +824,43 @@ See `docs/create-kraken/TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANG
 - Sources JAR SHA-256: `2695b937d1580b76d7f67c8634979bf490230827eb483b9a3854f58ec142c19c`
 
 The downloaded ZIP and both JARs were inspected. The Sources JAR's Git blob hashes for `TentacleCaptureManager.java` and `EntityPlayerCollisionMixin.java` match Build #104 exactly, confirming the original capture/restrain route was preserved. The updated triangle simulation, brain, base Entity and segment collision rig are present in the artifact. CI verifies compilation and packaging only; the owner still needs to check the result in Minecraft.
+
+
+## 38. Build #117 — body contact, reliable triangle closure, 10-block lift and stable motion
+
+Build #117 continues from the Build #104 foundation. It keeps the same server-side capture claim and `Entity.move` displacement substitution; it does not add passengers or a separate Player movement controller. It corrects the approach/contact geometry and adds a narrow collision exception for the actual throw flight.
+
+### Approach into the body, not above the head
+
+The target approach anchor clamps X/Z to the nearest point on the target AABB, but its Y coordinate is now the vertical center of the body. A tall tentacle whose tip begins above a Player or Mob therefore approaches the chest/body region rather than the top face of the AABB. Candidate scoring is primarily the distance from the tentacle base, with a smaller tip-distance term. The maximum acquisition distance is 90% of the physical chain reach. KrakenMind may replace a still-valid target when a new visible candidate is at least 0.8 blocks better by score; this prevents retaining a much farther target while a closer candidate is available.
+
+### Contact and capture
+
+WRAPPING starts on SAT contact between the target bounds and the OBBs of the final three model segments (indices 7–9). It no longer depends on the tip's point-distance reaching a near-zero threshold. During approach/contact solving, the collision solver does not apply its normal entity push impulse to the currently assigned target, so the mob is not pushed away from the tentacle that is trying to capture it. The existing target capture/restrain sequence remains.
+
+The terminal wrap spring is strengthened to `0.95`, and WRAPPING lasts 30 ticks before lift begins. The triangle still consists of the final three real XPBD links; no extra rendered ring or auxiliary hitbox is introduced.
+
+### Lift all LivingEntity targets to about 10 blocks
+
+Players and Mobs now use one shared model-scaled lift rule: `min(10.0 blocks, 0.65 × maximum chain reach)`. LIFTING lasts 24 ticks with smooth-step progression. This duration is chosen against the existing capture manager's 0.65-block-per-tick displacement cap, so the requested lift is physically reachable within the phase rather than asking for a large movement over only 12 ticks.
+
+### Collision during a throw
+
+During capture, the original captured-entity collision bypass remains. After release, a Player moving outward from the throwing tentacle at horizontal speed of at least 1.2 blocks/tick is ignored by that same tentacle's virtual voxel colliders and post-move SAT separation while the velocity remains outward. This lets the launch clear the tentacle instead of immediately clipping against its OBBs. World-block collision and collision with other tentacles remain active. This is a direction/speed filter, not a fixed scripted trajectory or passenger state.
+
+### Smoother root rotation and render cost
+
+The base uses a damped angular-velocity controller: target-facing speed is capped at 1.2 degrees per tick, idle sweep is 0.12 degrees per tick, and angular velocity eases with response 0.14. The entity tracking update interval is one tick so the slow yaw updates are not delivered in three-tick jumps. The 42-OBB culling envelope is cached once per client tick rather than rebuilding 84 transformed OBBs every time the renderer asks for a frustum bound.
+
+See `docs/create-kraken/TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`. Build #117 is compile/package-verified; owner runtime approval remains pending.
+
+
+### Build #117 compile/package verification
+
+**SUCCESS** on code commit `97a0bf919f0d3b2c2f78c8851d37e5911950c675`; GitHub Actions [Build #117](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46520140357), artifact ID `15427845436`.
+
+- Artifact ZIP SHA-256: `ad9b3835a1fba03ad39bc60689282314dac3cd5a5a6afcd8fe59a181d935162e`
+- Mod JAR SHA-256: `e5e80a293f08cab02f7e7cc601e0bcd60e890b56646cffb8d3f9d1223666b973`
+- Sources JAR SHA-256: `cb31b2e84a316792b1f8d24730ce5882827682be9a773a95f506c6faa1ec724f`
+
+The downloaded ZIP and both JARs were inspected. The Sources JAR contains torso-height targeting, terminal OBB contact capture, target-push exclusion, shared model-scaled lift, outward-flight collision filtering, smoothed base yaw and cached culling bounds. Compile/package success is not Minecraft runtime approval.

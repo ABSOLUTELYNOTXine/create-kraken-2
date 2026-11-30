@@ -415,3 +415,15 @@ The large root AABB is deliberately retained for engine indexing and AI broad-ph
 
 
 Build #116 passed compile/package on `rebuild/build104-foundation`, run [46516192183](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183). Root AABB/culling/light probe changes compile. Runtime visibility and collision review remain pending.
+
+
+### Step 2.6.9 — terminal prey contact, outbound throw clearance and cached culling (Build #117)
+
+- [x] detect target contact through SAT against the final three model OBBs (segment indices 7–9);
+- [x] do not apply the normal entity-repulsion impulse to the target currently assigned to this tentacle;
+- [x] during outward fast Player flight, omit only the source tentacle's virtual voxel colliders and its SAT correction;
+- [x] retain ordinary world-block collision and collision with other tentacles;
+- [x] cache the 42-part previous/current culling envelope once per client tick rather than recomputing it per render query;
+- [ ] runtime-test terminal OBB contact, throw clearance, roof lighting, and culling while the chain bends outside the root AABB.
+
+The Player flight filter requires horizontal speed of at least 1.2 blocks/tick and an outward direction dot product above 0.70. It is based on actual velocity, not a timer or a scripted movement state. Build #117 compile/package verification passed; runtime validation remains pending.

@@ -69,3 +69,10 @@ Owner runtime checks:
 6. Put blocks around the high eye-height and confirm the model samples light near the base instead of becoming black.
 7. Look away from the root AABB while a bent segment remains visible; confirm the OBB-derived culling bound keeps the entire model rendered.
 8. Confirm restored idle sway is visible, smooth and not excessively fast.
+
+
+## Build #117 addendum — superseded values and follow-up fixes
+
+Build #117 supersedes the provisional 2.4-block Player lift and 2-tick capture/approach tuning described in this report. The common Player/Mob lift is now model-scaled and capped at 10 blocks, with a 24-tick lift phase. It also extends the Build #104 capture movement path with a narrow outward-throw collision filter: while a Player is moving quickly away from its source tentacle, only that tentacle's virtual OBB colliders and SAT correction are skipped. The original server-side capture claim and `Entity.move` displacement substitution remain the restraint mechanism; the manager and Mixin now contain the additional directional collision-filter helper, so they are no longer byte-for-byte identical to Build #104.
+
+The torso-height approach anchor, final-three-OBB contact trigger, assigned-target push exclusion, nearest-target selection/hysteresis, damped root yaw and cached client culling bounds are all part of Build #117. See `TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`.

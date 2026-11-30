@@ -330,3 +330,14 @@ The early Build #99 wave shape and idle muscle are restored while retaining Buil
 
 
 Build #116 on `rebuild/build104-foundation` passed compilation and packaging. Actions run [46516192183](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183), artifact ID `15425271574`. ZIP SHA-256: `50a3b8e2261866ad76b0b974286e1d5b43a6422ad43e192976504b2b3c61b2d4`; mod JAR SHA-256: `42f2c80fbc0bb96ebd25bbcf10d4fa5af9b962ff52e8aada6ed0787a05faa4422`; Sources JAR SHA-256: `2695b937d1580b76d7f67c8634979bf490230827eb483b9a3854f58ec142c19c`. Artifact contents were inspected. This is compile/package verification only; runtime acceptance is pending.
+
+
+## 23. Build #117 — target contact, triangular closure and full lift
+
+Build #117 keeps the Build #104 capture/restrain route but fixes its approach endpoint: target Y is now the target's body center rather than the upper AABB face. Target selection is based primarily on base-to-target distance, limited to 90% of chain reach, and KrakenMind can switch from a stale target when a substantially nearer candidate appears.
+
+Capture begins on SAT contact with the final three model OBBs (indices 7–9), and the assigned target is exempt from the tentacle's entity push impulse. Terminal wrap spring is 0.95 and WRAPPING lasts 30 ticks. Player and Mob lift use the same formula, capped at 10 blocks or 65% of model reach, and LIFTING lasts 24 ticks to respect the existing 0.65-block-per-tick capture movement cap.
+
+The thrown Player is ignored by the source tentacle's OBB collision shapes and SAT correction while moving outward quickly; world blocks and other tentacles remain collidable. Base yaw uses a damped angular velocity, tracking interval is one tick, and OBB culling bounds are cached once per client tick. See `TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`.
+
+Build #117 compile/package verification: **SUCCESS**, Actions [46520140357](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46520140357), artifact ID `15427845436`. Runtime acceptance remains pending.

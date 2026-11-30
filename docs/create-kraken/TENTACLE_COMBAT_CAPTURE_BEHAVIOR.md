@@ -152,3 +152,14 @@ The base slowly rotates while searching, turns smoothly toward a target, then ho
 ## Build #116 verification
 
 Build #116 passed compilation and packaging on `rebuild/build104-foundation`, commit `c14caabe83688528879895854b5e4763d746fa51`; Actions run [46516192183](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183), artifact ID `15425271574`. ZIP SHA-256: `50a3b8e2261866ad76b0b974286e1d5b43a6422ad43e192976504b2b3c61b2d4`. Runtime acceptance remains pending.
+
+
+## 14. Build #117: body contact, triangle settle, shared lift and throw clearance
+
+The target approach point is on the nearest X/Z side of the target bounds at its vertical center, not the upper AABB face. This prevents a tip above the target from treating the top of the head as the contact point. Capture starts when the final three segment OBBs SAT-intersect the target bounds. The contact solver skips outward impulse against the currently assigned target so the Mob is not pushed away from the arm trying to hold it.
+
+The terminal three-link triangle has a stronger wrap spring and 30 ticks to close before lift begins. Player and Mob lift use the same `min(10 blocks, 65% of chain reach)` rule; LIFTING lasts 24 ticks to match the capture manager's existing 0.65-block-per-tick displacement limit.
+
+At release, a Player moving outward quickly from the source tentacle is ignored by that tentacle's virtual OBB colliders and SAT separation. World-block collisions and other tentacles remain active. This is a directional collision filter, not a passenger, teleport or scripted movement controller.
+
+Target selection now prioritizes base distance and can switch to a materially nearer candidate. Root yaw is eased with a damped angular velocity, entity tracking updates each tick, and culling OBB bounds are cached once per client tick. See `TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`. Build #117 compile/package verification passed; runtime acceptance is pending.
