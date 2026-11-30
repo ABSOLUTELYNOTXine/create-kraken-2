@@ -3,7 +3,7 @@
 Date: 2026-12-01  
 Branch: `rebuild/build104-foundation`  
 Code commit: `a908281e7d05376297970d980e51ebcbd6d7c050`  
-GitHub Actions run: [#135](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46534167089)
+GitHub Actions run: [#138](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46534167089)
 
 ## 1. Owner-requested behavior
 
