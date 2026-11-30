@@ -394,7 +394,7 @@ Build #77 passes compilation and packaging. No runtime acceptance is claimed.
 - [x] allow vanilla movement clipping to handle side, vertical, landing and step-up collisions;
 - [x] remove the post-tick player push handler to avoid competing responses;
 - [x] log the number of virtual VoxelShapes added to the server player movement collision pass;
-- [ ] compile/package with the new Mixin config and refmap;
+- [x] compile/package with the new Mixin config (Build #84 passed; refmap mapping remains a runtime verification item);
 - [ ] test collision, sprinting, jumping, standing and walking across the top of the tentacle in Minecraft;
 - [ ] confirm ship/Sable interaction remains unchanged.
 
