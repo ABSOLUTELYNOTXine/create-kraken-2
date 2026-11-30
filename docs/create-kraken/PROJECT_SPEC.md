@@ -341,3 +341,16 @@ Capture begins on SAT contact with the final three model OBBs (indices 7–9), a
 The thrown Player is ignored by the source tentacle's OBB collision shapes and SAT correction while moving outward quickly; world blocks and other tentacles remain collidable. Base yaw uses a damped angular velocity, tracking interval is one tick, and OBB culling bounds are cached once per client tick. See `TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`.
 
 Build #117 compile/package verification: **SUCCESS**, Actions [46520140357](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46520140357), artifact ID `15427845436`. Runtime acceptance remains pending.
+
+
+## 24. Terminal target grip and absolute height budget (Build #124)
+
+The target is supported by the third link counted backward from the tip: model segment index 7. The two tip-most links (indices 8 and 9) complete the triangular wrap. The target follows the actual midpoint/support surface of segment 7; it is not attached to the tip or a passenger seat.
+
+The nominal maximum target feet height is measured from the tentacle root. For `tentacle_small` (scale 0.5) it is 10 blocks above the root, not 10 blocks above the target's original position. The controller derives an additional horizontal-distance/usable-reach limit from the first seven rest links, leaving the final three links for the wrap. It therefore requests only the remaining lift up to the permitted final height. Big scales the nominal cap proportionally to its model scale. During LIFTING, the target follows segment 7's actual current pose, while the triangle uses a fixed initial capture AABB translated by the smooth lift offset.
+
+A new ServerPlayer tick Mixin gives captured Players an ordinary `Entity.move` call and reuses the same capture manager as Mobs. This is a movement-path attempt, not a verified fix: the Player client/server position path must be tested in Minecraft, especially reconciliation from later movement packets. No passenger mount or scripted teleport is introduced.
+
+Target-facing yaw now uses a proportional angle-following step based on the owner's Ancient Nature reference: wrap the yaw difference, clamp it to ±30 degrees, multiply by 0.36. Idle sweep remains 0.12 degrees/tick.
+
+See `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compile/package passes; runtime approval remains pending.
