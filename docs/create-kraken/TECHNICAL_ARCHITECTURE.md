@@ -860,3 +860,8 @@ The desired position is computed from the live midpoint of chain link 7 / model 
 Lift, hold, wind-up and forward snap now move the complete chain pose through its spring motor, including nodes 7–10. The target follows the segment_07 anchor while the chain pulls it backward and then drives it forward. Release velocity uses measured segment_07 velocity plus the intentional forward launch. This does not prove runtime alignment; in-game validation remains required.
 
 Idle muscle drive was increased and the low-frequency traveling wave was widened/re-timed so it produces visible continuous motion under the existing damping. Capture still reduces idle drive, and recovery restores it. No recorded animation clip or direct node-position overwrite was introduced.
+
+
+### Player movement gate correction
+
+The Player `Entity.move` hook now has two explicit paths: ordinary/client-driven Player movement is suppressed while the target is controlled; only the scoped call made by `TentacleCaptureManager.movePlayer` is allowed through to `movementForMove`. The manager applies the desired segment_07 displacement once, then runs the same post-move capture/throw bookkeeping. This prevents both player input escape and a zero-displacement post-tick call.

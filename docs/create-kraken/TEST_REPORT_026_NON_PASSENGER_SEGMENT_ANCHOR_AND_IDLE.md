@@ -51,3 +51,8 @@ The current change must not be treated as runtime-approved until Minecraft testi
 5. normal block collisions stop the target instead of passing through walls;
 6. Mobs still use the same intended capture sequence;
 7. idle motion is continuously visible and settles naturally after the grip.
+
+
+## Follow-up source audit
+
+The Player movement Mixin now forwards the controlled `Player.move` displacement to the capture manager only inside the explicit post-tick movement context. Outside that context, movement is suppressed. The post-tick manager then performs `afterMove` bookkeeping once. This corrects the initial Build #111 source draft, where the context-gated move would otherwise have received the unchanged zero vector.

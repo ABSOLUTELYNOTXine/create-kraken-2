@@ -108,9 +108,10 @@ public abstract class EntityPlayerCollisionMixin {
     @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
     private Vec3 create_kraken$moveCapturedEntity(final Vec3 requestedMovement) {
         final Entity movedEntity = (Entity) (Object) this;
-        if (movedEntity instanceof Player player && TentacleCaptureManager.isControlled(player)
-                && !TentacleCaptureManager.isApplyingPlayerMovement()) {
-            return Vec3.ZERO;
+        if (movedEntity instanceof Player player && TentacleCaptureManager.isControlled(player)) {
+            return TentacleCaptureManager.isApplyingPlayerMovement()
+                    ? TentacleCaptureManager.movementForMove(player, requestedMovement)
+                    : Vec3.ZERO;
         }
         if (movedEntity instanceof LivingEntity living
                 && !(living instanceof Player)
