@@ -1,6 +1,5 @@
 package dev.ryanhcode.createkraken.mixin;
 
-import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.Entity;
@@ -23,8 +22,8 @@ public abstract class PlayerCapturePoseMixin {
     )
     private boolean create_kraken$keepCapturedPlayerUpright(final Entity entity) {
         if (entity instanceof Player player
-                && player.getVehicle() instanceof TentacleEntity
-                && TentacleCaptureManager.isCaptured(player)) {
+                && player.getVehicle() instanceof TentacleEntity tentacle
+                && tentacle.isCapturePassengerLocked()) {
             return false;
         }
         return entity.isPassenger();
