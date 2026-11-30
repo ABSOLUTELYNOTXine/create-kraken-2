@@ -3,6 +3,10 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
 def generatedResources = project(":kraken:common").file("src/generated/resources")
 def commonResources = project(":kraken:common").file("src/main/resources")
 
