@@ -106,6 +106,16 @@ public abstract class EntityPlayerCollisionMixin {
         }
     }
 
+    @Inject(method = "stopRiding", at = @At("HEAD"), cancellable = true, remap = false)
+    private void create_kraken$preventCapturedPlayerDismount(final CallbackInfo ci) {
+        final Entity entity = (Entity) (Object) this;
+        if (!entity.level().isClientSide && entity instanceof Player player
+                && player.getVehicle() instanceof TentacleEntity
+                && TentacleCaptureManager.isCaptured(player)) {
+            ci.cancel();
+        }
+    }
+
     @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
     private Vec3 create_kraken$moveCapturedEntity(final Vec3 requestedMovement) {
         final Entity movedEntity = (Entity) (Object) this;
