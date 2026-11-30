@@ -810,3 +810,19 @@ The launch is tuned for approximately 20 blocks in ordinary open-air conditions.
 The capture manager remains a non-persistent in-memory prototype. Runtime tests must verify Mixin application, server/client prediction, collision against blocks, target death/disconnect, removal and moving SubLevels. Build #104 verifies compile and packaging only.
 
 See docs/create-kraken/TEST_REPORT_022_FAST_WRAP_LIFT_BACKSWING_THROW.md.
+
+## 40. Tight wrap geometry and sustained throw trajectory
+
+Build #106 supersedes the wrap and release details in the earlier controlled-capture sections.
+
+### Four-link wrap
+
+The four active links have different rest lengths. The simulation now solves a natural loop radius from those four values and computes each link's chord angle independently. The final node returns to the initial angle, producing a closed polygon. A small sinusoidal vertical pitch returns to its starting height. The natural radius and angle steps are cached once per TentacleSimulation instance. Wrap muscle strength is 2.0 so the links actively close rather than slowly drifting toward the goal.
+
+### Lift and throw
+
+After the 18-tick wrap closure, the target is lifted for 12 ticks by max(2.4 blocks, 1.35 × target height), held for 4–8 ticks, drawn behind the tentacle for 10 ticks by max(2.4 blocks, 1.35 × average link length), and snapped forward over 6 ticks.
+
+The launch then lasts 20 ticks. The server enforces 1.25 blocks/tick horizontal movement, 0.98 horizontal drag and 0.08 gravity. The theoretical unblocked horizontal displacement is about 20.8 blocks. This is not a fixed destination: each step is passed through Entity.move and vanilla block collision clipping. If an axis is blocked, the component on that axis is cancelled. The tentacle's own virtual player colliders are ignored during the throw so the released target is not pushed back into the wrap.
+
+Build #106 compile/package verification passed. Runtime quality, client correction, world collision and moving SubLevel behavior still require owner testing. See TEST_REPORT_023_TIGHT_WRAP_AND_SUSTAINED_THROW.md.

@@ -710,3 +710,33 @@ Mod JAR SHA-256: 317c930946b4bc11a6d54e2d079be7b496389e149c6512adac1db1abf3a5e97
 Sources JAR SHA-256: 2fcbcddc5b9776ad132505f0f842725b4cd2e3c77a2f2d8ed25bbf806624249f
 
 The GitHub-hosted Actions job passed compile and packaging. The JAR and Sources JAR were downloaded and inspected for the new chain rig, brain states, target-position movement manager and Mixin. This is not owner runtime approval.
+
+## 38. Tight wrap geometry and sustained throw trajectory
+
+Build #106 supersedes the visual-wrap and release details in sections 36–37.
+
+### Four-link wrap
+
+The four active links have different lengths. Equal 90-degree angle steps distorted the desired polygon under XPBD constraints. The current implementation solves a natural loop radius from those four rest lengths and calculates an individual chord angle for each link: 2 × asin(linkLength / (2 × radius)). The final node closes at the initial angle. A small sine-shaped vertical pitch returns to its starting height. Radius and link angle steps are cached per simulation instance. Wrap muscle strength is now 2.0, and the proximal wrap links participate strongly instead of barely moving.
+
+### Throw sequence
+
+After contact and the 18-tick wrap closure:
+- lift for 12 ticks to max(2.4 blocks, 1.35 × target height);
+- hold for 4–8 ticks;
+- draw back for 10 ticks by max(2.4 blocks, 1.35 × average link length);
+- snap forward for 6 ticks;
+- sustain a server-driven throw trajectory for 20 ticks with 1.25 horizontal speed, 0.98 horizontal drag and 0.08 gravity;
+- recover/uncoil over 16 ticks.
+
+The calculated open-air horizontal displacement is about 20.8 blocks before inherited tip velocity. The actual range depends on collision geometry. Player input is overridden during the short throw window; afterward normal control returns.
+
+### Movement authority
+
+The thrown target is moved one time per game tick by modifying the requested Entity.move vector. Vanilla world collision clipping remains active. Horizontal or vertical components are cancelled when the corresponding movement is clipped. The tentacle's own virtual movement colliders are skipped during capture/throw, preventing the wrap from ejecting its target.
+
+This is still a server-thread in-memory prototype. Multiplayer prediction, reconnect/death behavior and moving SubLevel interactions require Minecraft runtime testing. See TEST_REPORT_023_TIGHT_WRAP_AND_SUSTAINED_THROW.md.
+
+## 39. Runtime approval boundary
+
+Build #106 is compile/package verified only. The owner must still confirm the visual loop closes around the actual player hitbox, the lift/back-swing are visible, the throw travels about 20 blocks in open terrain, block collisions stop it correctly, and the target regains control after the 20-tick throw period.

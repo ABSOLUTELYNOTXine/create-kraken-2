@@ -156,3 +156,21 @@ The Build #104 behavior is:
 The code is build-verified in GitHub Actions Build #104, but the new wrap geometry, lift, movement Mixin, multiplayer prediction and actual throw distance still require owner testing in Minecraft. The previous Build #101 55–145 tick hold and weak 0.52 horizontal release are no longer the active values.
 
 See TEST_REPORT_022_FAST_WRAP_LIFT_BACKSWING_THROW.md for implementation values and the owner test matrix.
+
+## 14. Tight wrap geometry and sustained throw
+
+This section supersedes the Build #104 wrap and throw parameters in section 13.
+
+The target is held on near-surface contact while the final four chain links form a closed four-sided loop. Each link gets an angular step derived from its own rest length, so the polygon's chord lengths match the model's actual link lengths. The loop is centered on the target AABB, with a small vertical pitch. The wrap controller uses a stronger spring so the links actively close around the body.
+
+After the 18-tick wrap:
+1. Lift the target for 12 ticks to at least 2.4 blocks, or 1.35 times target height.
+2. Hold for 4–8 ticks.
+3. Draw the target behind the tentacle over 10 ticks, at least 2.4 blocks or 1.35 average link lengths.
+4. Snap forward over 6 ticks.
+5. Launch using a 20-tick server movement trajectory: 1.25 horizontal blocks/tick, horizontal drag 0.98 and gravity 0.08. Open-air horizontal displacement is about 20.8 blocks before minor inherited tip velocity.
+6. Return the chain through the 16-tick recovery phase.
+
+The throw is executed through server-authoritative Entity.move calls with normal world collision clipping. A wall or other obstruction can reduce its range; the target does not pass through blocks. Player input is ignored during the 20-tick throw window and restored afterward. This is not a teleport or passenger mount.
+
+Build #106 is build-verified but not owner runtime-approved. See TEST_REPORT_023_TIGHT_WRAP_AND_SUSTAINED_THROW.md.

@@ -82,3 +82,8 @@ The JAR and Sources JAR were downloaded and inspected. Compiled classes include 
 11. Repeat while standing on a moving/rotating Aeronautics/Sable ship deck.
 
 No slam, damage, block-breaking escape, severing or detached ragdoll is implemented in this pass.
+
+
+## Superseded by Build #106
+
+The Build #104 wrap radius and single-impulse throw in this report were replaced after owner screenshots showed that the chain did not close cleanly around the player and the observed throw reached only about four blocks. The active geometry and sustained 20-tick throw are documented in TEST_REPORT_023_TIGHT_WRAP_AND_SUSTAINED_THROW.md, built in Actions run [#106](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46484454125).
