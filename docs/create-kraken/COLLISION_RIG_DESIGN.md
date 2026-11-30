@@ -385,3 +385,17 @@ Code HEAD: `dce66ea3b82fddfdbfd19c2192e907a27d36dc25`. **BUILD SUCCESSFUL.** Git
 The bug was a double application of the Sable plot offset: the inverse logical-pose result already represented plot-storage coordinates, but the old helper converted it through `LevelPlot.toGlobal` a second time. Full reasoning: `TEST_REPORT_013_SABLE_PLOT_STORAGE_COORDINATES.md`.
 
 Build #77 passes compilation and packaging. No runtime acceptance is claimed.
+
+
+### Step 2.6.7 — Native block-like player collision
+
+- [x] register an Entity movement-collider Mixin in the Kraken NeoForge module;
+- [x] add the world AABB of each nearby model-derived OBB as a VoxelShape for Player movement on client and server;
+- [x] allow vanilla movement clipping to handle side, vertical, landing and step-up collisions;
+- [x] remove the post-tick player push handler to avoid competing responses;
+- [x] log the number of virtual VoxelShapes added to the server player movement collision pass;
+- [ ] compile/package with the new Mixin config and refmap;
+- [ ] test collision, sprinting, jumping, standing and walking across the top of the tentacle in Minecraft;
+- [ ] confirm ship/Sable interaction remains unchanged.
+
+The player collision envelope uses axis-aligned bounds around the 42 OBB parts because vanilla VoxelShape movement collision is axis-aligned. Strongly rotated parts may therefore have a larger solid envelope than the visual OBB. No actual world blocks are placed. See `TEST_REPORT_014_BLOCKLIKE_PLAYER_COLLIDERS.md`.
