@@ -1,3 +1,4 @@
 {
-  "entity.create_kraken.tentacle": "Щупальце кракена"
+  "entity.create_kraken.tentacle": "Щупальце кракена",
+  "item.create_kraken.debug_stick": "Отладочная палка щупальца"
 }
