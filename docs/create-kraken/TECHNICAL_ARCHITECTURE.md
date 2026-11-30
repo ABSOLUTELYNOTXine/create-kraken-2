@@ -640,3 +640,34 @@ The final count is undecided (six is currently more likely; eight remains possib
 A per-Kraken KrakenMind coordinates shared target awareness and tasks. It assigns roles and reservations so multiple tentacles do not duplicate pursuit unless a task explicitly needs multiple contributors. Each TentacleBrain owns its local behavior and motion intent. TentacleSimulation continues to own chain physics and consumes the mount boundary pose; the coordinator never writes individual chain-node coordinates.
 
 Full design and implementation order: KRAKEN_BODY_AND_TENTACLE_MOUNT_DESIGN.md.
+
+
+## 30. TentacleBrain and KrakenMind — first cooperative AI pass
+
+### Ownership
+
+Each `TentacleEntity` owns one `TentacleBrain`. `KrakenMind` is a coordinator per parent Kraken UUID, not a node animator. `TentacleEntity.attachToKraken(UUID ownerId, int socketIndex)` supplies the stable owner/mount identity; these values are saved in NBT. An unmounted standalone tentacle defaults to its own entity UUID as the owner group.
+
+### First target behavior
+
+The initial target type is `Mob` only. The first local states are `IDLE`, `APPROACHING`, and `CONTACT`. `CONTACT` means the current tip is within the approach radius; it does not yet mean a grab or attack.
+
+Every 10 game ticks the mind:
+1. asks each tentacle brain for up to twelve reachable Mob candidates;
+2. retains valid existing assignments first, to avoid target thrashing;
+3. builds the remaining tentacle/target pairs;
+4. sorts pairs by current tip distance plus a small root-distance penalty;
+5. reserves one tentacle per target UUID within this Kraken group;
+6. leaves unmatched tentacles idle.
+
+This is a greedy one-to-one assignment for the first Mob-approach prototype. It is not the final ship-task allocator. Later ship interaction can assign different roles/contact slots to multiple tentacles on the same physical target.
+
+### Physics boundary
+
+The brain outputs a desired world-space tip position. The simulation converts the error to local space and adds a bounded steering acceleration with influence increasing toward the tip. It never writes positions directly. XPBD continues to solve the chain, constraints, gravity, water response, block/entity contacts and rendering state. Server simulation remains authoritative; synchronized node positions carry the resulting motion to clients.
+
+### Scope boundary
+
+Players are excluded from the candidate scan. There is no attack, damage, capture, ship recognition, ship task board, central body entity, body socket rotation, or multi-role task allocation in this first pass. A standalone tentacle can test approaching one Mob; group assignment is only testable after a future body entity attaches multiple tentacles to the same owner UUID.
+
+Build #93 passed on code commit `258ae023e937ddc9663db7625f92c0e5ce3f9c0f`. See `TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.

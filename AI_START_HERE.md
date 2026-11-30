@@ -502,3 +502,22 @@ The beak is part of the decorative body presentation for now. No beak attack, in
 The final tentacle count is undecided. Six is currently more likely than eight, but the code must be data-driven from available mount locators rather than hardcoding either count. Each tentacle remains an independent agent; a per-Kraken KrakenMind will coordinate goals/tasks and use reservations/role slots to avoid all tentacles pursuing one target unnecessarily. Individual TentacleBrain instances execute local tasks and control intent, while TentacleSimulation remains responsible for the flexible chain physics.
 
 Full architecture and the implementation order: docs/create-kraken/KRAKEN_BODY_AND_TENTACLE_MOUNT_DESIGN.md.
+
+
+## 30. First cooperative AI foundation — implementation status
+
+The first behavior layer is now implemented in `entity/ai/TentacleBrain.java` and `entity/ai/KrakenMind.java`.
+
+- Each `TentacleEntity` owns its own `TentacleBrain`.
+- The current behavior states are `IDLE`, `APPROACHING`, and `CONTACT`.
+- The first target category is Minecraft `Mob` only. Players are deliberately excluded until player-grab behavior is designed.
+- A `KrakenMind` groups attached tentacles by the parent Kraken UUID. Standalone `/summon create_kraken:tentacle` instances use their own entity UUID until a body attaches them.
+- Tentacle owner UUID and mount index are persisted in entity NBT. The body-side integration point is `TentacleEntity.attachToKraken(ownerId, socketIndex)`.
+- The coordinator thinks every 10 game ticks. It retains valid current assignments, then globally ranks the remaining tentacle/target pairs by tip-to-target distance plus a small root-distance term.
+- Initial capacity is one tentacle per Mob per Kraken owner group. This prevents six tentacles from all pursuing one ordinary Mob. Multi-tentacle ship tasks will later use explicit different roles/slots rather than accidentally duplicating the same target.
+- The first twelve reachable Mob candidates per tentacle are considered. Reach is derived from the existing chain's rest lengths, not from the provisional body size.
+- `TentacleBrain` supplies a desired tip position. `TentacleSimulation` converts it into a bounded, tip-weighted steering acceleration; XPBD still owns node positions, constraints, gravity, contacts, and the final chain shape.
+
+This is a **first approach/coordination prototype**, not the complete Kraken AI. There is no attack, damage, player capture, ship recognition, ship role allocation, or body-driven mount motion yet. A standalone summoned tentacle can demonstrate approach to one Mob. Group-level distribution becomes testable once the central body entity attaches multiple tentacles to the same owner UUID and mount indices.
+
+Build #93 passed on code commit `258ae023e937ddc9663db7625f92c0e5ce3f9c0f`, workflow [46450656266](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46450656266), artifact ID `15394216573`. JAR SHA-256: `ddd747ab9f354b7532b65da0f337b0c9f32fc3c6e9cde4c8d7a28bd0d77122fb`. Runtime behavior is not yet owner-approved. Full report: `docs/create-kraken/TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.

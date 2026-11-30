@@ -103,3 +103,16 @@ Still open:
 7. Scale the same data-driven implementation to the owner's final tentacle count.
 
 The body model can be authored in parallel with the first brain work. The code should not guess its final socket transforms before the actual asset is available.
+
+
+## 8. First AI code integration
+
+The first behavior foundation is implemented without requiring the body asset:
+
+- a standalone tentacle gets an independent `TentacleBrain`;
+- the future body can group multiple tentacles by calling `attachToKraken(ownerUUID, mountIndex)`;
+- owner UUID and mount index persist in tentacle NBT;
+- `KrakenMind` groups active tentacles by owner UUID and assigns reachable Mob targets one-to-one by default;
+- each brain outputs a tip goal, while the XPBD solver handles the actual movement.
+
+Until a central body entity exists and attaches several tentacles to the same owner UUID, separate `/summon` instances are separate coordination groups. Thus the current build can demonstrate one tentacle approaching a Mob, but cannot yet demonstrate the final six-tentacle team in-game. This avoids fake proximity-based grouping. Build and implementation status: `TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.

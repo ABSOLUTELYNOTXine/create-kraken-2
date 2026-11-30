@@ -250,3 +250,16 @@ The beak is part of the decorative body presentation for now. Do not implement b
 The tentacle count is not finalized. Six is currently more likely, but the architecture must not be hardcoded to six or eight. Active tentacle instances are created from the available body attachment locators.
 
 Full technical detail: KRAKEN_BODY_AND_TENTACLE_MOUNT_DESIGN.md.
+
+
+## 15. First cooperative AI implementation (prototype)
+
+The first behavior implementation is deliberately narrow:
+
+- Each tentacle owns a `TentacleBrain` with `IDLE`, `APPROACHING`, and `CONTACT` states.
+- The first discoverable target type is a non-player Minecraft `Mob`. The first action is approach only; no attack, damage, grabbing, or player capture.
+- A `KrakenMind` coordinates tentacles that share one parent Kraken UUID. It preserves valid assignments and reserves one tentacle per Mob target by default, so multiple tentacles do not all pursue the same ordinary mob.
+- The target assignment is converted into a bounded steering input for the existing XPBD chain. The brain does not directly set chain nodes.
+- The final tentacle count remains undecided and the implementation is count-independent.
+
+Standalone summoned tentacles currently form separate owner groups. Actual multi-tentacle cooperation must be tested after the central body entity attaches several tentacles using its stable UUID and mount indices. See `TEST_REPORT_015_COOPERATIVE_TENTACLE_BRAIN.md`.
