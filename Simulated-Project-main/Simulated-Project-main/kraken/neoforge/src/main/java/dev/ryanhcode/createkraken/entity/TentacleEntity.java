@@ -134,7 +134,7 @@ public final class TentacleEntity extends Entity {
                     SoundEvents.WITHER_BREAK_BLOCK,
                     SoundSource.HOSTILE,
                     1.0F,
-                    0.88F + this.level().getRandom().nextFloat() * 0.24F
+                    0.88F + this.getRandom().nextFloat() * 0.24F
             );
         }
     }
