@@ -41,9 +41,16 @@ The server logs each TentacleBrain state transition with the `[Create Kraken ten
 
 ## Verification boundary
 
-**GitHub Actions compile/package verification: pending.**
+**GitHub Actions compile/package verification: SUCCESS, Build #112.**
 
-The current change must not be treated as runtime-approved until Minecraft testing confirms:
+- Code commit: `bfd7e6d21fc3af18ac2e1ec74923d69f9d331c40`
+- Workflow: [Build #112](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46496759508)
+- Artifact ID: `15413693448`
+- ZIP SHA-256: `c9407962b4d1a8945183da43a9af651d919e24275579fd7b1010a2c5634ce19b`
+- Mod JAR SHA-256: `f3a2ebb7b3da7dfe788e317a7168a6cf7e0cbaa5181fea40ee3351c43d256c00`
+- Sources JAR SHA-256: `fbc70077528e8af4b986da5871e17f4dabf0cfc482af7356fa31818aa11b545d`
+
+The workflow passed compile and packaging. The downloaded artifact ZIP and JAR contents were inspected. **This is not owner runtime approval.** The current change must not be treated as runtime-approved until Minecraft testing confirms:
 1. no passenger/vehicle relationship appears at any point;
 2. the player stays attached to segment_07 rather than snapping to the TentacleEntity AABB;
 3. segment_08 and segment_9_tip visibly close around the player's body;

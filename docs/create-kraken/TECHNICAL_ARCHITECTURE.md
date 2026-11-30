@@ -865,3 +865,8 @@ Idle muscle drive was increased and the low-frequency traveling wave was widened
 ### Player movement gate correction
 
 The Player `Entity.move` hook now has two explicit paths: ordinary/client-driven Player movement is suppressed while the target is controlled; only the scoped call made by `TentacleCaptureManager.movePlayer` is allowed through to `movementForMove`. The manager applies the desired segment_07 displacement once, then runs the same post-move capture/throw bookkeeping. This prevents both player input escape and a zero-displacement post-tick call.
+
+
+### Build #112 verification
+
+Build #112 compile/package verification: **SUCCESS** on code commit `bfd7e6d21fc3af18ac2e1ec74923d69f9d331c40`, GitHub Actions run [46496759508](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46496759508), artifact ID `15413693448`. Artifact ZIP SHA-256: `c9407962b4d1a8945183da43a9af651d919e24275579fd7b1010a2c5634ce19b`; mod JAR SHA-256: `f3a2ebb7b3da7dfe788e317a7168a6cf7e0cbaa5181fea40ee3351c43d256c00`; Sources JAR SHA-256: `fbc70077528e8af4b986da5871e17f4dabf0cfc482af7356fa31818aa11b545d`. The downloaded ZIP and JAR contents were inspected. This verifies compilation and packaging only. Owner runtime testing remains pending.
