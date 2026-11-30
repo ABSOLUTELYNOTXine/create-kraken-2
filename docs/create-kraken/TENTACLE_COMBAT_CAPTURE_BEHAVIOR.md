@@ -174,3 +174,20 @@ After the 18-tick wrap:
 The throw is executed through server-authoritative Entity.move calls with normal world collision clipping. A wall or other obstruction can reduce its range; the target does not pass through blocks. Player input is ignored during the 20-tick throw window and restored afterward. This is not a teleport or passenger mount.
 
 Build #106 is build-verified but not owner runtime-approved. See TEST_REPORT_023_TIGHT_WRAP_AND_SUSTAINED_THROW.md.
+
+## 15. Owner-numbered three-link triangular grip and whole-arm throw
+
+This section supersedes the four-link wrap specification in section 14.
+
+The owner numbers the last three visible links backward from the tip:
+- 3: model segment_07, the anchor/contact side that receives the player;
+- 2: model segment_08, which folds around the player;
+- 1: model segment_9_tip, which closes the other side.
+
+Together these three links form a near-triangular enclosure around the player's body. The preceding seven segments remain the supporting arm and actively move with the grip.
+
+At the end of the 18-tick wrap, the simulation saves its current chain pose. The seven-segment proximal arm then follows one shared offset: upward during lift, held at height, pulled backward during wind-up, and driven forward during the snap. The offset grows quadratically toward the grip, so the base remains fixed and the chain bends progressively rather than moving as a rigid rod.
+
+The player sequence remains: lift 12 ticks, hold 4–8 ticks, wind-up 10 ticks, forward snap 6 ticks, sustained 20-tick launch at 1.25 horizontal velocity with 0.98 drag and gravity 0.08, then 16-tick recovery. Actual throw distance remains dependent on block collision.
+
+Build #107 is compile/package verified only. The actual triangular enclosure and whole-arm motion still require owner testing in Minecraft. See `TEST_REPORT_024_THREE_LINK_TRIANGULAR_GRIP_AND_WHOLE_ARM_SWING.md`.

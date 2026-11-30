@@ -75,3 +75,8 @@ Pending. CI confirms compilation and packaging, not in-game correctness. Verify:
 10. Repeat on a moving/rotating Aeronautics/Sable ship deck.
 
 No slam, damage, block-breaking escape, severing or detached ragdoll is included in this pass.
+
+
+## Superseded by Build #107
+
+The four-link enclosure in this report is no longer active. Build #107 uses the final three model links from the tip (owner numbering 3, 2, 1) to form a near-triangular grip, while the remaining seven segments actively support and move the player through lift, back-swing and forward snap. See `TEST_REPORT_024_THREE_LINK_TRIANGULAR_GRIP_AND_WHOLE_ARM_SWING.md` and [Actions #107](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46487041375).

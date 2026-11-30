@@ -826,3 +826,15 @@ After the 18-tick wrap closure, the target is lifted for 12 ticks by max(2.4 blo
 The launch then lasts 20 ticks. The server enforces 1.25 blocks/tick horizontal movement, 0.98 horizontal drag and 0.08 gravity. The theoretical unblocked horizontal displacement is about 20.8 blocks. This is not a fixed destination: each step is passed through Entity.move and vanilla block collision clipping. If an axis is blocked, the component on that axis is cancelled. The tentacle's own virtual player colliders are ignored during the throw so the released target is not pushed back into the wrap.
 
 Build #106 compile/package verification passed. Runtime quality, client correction, world collision and moving SubLevel behavior still require owner testing. See TEST_REPORT_023_TIGHT_WRAP_AND_SUSTAINED_THROW.md.
+
+## 42. Three-segment terminal grip and whole-arm swing
+
+Build #107 replaces the four-link wrap geometry in the previous section.
+
+The model's terminal links map from the owner numbering as follows: owner link 3 is model index 7 (`segment_07`), link 2 is index 8 (`segment_08`), and link 1 is index 9 (`segment_9_tip`). Only indices 7–9 are wrap-controlled. Nodes 7–10 form a three-sided loop using each link's own rest length; link 3 forms the anchor/contact side while links 2 and 1 close around the player's other sides.
+
+The proximal chain (indices 0–6) now receives a shared world-space pose offset from TentacleBrain. At wrap completion the simulation snapshots its current pose. The motor distributes lift/back-swing/forward-snap offsets quadratically over nodes 1–6 while keeping the root pinned. The XPBD solver continues to own the actual chain positions and collisions.
+
+The pose timeline is lift 12 ticks, hold 4–8, back-swing 10, forward snap 6, recovery 16. The sustained 20-tick server launch from Build #106 remains active. See `TEST_REPORT_024_THREE_LINK_TRIANGULAR_GRIP_AND_WHOLE_ARM_SWING.md`.
+
+This code passed Build #107 compile/package verification but has not yet received owner runtime approval.

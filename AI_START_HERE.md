@@ -740,3 +740,35 @@ This is still a server-thread in-memory prototype. Multiplayer prediction, recon
 ## 39. Runtime approval boundary
 
 Build #106 is compile/package verified only. The owner must still confirm the visual loop closes around the actual player hitbox, the lift/back-swing are visible, the throw travels about 20 blocks in open terrain, block collisions stop it correctly, and the target regains control after the 20-tick throw period.
+
+## 41. Three-link terminal grip and whole-arm swing
+
+Build #107 replaces the four-link wrap from Build #106 to match the owner's numbered segment drawing.
+
+### Actual model mapping
+
+The Blockbench model has ten segments, root-to-tip. Counting backward from the tip:
+- owner link 3 = model index 7, `segment_07`;
+- owner link 2 = model index 8, `segment_08`;
+- owner link 1 = model index 9, `segment_9_tip`.
+
+The mapping was verified against the current `tentacle.bbmodel` outliner and group names.
+
+### Grip shape
+
+The only wrap-controlled links are indices 7–9, driven through nodes 7–10. Their individual rest lengths define a three-sided, near-triangular loop around the target AABB. Segment_07 is the anchor/contact side; segment_08 and segment_9_tip fold around the remaining sides. The earlier four-link loop is superseded.
+
+### Whole-arm movement
+
+The proximal chain (indices 0–6) actively participates in the capture sequence. At the end of the 18-tick wrap, `TentacleSimulation.beginCapturePose()` snapshots the current XPBD pose. The Brain then supplies a world-space arm offset:
+- rise over the 12-tick lift;
+- maintain the raised pose during hold;
+- pull backward over the 10-tick wind-up;
+- drive forward over the 6-tick snap;
+- fade the pose over the 16-tick recovery.
+
+The offset is distributed quadratically over proximal nodes 1–6, leaving node 0 pinned. It is applied as a spring acceleration, not a direct positional write. XPBD distance/bend constraints, collisions and render synchronization remain authoritative.
+
+The 20-tick server launch from Build #106 is retained: horizontal speed 1.25, drag 0.98 and gravity 0.08, yielding about 20.8 blocks of unblocked horizontal travel. See `TEST_REPORT_024_THREE_LINK_TRIANGULAR_GRIP_AND_WHOLE_ARM_SWING.md`.
+
+Build #107 passed CI compile/package verification; owner runtime approval is still pending.
