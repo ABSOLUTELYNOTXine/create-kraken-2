@@ -2,9 +2,11 @@ package dev.ryanhcode.createkraken.mixin;
 
 import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
+import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
 import dev.ryanhcode.createkraken.entity.TentaclePhysicsHandler;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -47,6 +49,9 @@ public abstract class EntityPlayerCollisionMixin {
             final AABB movementBounds,
             final CallbackInfoReturnable<List<VoxelShape>> cir
     ) {
+        if (movingEntity instanceof LivingEntity living && TentacleCaptureManager.isCaptured(living)) {
+            return;
+        }
         if (!(movingEntity instanceof Player player) || !player.isAlive() || player.isSpectator()) {
             return;
         }
@@ -99,6 +104,19 @@ public abstract class EntityPlayerCollisionMixin {
         }
     }
 
+    @Inject(method = "move", at = @At("HEAD"), cancellable = true, remap = false)
+    private void create_kraken$restrainCapturedEntity(
+            final MoverType moverType,
+            final Vec3 requestedMovement,
+            final CallbackInfo ci
+    ) {
+        final Entity movedEntity = (Entity) (Object) this;
+        if (movedEntity instanceof LivingEntity living && TentacleCaptureManager.isCaptured(living)) {
+            living.setDeltaMovement(Vec3.ZERO);
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "move", at = @At("TAIL"), remap = false)
     private void create_kraken$resolveTentacleCornerPenetration(
             final MoverType moverType,
@@ -106,6 +124,9 @@ public abstract class EntityPlayerCollisionMixin {
             final CallbackInfo ci
     ) {
         final Entity movedEntity = (Entity) (Object) this;
+        if (movedEntity instanceof LivingEntity living && TentacleCaptureManager.isCaptured(living)) {
+            return;
+        }
         if (!(movedEntity instanceof Player player) || !player.isAlive() || player.isSpectator()) {
             return;
         }

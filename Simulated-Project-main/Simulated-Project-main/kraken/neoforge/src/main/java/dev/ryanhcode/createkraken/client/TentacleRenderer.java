@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.ryanhcode.createkraken.entity.SegmentPose;
-import dev.ryanhcode.createkraken.entity.TentacleModelScale;
+
 import dev.ryanhcode.createkraken.entity.hitbox.AccurateHitbox;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentHitboxGroup;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
@@ -60,7 +60,7 @@ public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
             poseStack.pushPose();
             poseStack.translate(segmentPose.start().x * 16.0, segmentPose.start().y * 16.0, segmentPose.start().z * 16.0);
             poseStack.mulPose(segmentPose.rotation());
-            poseStack.scale(TentacleModelScale.MODEL_SCALE, TentacleModelScale.MODEL_SCALE, TentacleModelScale.MODEL_SCALE);
+            poseStack.scale(entity.getModelScale(), entity.getModelScale(), entity.getModelScale());
 
             final PoseStack.Pose pose = poseStack.last();
             for (final TentacleModelData.Cube cube : segment.cubes()) {
@@ -96,7 +96,7 @@ public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
                     segmentPose.start().z * 16.0
             );
             poseStack.mulPose(segmentPose.rotation());
-            poseStack.scale(TentacleModelScale.MODEL_SCALE, TentacleModelScale.MODEL_SCALE, TentacleModelScale.MODEL_SCALE);
+            poseStack.scale(entity.getModelScale(), entity.getModelScale(), entity.getModelScale());
 
             for (final AccurateHitbox hitbox : group.parts()) {
                 final AABB bounds = new AABB(

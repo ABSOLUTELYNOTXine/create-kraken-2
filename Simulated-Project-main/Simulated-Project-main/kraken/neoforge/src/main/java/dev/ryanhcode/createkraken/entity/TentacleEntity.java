@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
+import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
 import dev.ryanhcode.createkraken.entity.ai.TentacleBrain;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,7 +24,8 @@ import java.util.UUID;
 public final class TentacleEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
-    private final TentacleSimulation simulation = new TentacleSimulation();
+    private final TentacleSimulation simulation;
+    private final float modelScale;
     private final TentacleBrain brain = new TentacleBrain();
     private UUID krakenOwnerId;
     private int mountIndex = -1;
@@ -31,14 +33,20 @@ public final class TentacleEntity extends Entity {
             new SegmentCollisionRig.CollisionSnapshot(java.util.List.of(), java.util.List.of(), java.util.List.of());
 
     public TentacleEntity(final EntityType<? extends TentacleEntity> entityType, final Level level) {
+        this(entityType, level, TentacleModelScale.BIG_SCALE);
+    }
+
+    public TentacleEntity(final EntityType<? extends TentacleEntity> entityType, final Level level, final float modelScale) {
         super(entityType, level);
+        this.modelScale = modelScale;
+        this.simulation = new TentacleSimulation(modelScale);
         this.noPhysics = true;
         this.setNoGravity(true);
     }
 
     @Override
     protected void defineSynchedData(final SynchedEntityData.Builder builder) {
-        builder.define(CHAIN_STATE, new TentacleSimulation().writeSyncState());
+        builder.define(CHAIN_STATE, new TentacleSimulation(TentacleModelScale.BIG_SCALE).writeSyncState());
     }
 
     @Override
@@ -50,7 +58,8 @@ public final class TentacleEntity extends Entity {
             this.simulation.readSyncState(this.entityData.get(CHAIN_STATE));
         } else {
             TentaclePhysicsHandler.track(this);
-            this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength());
+            this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(),
+                    this.brain.captureBounds(), this.brain.wrapProgress(this.level().getGameTime()));
             this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }
@@ -77,6 +86,7 @@ public final class TentacleEntity extends Entity {
     @Override
     public void remove(final RemovalReason removalReason) {
         if (!this.level().isClientSide) {
+            TentacleCaptureManager.releaseAll(this);
             TentaclePhysicsHandler.untrack(this);
         }
         super.remove(removalReason);
@@ -130,6 +140,8 @@ public final class TentacleEntity extends Entity {
             );
         }
     }
+
+    public float getModelScale() { return this.modelScale; }
 
     public TentacleSimulation simulation() {
         return this.simulation;

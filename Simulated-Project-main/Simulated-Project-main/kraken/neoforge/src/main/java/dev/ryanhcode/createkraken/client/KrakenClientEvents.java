@@ -15,5 +15,7 @@ public final class KrakenClientEvents {
     @SubscribeEvent
     public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(KrakenEntityTypes.TENTACLE.get(), TentacleRenderer::new);
+        event.registerEntityRenderer(KrakenEntityTypes.TENTACLE_BIG.get(), TentacleRenderer::new);
+        event.registerEntityRenderer(KrakenEntityTypes.TENTACLE_SMALL.get(), TentacleRenderer::new);
     }
 }

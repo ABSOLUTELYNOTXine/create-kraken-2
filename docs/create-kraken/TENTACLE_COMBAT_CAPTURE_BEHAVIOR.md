@@ -115,7 +115,7 @@ Until those points are resolved by the asset, prior discussion or owner testing,
 
 ## 10. Current implementation boundary
 
-As of 2026-11-30, the approach brain targets both Mobs and Players, uses visible surface-point perception with short last-seen memory, performs a low-force exploratory sweep when unassigned, and includes local block-aware waypoint selection plus a stall retry. This is still approach-only. Procedural wrapping, restraint, slam, throw, block-breaking escape, severing and the detached ragdoll lifetime are **design requirements only**. Do not report them as implemented.
+As of the current controlled-capture pass, the approach brain targets Mobs and Players and adds a first procedural wrap, server-side hold and automatic throw. Slam, damage, block-breaking escape, severing and detached ragdoll are still design requirements only.
 
 
 ## 11. Player target testing and non-homing approach
@@ -123,3 +123,18 @@ As of 2026-11-30, the approach brain targets both Mobs and Players, uses visible
 Players are now eligible approach targets so the owner can test the tentacle directly. Spectator players are excluded. The initial approach does not mean capture: the tentacle only steers toward the near-facing surface of the player's bounding volume. It does not mount, restrain, teleport, or damage the player.
 
 The approach brain intentionally avoids perfect auto-aim. It observes only a visible target surface point at discrete intervals, smooths a capped velocity estimate, predicts only briefly and uses last-seen memory for a short interval after the target becomes occluded. It does not continuously read a hidden player's position through walls. This is a sensing/approach layer, not a combat implementation.
+
+
+## 12. Implemented first procedural capture and throw prototype
+
+The first capture loop is implemented for both Mobs and Players:
+
+1. Approach continues until the tip is within the surface-contact distance.
+2. `WRAPPING`: over 24 ticks, the distal chain nodes are spring-guided around a coil calculated from the target AABB and the actual chain link lengths.
+3. `HOLDING`: the server-side capture manager claims the LivingEntity and the Entity.move Mixin blocks its movement. The player collision-shape and SAT ejection paths are bypassed during the hold. Hold duration varies from 55 to 145 game ticks for each capture.
+4. `THROWING`: the chain opens over 14 ticks. As the opening completes, the target is released with an outward impulse and a fraction of the tip's measured world velocity.
+5. `RECOVERING`: the chain continues to uncoil for 18 ticks before normal searching resumes.
+
+This is not a passenger mount and does not teleport the target. No damage is applied. The wrapping path currently guides the distal four nodes around the target's horizontal body bounds; it is a first procedural hold, not the final whole-body multi-coil capture rig. Slam, block-breaking escape, severing and detached ragdoll remain unimplemented.
+
+The owner has changed the earlier persistent-capture escape requirement for this prototype: the initial behavior now releases and throws after a variable hold period. A future persistent hold mode may still use the severing/ragdoll counter, but it is not part of this pass.

@@ -1,4 +1,6 @@
 {
-  "entity.create_kraken.tentacle": "Kraken Tentacle",
-  "item.create_kraken.debug_stick": "Tentacle Debug Stick"
+  "entity.create_kraken.tentacle": "Big Kraken Tentacle",
+  "item.create_kraken.debug_stick": "Tentacle Debug Stick",
+  "entity.create_kraken.tentacle_big": "Big Kraken Tentacle",
+  "entity.create_kraken.tentacle_small": "Small Kraken Tentacle"
 }

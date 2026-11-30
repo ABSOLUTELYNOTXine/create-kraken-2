@@ -749,3 +749,32 @@ The current committed `tentacle.bbmodel` resource has not been replaced in this 
 Use traveling bend/stiffening waves, locally sampled target information, short sensory memory, exploration sweeps and contact-driven replanning as cephalopod-inspired behavior. Do not present this as a biological brain simulation. Squid jet propulsion and fin motion are whole-body locomotion and should be implemented with the later mantle/body controller, not as an arbitrary force on a detached tentacle.
 
 Build and owner runtime acceptance remain separate. Full test matrix: `TEST_REPORT_020_LIVING_CEPHALOPOD_BEHAVIOR.md`.
+
+
+## 36. Damped appendage motor, model variants and capture lifecycle
+
+### Per-entity scale
+
+`TentacleModelScale` defines `SMALL_SCALE=0.5` and `BIG_SCALE=0.634`. The existing `tentacle` ID remains a Big alias; `tentacle_big` and `tentacle_small` are explicit IDs. Each `TentacleEntity` constructs `TentacleSimulation(modelScale)`, which builds its own rest-node array, link lengths and bend lengths from the shared pivot table. Rendering, debug outlines and `SegmentCollisionRig` use `entity.getModelScale()`; entity type AABBs are sized to approximately 20.0 and 15.8 blocks in height.
+
+### Motor stabilization
+
+The controller filters and rate-limits its requested tip goal, and the Verlet motor uses target position error with tip-velocity feedback. Acceleration is capped, and each node's displacement per substep is clamped relative to its own rest link length. Air/water damping is stronger, while the idle muscle/wave drive is slower and weaker. During capture the target-seeking motor is disabled and idle wave drive is suppressed as wrap progress rises.
+
+The values are deliberate control limits, not claims about exact squid muscle coefficients. The simulation remains authoritative for positions, chain constraints, gravity, collision and render synchronization.
+
+### Capture and release phases
+
+`TentacleBrain` owns the phase timing and target identity. `TentacleSimulation` receives a target AABB and a continuous wrap-progress value, then applies a spring goal to the distal nodes along a model-scaled horizontal coil around the target bounds. It does not set nodes directly.
+
+At wrap completion, `TentacleCaptureManager` claims the `LivingEntity`. A Mixin at `Entity.move` blocks movement while the server-side capture claim exists; player collision-shape insertion and the SAT ejection pass are bypassed during that interval. Hold duration is selected per capture in the 55–145 tick range. During throw, the chain's progress decreases over 14 ticks; at opening completion the target is released with an outward impulse plus 28% of measured tip velocity. The remaining opening/recovery progress continues for 18 ticks.
+
+The manager is an in-memory, server-thread prototype. Persistence through world reload, reconnect ownership, disconnection/death cleanup and multiplayer synchronization need runtime testing. No damage, slam, severing or ragdoll is added in this pass.
+
+### Biology and limits
+
+Research supports short-range local sensory control, distributed arm/limb neural organization and contact-based search. Squid prey-strike tentacles are specialized for very fast extension; the current controller intentionally uses a much slower, damped motor because this project needs a controllable wrap-and-hold appendage rather than a high-speed feeding strike.
+
+Sources: https://pubmed.ncbi.nlm.nih.gov/37793413/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC10620692/ ; https://www.nature.com/articles/s41467-024-55475-5
+
+Full runtime matrix: `TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIANTS.md`.

@@ -611,3 +611,50 @@ This pass lets the tentacle approach both Mobs and Players for owner testing. It
 
 
 Build #99 compile/package verification: **SUCCESS** on code commit `f233fe4111257ac6ba82441c8c7a519e9c23a275`, GitHub Actions run [46464590569](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46464590569), artifact ID `15400745970`. ZIP SHA-256: `d2770e94045fe884f6bce9aeac10a5f08a91ff8f77f0a49a06a3fa69e70d9002`; JAR SHA-256: `393fb2596a09bd102a8836c026f3db981e033ecdb99aa1824b0669fbd0da2d58`. The JAR and Sources JAR were inspected for the new brain, LivingEntity targeting and shared scale class. Minecraft runtime behavior is not yet owner-approved.
+
+
+## 36. Controlled living motion, two tentacle sizes, procedural capture and throw
+
+This stage replaces the first fast/loose approach tuning with a damped, speed-limited motor and adds the first capture/throw behavior. It remains an appendage prototype, not the finished Kraken body AI.
+
+### Two model sizes
+
+The same model, brain, solver and collision rig are used at two per-entity scales:
+
+- `tentacle_small`: `TentacleModelScale.SMALL_SCALE = 0.5`. Based on the currently committed model's 31.5625-block vertical extent, this renders at about 15.78 blocks tall.
+- `tentacle_big`: `TentacleModelScale.BIG_SCALE = 0.634`. This renders at about 20.01 blocks tall.
+- The original `create_kraken:tentacle` registry ID remains as a backward-compatible Big-size alias.
+
+Use `/summon create_kraken:tentacle_big` or `/summon create_kraken:tentacle_small`. The same per-entity scale is passed to rendering, OBB hitboxes and simulation rest-node/reach construction. The committed `tentacle.bbmodel` resource itself remains the current repository asset; when the owner's revised asset is committed, compare its segment order and pivots with `MODEL_PIVOTS`.
+
+### Controlled motor and settling
+
+- Air damping is `0.93` per game tick; water damping is `0.90`.
+- Each node's Verlet step is clamped relative to that link's own rest length (factor `0.018` per solver substep).
+- Target approach gain is `0.035`, with velocity feedback and a capped motor acceleration. Search gain is `0.003`.
+- The destination point is rate-limited to `0.055` of the average link length per game tick; target observations still update discretely and retain short-lived memory.
+- Idle muscle strength is `0.008`; the traveling wave is slower and lower amplitude than Build #99.
+- During wrapping/holding, approach steering is disabled and idle wave drive is strongly reduced so the coil does not keep thrashing.
+
+This is designed to prevent overshoot and rapid direction changes. The constants remain a first tuning pass and require owner runtime testing.
+
+### Procedural capture, hold and throw
+
+The target remains a `LivingEntity`, including players. After the tip reaches the near-facing surface, the brain enters `WRAPPING`. The final chain nodes (7–10) are progressively guided around an ellipse derived from the target's live bounding box and the chain's model-scaled rest lengths. This is a physical spring goal inside XPBD, not a passenger mount or target teleport.
+
+After 24 ticks of wrapping, `TentacleCaptureManager` claims the target and the `Entity.move` Mixin blocks its movement while held. No damage is applied. Hold duration is deterministic per capture but varies from 55 to 145 ticks (2.75–7.25 seconds). Then the brain enters `THROWING`: the chain procedurally opens over 14 ticks, the target is released, and it receives an outward impulse plus a fraction of the actual tip velocity. The chain continues opening/recovering for 18 ticks.
+
+New brain phases: `WRAPPING`, `HOLDING`, `THROWING`, `RECOVERING`. The target and chain remain server-authoritative. Captured players bypass the ordinary solid tentacle movement colliders during the hold so collision resolution does not eject them from the coil.
+
+This first version does not include slam, damage, player severing, detached ragdoll or block-breaking escape. Those remain future work.
+
+### Biological grounding
+
+The motor uses local target surface sensing, short memory, a rate-limited reach goal, contact-driven route feedback and reduced distal exploration waves. This is inspired by distributed cephalopod sensorimotor control and contact-based arm-search research, not a claim to simulate a real animal brain. Squid prey-strike tentacles are specialized for extremely fast extension; that strike-speed profile is intentionally not copied for this slow, deliberate approach/holding controller.
+
+References:
+- Cephalopod arm searching without visual feedback: https://pubmed.ncbi.nlm.nih.gov/37793413/
+- Squid tentacle extension mechanics: https://pmc.ncbi.nlm.nih.gov/articles/PMC10620692/
+- Neuronal segmentation in cephalopod arms: https://www.nature.com/articles/s41467-024-55475-5
+
+See `docs/create-kraken/TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIANTS.md`.

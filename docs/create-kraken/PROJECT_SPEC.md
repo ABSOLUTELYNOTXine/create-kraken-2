@@ -305,3 +305,14 @@ The first approach brain has been expanded beyond perfect target homing:
 The current code-driven size parameter is `TentacleModelScale.MODEL_SCALE = 0.5`. It scales local render geometry, debug outlines, server collision OBBs, simulation rest nodes/reach, idle-wave amplitudes and contact correction. Never scale only the renderer. The current committed .bbmodel resource has not been replaced in this change; confirm its segment hierarchy/pivots when the owner's final asset is added.
 
 This is still approach/testing behavior only. Players are now valid targets, but procedural wrapping, restraint, attacks and damage remain separate future work. See `TEST_REPORT_020_LIVING_CEPHALOPOD_BEHAVIOR.md`.
+
+
+## 21. Controlled motion, size variants and first capture/throw pass
+
+The appendage now has two entity variants sharing one code path: Big (`0.634`, approximately 20.0 blocks tall) and Small (`0.5`, approximately 15.8 blocks tall). The legacy `create_kraken:tentacle` remains a Big alias. Entity dimensions, rendered geometry, collision OBBs and simulation rest lengths use the same per-entity scale. The currently committed Blockbench asset remains the source geometry until the owner's revised model is added.
+
+The target motor is now damped and rate-limited: target gain `0.035`, search gain `0.003`, per-node step cap `0.018` of the local rest length per substep, air damping `0.93`, water damping `0.90`, and slower/lower-amplitude idle muscle drive. The destination point is also rate-limited to `0.055` of average link length per game tick. During capture, approach and most idle drive are reduced.
+
+The first procedural capture chain is now implemented for Mobs and Players: `WRAPPING` over 24 ticks, target restraint through the capture manager, variable `HOLDING` for 55–145 ticks, then a 14-tick `THROWING`/uncoil phase with release velocity derived partly from the actual tip velocity, followed by 18 ticks of `RECOVERING`. No passenger mounting or teleportation is used, and this pass applies no damage.
+
+Slam, damage, severing/ragdoll and block-breaking escape remain unimplemented. Runtime testing is required for coil placement, player restraint, variable hold, throw direction and settling. See `TEST_REPORT_021_CONTROLLED_CAPTURE_THROW_AND_SIZE_VARIANTS.md`.
