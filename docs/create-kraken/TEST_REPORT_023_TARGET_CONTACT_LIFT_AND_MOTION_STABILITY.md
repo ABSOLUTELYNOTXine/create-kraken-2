@@ -79,3 +79,8 @@ The downloaded archive and both JARs were inspected. The Sources JAR contains al
 9. Confirm idle wave, block collision and ship/Sable contact behavior have not regressed.
 
 Owner runtime approval: **pending**.
+
+
+## Superseded by Build #124
+
+The Build #117 lift rule `min(10.0, 0.65 × maximumReach)` and its angular-velocity yaw controller are historical and must not be reused as current requirements. Build #124 replaces them with an absolute root-relative target-feet height calculated from usable proximal reach and horizontal distance, plus the segment-7 anchor and proportional yaw rule. Build #124 also adds the ServerPlayer movement bridge; its client/server runtime behavior remains pending. See `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md` for the current source of truth.
