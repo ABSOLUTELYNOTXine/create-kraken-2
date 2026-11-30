@@ -163,3 +163,17 @@ The terminal three-link triangle has a stronger wrap spring and 30 ticks to clos
 At release, a Player moving outward quickly from the source tentacle is ignored by that tentacle's virtual OBB colliders and SAT separation. World-block collisions and other tentacles remain active. This is a directional collision filter, not a passenger, teleport or scripted movement controller.
 
 Target selection now prioritizes base distance and can switch to a materially nearer candidate. Root yaw is eased with a damped angular velocity, entity tracking updates each tick, and culling OBB bounds are cached once per client tick. See `TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`. Build #117 compile/package verification passed; runtime acceptance is pending.
+
+
+## 15. Build #124 — segment-3 anchor, absolute lift budget and Player movement attempt
+
+This section supersedes the provisional lift rule and yaw description in section 14. Build #124 changes the target attachment point and its height budget:
+
+- The last three links are indices 7–9. Counting from the tip: index 9 is wrap link 1, index 8 is wrap link 2, and index 7 is grip link 3.
+- The target is positioned against the actual world-space midpoint/support surface of link 3 (segment index 7). It is not seated on the tip. Links 8 and 9 form the rest of the triangle.
+- For `tentacle_small`, target feet are capped at 10 blocks above the tentacle root, not 10 blocks above the target's starting location. The limit is lowered further when horizontal distance or the first seven links' usable reach cannot support that height. The final three links are reserved for the wrap. `tentacle_big` scales this nominal cap by its model-scale ratio.
+- The target follows the live segment-7 support point. The solver uses a fixed copy of the initial capture AABB plus the planned lift offset; it does not repeatedly move the already-moved live AABB.
+- Captured ServerPlayers receive one ordinary `Entity.move` opportunity from `ServerPlayerCaptureMixin`, which reuses the existing capture manager and movement substitution. This is not yet owner-runtime-approved; verify client synchronization and server packet reconciliation before declaring Player lift fixed.
+- Target-facing yaw uses a proportional wrapped-angle controller: clamp error to ±30 degrees and apply 0.36; idle sweep remains 0.12 degrees/tick.
+
+Exact formula, code files, build hashes and owner test matrix: `TEST_REPORT_024_TERMINAL_ANCHOR_SAFE_LIFT_PLAYER_MOVEMENT_AND_ROTATION.md`. Build #124 compiles and packages successfully; Minecraft runtime behavior remains pending.
