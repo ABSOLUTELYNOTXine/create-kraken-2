@@ -514,3 +514,33 @@ The impulse formula is now capped at 0.95 and uses a stronger base and penetrati
 ### Verification
 
 Implementation commits: `9a5c3e955d635c67bc7590504c9267a21732653c` and `429d161d0efd6c5d4aa2b8728e82d6d66553a818`. GitHub Actions run [#64](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46332234548/artifacts/15338665957), ID `15338665957`. CI confirms compile/package only, not Minecraft runtime acceptance. Full test record: `TEST_REPORT_010_HARD_CONTACT_CRUSH_AERONAUTICS.md`.
+
+## 24. Post-player-tick contact resolution and Sable world-space query
+
+### Player collision ordering
+
+The previous player response was attempted from `TentacleSimulation` during the tentacle entity tick. This ran before the player's own movement finished, so the next player tick could re-enter the tentacle. The player path is now separated into `TentaclePlayerCollisionEvents` and runs on `PlayerTickEvent.Post` on the logical server.
+
+The event retrieves tracked tentacles for the player's level, queries the player's current AABB against the 42 OBBs, resolves the deepest penetration with collision-aware `MoverType.SELF` movement, then applies the outward velocity push. Player contacts remain excluded from chain-node correction.
+
+Crush state is held in a weak player-keyed map with tentacle UUID entries. A timer advances only when outward movement is substantially blocked by world collision and the player still intersects the OBB rig after movement. Ten consecutive blocked-overlap ticks trigger 6 cramming damage, then every ten ticks while pinned. The timer clears when overlap or blocked state ends. `TentacleSimulation` no longer owns player collision or crush timing.
+
+### Sable world-space SubLevel discovery
+
+The previous `findContainingSubLevel` used `Sable.HELPER.getContaining(level, worldPosition)`. That method resolves the plot allocated to a storage chunk, not whether a physical SubLevel's world-space bounds intersect the tentacle OBB. It is not a valid broadphase query for world-space tentacle OBBs.
+
+The replacement `findIntersectingSubLevels` builds a Sable `BoundingBox3d` from each hitbox world AABB and calls `Sable.HELPER.getAllIntersecting(level, bounds)`. On the server this reaches `SubLevelPhysicsSystem.queryIntersecting` and the SubLevel container's world-bound intersection query. Each live `ServerSubLevel` result is then handled by the existing precise pass:
+1. Convert the hitbox world AABB into SubLevel-local bounds through inverse `logicalPose()`.
+2. Enumerate local block coordinates.
+3. Map local chunks to plot storage using `getPlot().toGlobal()`.
+4. Read block collision VoxelShapes from the parent level at storage coordinates.
+5. Transform each shape through `logicalPose()` and SAT-test against the tentacle OBB.
+6. Correct the chain and apply the point impulse to the matching `RigidBodyHandle`.
+
+This repairs broadphase discovery without changing the exact 42-part rig. It is still a SubLevel block-geometry adapter, not universal collision against every Sable arbitrary physics object or every kinematic child.
+
+### Build
+
+Code HEAD `90270e3f430619c976337f76eb97c5ee83747e11`. **BUILD SUCCESSFUL.** GitHub Actions workflow [#68](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783) passed `:kraken:neoforge:build` and uploaded artifact [`create-kraken-neoforge-1.21.1`](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46333685783/artifacts/15338594964), ID `15338594964`. Artifact ZIP SHA-256: `ab00cd6708fa3f924b656d4013c964a08a58308b24f12602621527a2b62dde7f`. Mod JAR SHA-256: `ac6ee9b7fbceff225bb2ca49566b0f7bbd6bcb5dd1863f4e3858f0328d31cc31`. CI confirms compile and packaging only, not Minecraft runtime acceptance.
+
+Runtime acceptance must be recorded separately after owner testing. Full checklist: `TEST_REPORT_011_PLAYER_COLLISION_SABLE_WORLD_QUERY.md`.
