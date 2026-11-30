@@ -228,7 +228,7 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 - [x] заменить прямое позиционное подталкивание chain nodes на force-driven Verlet/XPBD-style интеграцию;
 - [x] добавить 11 динамических узлов и закреплённое основание;
 - [x] добавить compliant distance constraints и мягкие second-neighbour bend constraints;
-- [x] выполнять четыре physics substeps и шесть constraint iterations на игровой тик;
+- [x] выполнять четыре physics substeps и восемь constraint iterations на игровой тик;
 - [x] добавить гравитацию, водную плавучесть и сопротивление;
 - [x] сохранить низкочастотный procedural drive как мышечное воздействие на узлы;
 - [x] использовать 42 model-derived OBB для contact resolution с настоящими block collision VoxelShapes;
@@ -241,13 +241,14 @@ Runtime approval is recorded in `TEST_REPORT_004_ACCURATE_HITBOX.md`.
 
 Финальная сборка с серверной синхронизацией прошла: workflow [46325318272](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46325318272), code commit `c8ab91bcf344983a1e8f3d82bd8c83a5ff6d3f1d`, artifact ID `15334784503`. Полный отчёт: `docs/create-kraken/TEST_REPORT_007_SOFT_TENTACLE_PHYSICS.md`. Runtime не подтверждён CI.
 
-**Границы текущего этапа:** физика блоков статического мира остаётся частью XPBD chain solver. Игроки и pushable entities теперь получают импульс по точным OBB-контактам. Sable/SubLevel-корабли проходят отдельный collision pass с plot block shapes и импульсом в `RigidBodyHandle`. Важно: CI подтверждает только компиляцию и упаковку. Контакты с игроками, сущностями и кораблями ещё нужно проверить в запущенном Minecraft; relative-velocity/CCD для быстрых кораблей пока отсутствуют.
+**Границы текущего этапа:** физика блоков статического мира остаётся частью XPBD chain solver. Контакт с игроком односторонний: игрок получает импульс от щупальца, но не сдвигает узлы цепи. Неплеерские pushable entities пока сохраняют двустороннюю коррекцию и импульс. Sable/SubLevel-корабли проходят отдельный collision pass с plot block shapes и импульсом в `RigidBodyHandle`. CI подтверждает только компиляцию и упаковку; все новые контакты и ощущение жёсткости требуют проверки в Minecraft.
 
 ### Step 2.6 — entity и Sable/SubLevel contacts (код реализован, runtime review pending)
 
 - [x] использовать 42 OBB щупальца для проверок против player/pushable entity AABBs;
-- [x] корректировать соседние узлы цепи по contact normal;
-- [x] применять ограниченный импульс к игрокам и pushable entities без нанесения урона;
+- [x] корректировать соседние узлы цепи по contact normal для неплеерских pushable entities;
+- [x] применять односторонний ограниченный импульс к игрокам без смещения цепи;
+- [x] сохранять двусторонний ограниченный отклик для неплеерских pushable entities без нанесения урона;
 - [x] искать содержащий корабельный `ServerSubLevel` по hitbox center и углам;
 - [x] получать SubLevel block shapes из plot storage через `getPlot().toGlobal()`;
 - [x] переводить SubLevel-local shapes в world-space OBB через `logicalPose()` и выполнять OBB-vs-OBB SAT;
@@ -288,3 +289,18 @@ The custom per-part outlines now follow Minecraft 1.21.1's own F3+B state via `E
 `debug_stick` is registered in Tools & Utilities, has a permanent enchantment glint, and is deliberately non-damaging. On right-click, the item raycasts the 42 segment OBBs, selects the nearest exact hit, and applies a lateral impulse to that segment's neighbouring chain nodes away from the player. It does not intercept or replace the normal attack action and cannot damage the tentacle. It is a physics test tool, not a weapon.
 
 The selected future block-break cue is `SoundEvents.WITHER_BREAK_BLOCK`, corresponding to `minecraft:entity.wither.break_block`. `TentacleEntity.playBlockBreakSound(BlockPos)` provides the shared sound entry point. Block destruction itself is not implemented yet, so this helper is not called by gameplay in this stage.
+
+
+### Step 2.6.2 — tentacle stiffness and one-way player contact (code implemented, runtime review pending)
+
+- [x] lower distance compliance from `0.0008` to `0.0005`;
+- [x] lower second-neighbour bend compliance from `0.07` to `0.035`;
+- [x] increase solver iterations from six to eight while retaining four substeps;
+- [x] exclude Player contacts from chain-node correction;
+- [x] increase the bounded push applied to the player so walking into the tentacle does not shove the chain away;
+- [x] leave idle wave, gravity, water response, mass gradient, model pivots and hitbox geometry unchanged;
+- [ ] owner confirms the chain feels firm but still organic, not rigid;
+- [ ] owner verifies players cannot displace it by walking/sprinting into the body;
+- [ ] check that the stronger constraints do not cause block-contact jitter or excessive solver cost.
+
+See `TEST_REPORT_009_TENTACLE_STIFFNESS_PLAYER_CONTACT.md`. Runtime approval is pending.
