@@ -45,7 +45,7 @@ This is a Kraken-owned collision pass. No Aeronautics or Simulated source files 
 - Added the `debug_stick` item.
 - It is added to the Tools & Utilities creative tab and has a permanent enchantment glint.
 - The item does not deal damage.
-- Its hit is checked against the exact segment OBB ray result, and the selected segment receives a lateral impulse through `TentacleSimulation.applyExternalImpulse`.
+- Right-click raycasts the 42 segment OBBs and selects the nearest exact hit; the selected segment receives a lateral impulse through `TentacleSimulation.applyExternalImpulse`.
 - The impulse is applied to adjacent chain nodes, preserving the soft solver rather than moving the rendered model directly.
 
 ### 4. Block-break sound selection
@@ -60,7 +60,7 @@ The following checks remain unverified in Minecraft:
 
 1. Walk into different tentacle segments and confirm the player is gently pushed away without damage or persistent jitter.
 2. Test contact with pushable entities and confirm the chain itself yields instead of behaving as a rigid rod.
-3. Test the debug stick against the base, middle and tip; confirm it pushes the struck region sideways and does not damage the tentacle.
+3. Right-click the debug stick against the base, middle and tip; confirm it pushes the struck region sideways. Verify that normal left-click attacks are not intercepted and the item never deals damage.
 4. Test an Aeronautics ship while stationary, translating and rotating. Confirm the ship responds to the contact and the chain stays stable.
 5. Test simultaneous player and ship contact, then repeat with a second client connected.
 6. Confirm F3+B still displays the 42 segment OBB contours and the vanilla outer AABB.
