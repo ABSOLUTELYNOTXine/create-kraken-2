@@ -115,4 +115,11 @@ Until those points are resolved by the asset, prior discussion or owner testing,
 
 ## 10. Current implementation boundary
 
-As of 2026-11-30, the initial cooperative Mob-approach AI now includes local block-aware waypoint selection and a blocked-state retry. This is still approach-only. Player targeting, wrapping, restraint, slam, throw, block-breaking escape, severing and the detached ragdoll lifetime are **design requirements only**. Do not report them as implemented.
+As of 2026-11-30, the approach brain targets both Mobs and Players, uses visible surface-point perception with short last-seen memory, performs a low-force exploratory sweep when unassigned, and includes local block-aware waypoint selection plus a stall retry. This is still approach-only. Procedural wrapping, restraint, slam, throw, block-breaking escape, severing and the detached ragdoll lifetime are **design requirements only**. Do not report them as implemented.
+
+
+## 11. Player target testing and non-homing approach
+
+Players are now eligible approach targets so the owner can test the tentacle directly. Spectator players are excluded. The initial approach does not mean capture: the tentacle only steers toward the near-facing surface of the player's bounding volume. It does not mount, restrain, teleport, or damage the player.
+
+The approach brain intentionally avoids perfect auto-aim. It observes only a visible target surface point at discrete intervals, smooths a capped velocity estimate, predicts only briefly and uses last-seen memory for a short interval after the target becomes occluded. It does not continuously read a hidden player's position through walls. This is a sensing/approach layer, not a combat implementation.

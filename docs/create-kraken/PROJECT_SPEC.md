@@ -288,3 +288,20 @@ The owner reported that the first Mob approach was too weak. Target-driven muscl
 The first target approach pass now uses block-aware local route selection. Before steering directly toward a Mob, the brain ray-tests the path against block collision shapes. On obstruction, it evaluates nearby detour waypoints around the first blocking shape and scores them for distance, line-of-sight beyond the waypoint and chain turn smoothness. It follows the selected waypoint until it is reached or invalidated. If no usable waypoint exists, it pauses target-directed pull and retries rather than repeatedly pushing into the block.
 
 Target muscle strength is reduced from the Build #96 value of `0.075` to `0.055`. The original idle behavior and XPBD physical solver remain unchanged. This is local obstacle avoidance, not a complete global 3D pathfinder. See `TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.
+
+
+## 20. Living tentacle sensing, player targets and coherent model scaling
+
+The first approach brain has been expanded beyond perfect target homing:
+
+- Targets are `LivingEntity`, including Players. Spectators are ignored.
+- A target is acquired only when the tip has a clear block-collision path to its near-facing bounding-box surface.
+- The brain aims at the nearest point on the target's body bounds rather than the center.
+- It samples target position every five ticks, estimates velocity with smoothing and a speed cap, and predicts only three ticks ahead.
+- When the target passes out of sight, the brain can use its last observed position for up to 35 ticks, then returns to searching. It does not continuously track a hidden entity through a wall.
+- Without a target, it makes a slow exploratory sweep with a low steering gain. Existing chain wave motion and XPBD physics remain.
+- A stall detector uses the actual block-contact snapshot to attempt another local detour and temporarily avoids repeating a failed waypoint.
+
+The current code-driven size parameter is `TentacleModelScale.MODEL_SCALE = 0.5`. It scales local render geometry, debug outlines, server collision OBBs, simulation rest nodes/reach, idle-wave amplitudes and contact correction. Never scale only the renderer. The current committed .bbmodel resource has not been replaced in this change; confirm its segment hierarchy/pivots when the owner's final asset is added.
+
+This is still approach/testing behavior only. Players are now valid targets, but procedural wrapping, restraint, attacks and damage remain separate future work. See `TEST_REPORT_020_LIVING_CEPHALOPOD_BEHAVIOR.md`.

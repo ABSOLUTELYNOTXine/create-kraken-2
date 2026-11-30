@@ -562,3 +562,49 @@ The brain follows a selected clear first leg rather than selecting a new directi
 New local behavior states: `NAVIGATING` and `BLOCKED`. The current feature remains Mob approach only; this does not add wrapping, attacks, block destruction or player targeting. The waypoint planner is a first local obstacle-avoidance pass, not a global pathfinder through arbitrary multi-room mazes. Runtime inspection is still required to tune corner traversal and avoid oscillation.
 
 See `docs/create-kraken/TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.
+
+
+## 35. Living cephalopod sensory behavior, player targets and code scale
+
+The owner wants the tentacle to behave as an animal rather than a perfectly homing robotic pointer. The first living-behavior pass is implemented in `TentacleBrain`, `KrakenMind` and `TentacleSimulation`.
+
+### Perception instead of perfect auto-aim
+
+- The target category is now `LivingEntity`, so ordinary Mobs and Players are candidates. Spectator players are excluded; survival/adventure/creative players are eligible.
+- New targets are acquired only when the current tip has a clear block-collision sight line to the target's near-facing bounding-box surface. This prevents omniscient acquisition through opaque walls.
+- The approach anchor is the nearest point on the target's bounding box, not the exact body center.
+- Target observations update every five game ticks, not every simulation substep. Estimated target velocity is smoothed and capped, and prediction is limited to three ticks.
+- When line of sight is lost, the brain retains the last observed target for up to 35 ticks (1.75 seconds), then returns to searching. It does not read the hidden target's current position during this memory period.
+- Target acquisition and reservation still happen through the shared KrakenMind; each living target is reserved to one tentacle per owner group by default.
+
+### Local movement primitives
+
+- With no target, the tentacle performs a slow, scale-relative exploratory sweep around its rest-tip position using a much smaller steering gain than prey approach.
+- Existing procedural wave/idle movement remains active.
+- Obstacle navigation retains the selected waypoint and evaluates current tip direction. A no-progress check now inspects actual block contacts; a failed waypoint is temporarily penalized so the same failed side is not selected repeatedly.
+- If no valid path exists, target-directed pull pauses and the brain retries later.
+
+### Code-driven model size
+
+`TentacleModelScale.MODEL_SCALE = 0.5` is the single scale factor for the current tentacle asset. It is applied consistently to:
+- rendered segment geometry and F3+B debug outlines;
+- server OBB hitbox centers and extents;
+- simulation rest-node positions and total reach;
+- model-relative idle-wave amplitudes and contact correction limits.
+
+Do not apply a renderer-only scale. It would desynchronize model, hitboxes and physics.
+
+The committed `tentacle.bbmodel` resource itself has not been replaced in this commit. The half-scale is applied to the model currently in the repository. The simulation rest-pivot array still mirrors that committed asset's segment pivots; when the owner's newly prepared Blockbench model is added, verify that its segment pivots/hierarchy still match or update the rest-pivot source from the actual asset.
+
+### Biological basis and scope
+
+The design draws from cephalopod soft-limb research: squid arms/tentacles have sensorimotor nerve cords with segmental organization, while squid feeding tentacles use rapid stalk elongation and sucker-rich clubs; the arms help enclose and manipulate prey. Research on octopus reaching describes traveling bend/stiffening waves and local sensory feedback. These are inspiration for the arm controller, not a claim that a Minecraft tentacle reproduces cephalopod cognition.
+
+Relevant reviews/studies:
+- Flash, 2023, *Biomechanics, motor control and dynamic models of the soft limbs of the octopus and other cephalopods*, Journal of Experimental Biology: https://doi.org/10.1242/jeb.245295
+- Olson et al., 2025, *Neuronal segmentation in cephalopod arms*, Nature Communications: https://www.nature.com/articles/s41467-024-55475-5
+- Jastrebsky et al., 2016, *Turning performance in squid and cuttlefish*: https://doi.org/10.1242/jeb.126839
+
+Jet propulsion and fin-driven whole-animal movement belong to the future central-body controller, not this standalone appendage pass.
+
+This pass lets the tentacle approach both Mobs and Players for owner testing. It does **not** yet wrap, restrain, damage, slam or throw a player. See `docs/create-kraken/TEST_REPORT_020_LIVING_CEPHALOPOD_BEHAVIOR.md`.

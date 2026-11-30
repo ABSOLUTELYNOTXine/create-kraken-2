@@ -722,3 +722,30 @@ The selected waypoint is retained while the first leg remains clear, preventing 
 `TARGET_MUSCLE_STRENGTH` is now `0.055`, replacing Build #96's `0.075`. This parameter affects target-seeking acceleration only. Idle drive, XPBD compliance/iterations, environmental forces, block/entity contact solvers and shared segment poses are untouched.
 
 Limit: this is a local first-obstacle waypoint planner. It does not guarantee a route through complex multi-room geometry or narrow spaces that cannot accommodate the chain. The physical XPBD chain and block contact solver remain authoritative; the planner proposes a tip goal and never writes node positions. See `TEST_REPORT_018_OBSTACLE_AWARE_APPROACH.md`.
+
+
+## 35. Living cephalopod sensory and movement layer
+
+### Perception and target selection
+
+`TentacleBrain` now works with `LivingEntity` rather than `Mob`, so Players and Mobs share one target pipeline. Spectator Players are excluded. Target acquisition requires a clear block-collision ray from the current tip to the nearest point on the candidate AABB. This removes omniscient acquisition through opaque blocks.
+
+The target anchor is the closest point on the target's body bounds to the tip, not its center. The brain refreshes observations every five ticks, estimates velocity from successive visible samples, smooths/caps that estimate and limits prediction to three ticks. When visibility is lost, it uses the last observed body position for at most 35 ticks, then forgets the target and resumes searching. The target reference is retained for assignment identity, but current hidden entity position is not read during memory.
+
+### Searching, progress feedback and route memory
+
+When unassigned, the brain emits a slow, deterministic, scale-relative search sweep around the rest-tip location and supplies a low steering gain (`0.009`) rather than the approach gain (`0.055`). The existing procedural wave and XPBD integration remain active.
+
+During approach, the existing local voxel-shape waypoint planner remains. A progress monitor detects a stalled tip; when recent collision snapshots contain block contacts, it evaluates a detour around the nearest contacting block. A blocked or rejected waypoint is remembered briefly and penalized to discourage repeating the same failed route. If there is no viable path, target pull pauses and retries.
+
+### Scale propagation
+
+`TentacleModelScale.MODEL_SCALE` currently equals `0.5`. The renderer scales each segment's local geometry after translating to its already-scaled simulated start, avoiding double-scaling world translations. Debug hitbox outlines use the same local scale. `SegmentCollisionRig` multiplies each model-derived center and half extent by the scale, while `TentacleSimulation` scales rest nodes, idle-wave displacement and contact correction. Thus mesh, OBBs, rest lengths/reach and local procedural motion stay aligned.
+
+The current committed `tentacle.bbmodel` resource has not been replaced in this pass. The rest-pivot table still matches that committed asset. When the owner's revised model is introduced, verify segment hierarchy/pivots before accepting it; any changed pivot layout must be synchronized with the simulation rest nodes.
+
+### Biological grounding
+
+Use traveling bend/stiffening waves, locally sampled target information, short sensory memory, exploration sweeps and contact-driven replanning as cephalopod-inspired behavior. Do not present this as a biological brain simulation. Squid jet propulsion and fin motion are whole-body locomotion and should be implemented with the later mantle/body controller, not as an arbitrary force on a detached tentacle.
+
+Build and owner runtime acceptance remain separate. Full test matrix: `TEST_REPORT_020_LIVING_CEPHALOPOD_BEHAVIOR.md`.
