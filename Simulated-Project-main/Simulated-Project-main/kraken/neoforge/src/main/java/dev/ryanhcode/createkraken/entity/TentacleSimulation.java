@@ -593,12 +593,15 @@ public final class TentacleSimulation {
 
         final double startAngle = Math.atan2(towardBase.z, towardBase.x);
         final double winding = (entity.getUUID().getLeastSignificantBits() & 1L) == 0L ? 1.0 : -1.0;
-        final int vertex = Math.floorMod(nodeIndex - FIRST_WRAP_NODE, 3);
-        final double angle = startAngle + winding * vertex * (Math.PI * 2.0 / 3.0);
+        final double radius = this.wrapNaturalRadius;
+        double angleOffset = 0.0;
+        for (int i = FIRST_WRAP_NODE; i < nodeIndex; i++) {
+            angleOffset += this.wrapAngleSteps[i - FIRST_WRAP_NODE];
+        }
+        final double angle = startAngle + winding * angleOffset;
 
-        // The natural radius is solved from the three real link lengths so vertex 10
-        // returns exactly to vertex 7. Do not enlarge it: that would leave the triangle open.
-
+        // Each side uses its own model rest length. The precomputed chord angles sum
+        // to exactly 360 degrees, so node 10 returns to node 7 and closes the triangle.
         return new Vec3(
                 center.x + Math.cos(angle) * radius,
                 center.y,
