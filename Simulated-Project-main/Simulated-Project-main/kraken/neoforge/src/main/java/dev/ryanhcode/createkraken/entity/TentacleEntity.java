@@ -81,6 +81,14 @@ public final class TentacleEntity extends Entity {
                 );
             }
             this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
+            this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
+            if (this.brain.tryBeginWrappingFromTerminalContact(this)) {
+                CreateKraken.LOGGER.info(
+                        "[Create Kraken capture] tentacle={} target={} reason=terminal_obb_contact",
+                        this.getUUID(),
+                        this.brain.targetId()
+                );
+            }
             final TentacleBrain.State currentState = this.brain.state();
             if (currentState != this.lastLoggedState) {
                 this.lastLoggedState = currentState;
@@ -91,7 +99,6 @@ public final class TentacleEntity extends Entity {
                         this.brain.targetId()
                 );
             }
-            this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }
     }
 

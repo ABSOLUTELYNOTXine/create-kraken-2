@@ -307,10 +307,10 @@ public final class TentacleBrain {
                         tentacle.simulation().getSegmentWorldVelocity(tentacle, 7).scale(0.35),
                         0.35
                 );
-                final Vec3 throwVelocity = this.throwDirection.scale(1.25)
-                        .add(0.0, 0.65, 0.0)
+                final Vec3 throwVelocity = this.throwDirection.scale(2.05)
+                        .add(0.0, 0.90, 0.0)
                         .add(inheritedVelocity);
-                TentacleCaptureManager.throwEntity(this.target, tentacle, throwVelocity, 20);
+                TentacleCaptureManager.launchEntity(this.target, tentacle, throwVelocity);
                 this.captureClaimed = false;
                 this.state = State.RECOVERING;
                 this.capturePhaseStartTick = gameTime;
@@ -320,6 +320,15 @@ public final class TentacleBrain {
             this.finishCaptureSequence(tentacle, true);
         }
         return tip;
+    }
+
+    public boolean tryBeginWrappingFromTerminalContact(final TentacleEntity tentacle) {
+        if (this.state != State.APPROACHING && this.state != State.NAVIGATING && this.state != State.BLOCKED) return false;
+        if (!this.isValidCaptureTarget(tentacle)) return false;
+        final double margin = Math.max(0.32, tentacle.getModelScale() * 0.50);
+        if (!SegmentCollisionRig.instance().touchesTerminalSegments(tentacle, this.target.getBoundingBox(), margin)) return false;
+        this.beginWrapping(tentacle, tentacle.level().getGameTime());
+        return this.state == State.WRAPPING;
     }
 
     public boolean isCaptureActive() {

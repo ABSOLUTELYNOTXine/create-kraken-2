@@ -109,14 +109,12 @@ public abstract class EntityPlayerCollisionMixin {
     private Vec3 create_kraken$moveCapturedEntity(final Vec3 requestedMovement) {
         final Entity movedEntity = (Entity) (Object) this;
         if (movedEntity instanceof Player player && TentacleCaptureManager.isControlled(player)) {
-            return TentacleCaptureManager.isApplyingPlayerMovement()
-                    ? TentacleCaptureManager.movementForMove(player, requestedMovement)
-                    : Vec3.ZERO;
+            return TentacleCaptureManager.isApplyingPlayerMovement() ? requestedMovement : Vec3.ZERO;
         }
         if (movedEntity instanceof LivingEntity living
                 && !(living instanceof Player)
                 && !living.level().isClientSide
-                && TentacleCaptureManager.isControlled(living)) {
+                && TentacleCaptureManager.isCaptured(living)) {
             return TentacleCaptureManager.movementForMove(living, requestedMovement);
         }
         return requestedMovement;
@@ -136,11 +134,6 @@ public abstract class EntityPlayerCollisionMixin {
                 && TentacleCaptureManager.isCaptured(living)) {
             TentacleCaptureManager.afterMove(living);
             living.setDeltaMovement(Vec3.ZERO);
-            return;
-        }
-        if (movedEntity instanceof LivingEntity living && !(living instanceof Player)
-                && TentacleCaptureManager.isThrown(living)) {
-            TentacleCaptureManager.afterMove(living);
             return;
         }
         if (!(movedEntity instanceof Player player) || !player.isAlive() || player.isSpectator()) {

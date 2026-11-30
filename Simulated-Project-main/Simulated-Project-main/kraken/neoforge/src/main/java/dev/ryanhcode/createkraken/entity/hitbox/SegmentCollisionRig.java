@@ -168,6 +168,15 @@ public final class SegmentCollisionRig {
         }
     }
 
+    public boolean touchesTerminalSegments(final TentacleEntity entity, final AABB targetBounds, final double contactMargin) {
+        final AABB expandedTarget = targetBounds.inflate(Math.max(0.0, contactMargin));
+        for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
+            if (hitbox.segmentIndex() < 7 || !hitbox.bounds().intersects(expandedTarget)) continue;
+            if (hitbox.intersects(expandedTarget)) return true;
+        }
+        return false;
+    }
+
     public void resolveEntityContacts(final TentacleEntity entity, final TentacleSimulation simulation) {
         final List<WorldHitbox> hitboxes = this.transform(entity, 1.0F);
         if (hitboxes.isEmpty()) {
@@ -183,7 +192,8 @@ public final class SegmentCollisionRig {
             for (final Entity target : candidates) {
                 if (!target.isAlive() || target.isSpectator()
                         || target instanceof Player
-                        || !target.isPushable()) {
+                        || !target.isPushable()
+                        || target == entity.brain().target()) {
                     continue;
                 }
 

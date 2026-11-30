@@ -17,7 +17,8 @@ public final class TentaclePlayerCaptureEvents {
 
         final Vec3 previousPosition = player.position();
         TentacleCaptureManager.movePlayer(player);
-        if (player.position().distanceToSqr(previousPosition) > 1.0E-8) {
+        if (player.position().distanceToSqr(previousPosition) > 1.0E-8
+                && TentacleCaptureManager.shouldSyncPlayerPosition(player)) {
             player.connection.teleport(
                     player.getX(),
                     player.getY(),
