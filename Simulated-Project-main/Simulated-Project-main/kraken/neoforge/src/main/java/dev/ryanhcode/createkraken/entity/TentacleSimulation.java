@@ -533,7 +533,7 @@ public final class TentacleSimulation {
                 + Math.abs(inward.z) * targetBounds.getZsize() * 0.5;
         return new Vec3(
                 sideMidpoint.x + inward.x * supportRadius,
-                targetCenter.y,
+                sideMidpoint.y,
                 sideMidpoint.z + inward.z * supportRadius
         );
     }
