@@ -17,13 +17,13 @@ public final class TentacleSimulation {
     public static final int SEGMENT_COUNT = 10;
 
     private static final int SUBSTEPS = 4;
-    private static final int SOLVER_ITERATIONS = 6;
+    private static final int SOLVER_ITERATIONS = 8;
     private static final double GRAVITY = 0.08;
     private static final double AIR_DAMPING = 0.995;
     private static final double WATER_DAMPING = 0.93;
     private static final double WATER_GRAVITY_SCALE = 0.18;
-    private static final double DISTANCE_COMPLIANCE = 0.0008;
-    private static final double BEND_COMPLIANCE = 0.07;
+    private static final double DISTANCE_COMPLIANCE = 0.0005;
+    private static final double BEND_COMPLIANCE = 0.035;
     private static final double IDLE_MUSCLE_STRENGTH = 0.018;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
