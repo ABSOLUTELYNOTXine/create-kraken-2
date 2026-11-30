@@ -412,3 +412,6 @@ The player collision envelope uses axis-aligned bounds around the 42 OBB parts b
 - [ ] owner-test root-vs-segment collision behavior, lighting under a roof and rendering while the chain bends outside the root AABB.
 
 The large root AABB is deliberately retained for engine indexing and AI broad-phase search. It is not the physical tentacle collider. See `TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`.
+
+
+Build #116 passed compile/package on `rebuild/build104-foundation`, run [46516192183](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183). Root AABB/culling/light probe changes compile. Runtime visibility and collision review remain pending.

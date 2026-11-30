@@ -49,7 +49,16 @@ The early Build #99 procedural travelling-wave profile is restored (0.024 idle m
 
 ## Verification boundary
 
-GitHub Actions compile/package verification is pending. Owner runtime approval is pending.
+**GitHub Actions compile/package verification: SUCCESS, Build #116.**
+
+- Source/branch head: `c14caabe83688528879895854b5e4763d746fa51`
+- Workflow: [Build #116](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183)
+- Artifact ID: `15425271574`
+- ZIP SHA-256: `50a3b8e2261866ad76b0b974286e1d5b43a6422ad43e192976504b2b3c61b2d4`
+- Mod JAR SHA-256: `42f2c80fbc0bb96ebd25bbcf10d4fa5af9b962ff52e8aada6ed0787a05faa4422`
+- Sources JAR SHA-256: `2695b937d1580b76d7f67c8634979bf490230827eb483b9a3854f58ec142c19c`
+
+The downloaded ZIP and both JARs were inspected. Build #104 capture manager and Player Mixin sources are byte-for-byte preserved. **Owner runtime approval is pending.**
 
 Owner runtime checks:
 1. Confirm original Build #104 capture still works for both Mobs and Players, with no passenger or Player post-tick movement workaround.

@@ -147,3 +147,8 @@ The Build #104 capture manager and Entity.move Mixin are retained unchanged. Pla
 The final three physical links (model segment indices 7–9) form a triangular enclosure during WRAPPING. Angular geometry comes from their actual rest lengths, while only neighboring terminal bend constraints soften. Link-distance constraints and proximal-chain physics remain active. Player lift is raised to 2.4 blocks or 1.35 times player height; Mob lift stays on the original Build #104 value.
 
 The base slowly rotates while searching, turns smoothly toward a target, then holds its yaw during all capture/release phases. Root entity collision is disabled; the root AABB remains a broad-phase/indexing envelope while the 42 model-derived OBBs remain the physical geometry. The model's light probe samples near the base, and renderer culling uses the union of model OBB bounds across the previous/current poses. See `TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`.
+
+
+## Build #116 verification
+
+Build #116 passed compilation and packaging on `rebuild/build104-foundation`, commit `c14caabe83688528879895854b5e4763d746fa51`; Actions run [46516192183](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183), artifact ID `15425271574`. ZIP SHA-256: `50a3b8e2261866ad76b0b974286e1d5b43a6422ad43e192976504b2b3c61b2d4`. Runtime acceptance remains pending.

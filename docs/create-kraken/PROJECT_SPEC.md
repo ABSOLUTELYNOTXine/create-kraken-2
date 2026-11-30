@@ -327,3 +327,6 @@ The final three physical model links (segment indices 7–9) are guided into a c
 The pinned root now slowly sweeps yaw while searching and turns smoothly toward a selected target at a capped 2.4 degrees per tick; yaw is held during capture phases. The root Entity remains non-physical and non-pushable, with the original large AABB retained only for indexing and broad-phase search. Physical geometry remains the 42 model-derived segment OBBs. The light probe samples near the base, and culling bounds are derived from the full OBB silhouette rather than the root Entity AABB.
 
 The early Build #99 wave shape and idle muscle are restored while retaining Build #104 damping and node speed limits. See `TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`.
+
+
+Build #116 on `rebuild/build104-foundation` passed compilation and packaging. Actions run [46516192183](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183), artifact ID `15425271574`. ZIP SHA-256: `50a3b8e2261866ad76b0b974286e1d5b43a6422ad43e192976504b2b3c61b2d4`; mod JAR SHA-256: `42f2c80fbc0bb96ebd25bbcf10d4fa5af9b962ff52e8aada6ed0787a05faa4422`; Sources JAR SHA-256: `2695b937d1580b76d7f67c8634979bf490230827eb483b9a3854f58ec142c19c`. Artifact contents were inspected. This is compile/package verification only; runtime acceptance is pending.

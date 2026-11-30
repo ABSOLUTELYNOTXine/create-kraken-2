@@ -813,3 +813,14 @@ The light probe is sampled near the base instead of the high default eye-height 
 The early Build #99 traveling-wave frequency and amplitude profile and its 0.024 idle muscle strength are restored, while Build #104 air/water damping and per-node speed limits are kept. This restores visible sway without reverting to the faster, weakly damped earlier solver.
 
 See `docs/create-kraken/TEST_REPORT_022_BUILD104_FOUNDATION_ROTATING_BASE_TRIANGLE_AND_CULLING.md`. Compile/package verification and owner runtime acceptance must be recorded separately.
+
+
+### Build #116 compile/package verification
+
+**SUCCESS** on restart branch commit `c14caabe83688528879895854b5e4763d746fa51`; GitHub Actions [Build #116](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46516192183), artifact ID `15425271574`.
+
+- Artifact ZIP SHA-256: `50a3b8e2261866ad76b0b974286e1d5b43a6422ad43e192976504b2b3c61b2d4`
+- Mod JAR SHA-256: `42f2c80fbc0bb96ebd25bbcf10d4fa5af9b962ff52e8aada6ed0787a05faa4422`
+- Sources JAR SHA-256: `2695b937d1580b76d7f67c8634979bf490230827eb483b9a3854f58ec142c19c`
+
+The downloaded ZIP and both JARs were inspected. The Sources JAR's Git blob hashes for `TentacleCaptureManager.java` and `EntityPlayerCollisionMixin.java` match Build #104 exactly, confirming the original capture/restrain route was preserved. The updated triangle simulation, brain, base Entity and segment collision rig are present in the artifact. CI verifies compilation and packaging only; the owner still needs to check the result in Minecraft.
