@@ -366,3 +366,15 @@ Captured Players use the existing `TentacleEntity` as an invisible passenger pos
 Root target-facing yaw uses the stationary Ancient Nature factor: wrapped error clamped to ±30 degrees, followed by 0.08 of that error per tick. Idle sweep remains 0.12 degrees per tick.
 
 See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. GitHub Actions run #138 passed compile/package; artifact ZIP and JAR hashes are recorded in the report. Minecraft runtime acceptance remains pending.
+
+## 26. Build #150 — final Player capture controls and terminal bend compliance
+
+This section supersedes the Player pose/passenger details in section 25 and the terminal-wrap tuning wherever they conflict.
+
+The captured Player's desired entity position remains the world-space feet anchor on the midpoint of segment 7. Minecraft's passenger updater applies the vehicle passenger-riding position and subtracts the passenger's own vehicle attachment offset. Therefore `TentacleEntity.getPassengerRidingPosition` returns the stored feet anchor plus `passenger.getVehicleAttachmentPoint(this)`, so the final Player position is the segment-7 feet anchor rather than a root-AABB seat position.
+
+The client pose Mixin runs at the head of `PlayerModel.setupAnim`, after the vanilla renderer has marked the model as riding and before the Humanoid/Biped model applies its sitting limb pose. A Player riding a `TentacleEntity` is rendered upright. During the capture lock, Shift-to-crouch input and `Pose.CROUCHING` are rejected, while `stopRiding` remains blocked until intentional release. The same tentacle's virtual OBB insertion and SAT ejection are skipped for its own passenger, but other Players and world blocks retain normal collision behavior.
+
+The terminal triangle continues to use the three actual final links: segment 7 forms the support bar, segments 8 and 9 form the rising sides. Bend compliance at the two terminal joints (indices 7 and 8) increases to `0.025 + 8.0 × wrapProgress²`; the transition bend (index 6) increases by at most 0.35. Link-distance compliance is unchanged, preserving the three physical link lengths. Wrap muscle strength is 2.8, and the chain gets 42 ticks to close before lift begins.
+
+Build #150 is compile/package-verified, not runtime-approved. Exact artifact hashes and owner test matrix: `TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md`.
