@@ -81,3 +81,8 @@ Owner runtime approval: **pending**.
 ## 7. Follow-up release synchronization issue
 
 After Build #151, the owner confirmed that Player capture/lift works but the Player remains suspended and unable to move after the throw. Source inspection found that the dismount guard also cancelled client-side `stopRiding()`, which can reject the server's passenger-list removal while the synchronized capture lock is momentarily stale. The guard is now restricted to the logical server. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`; this follow-up is not covered by Build #151.
+
+
+## 8. Follow-up Build #152 — post-throw passenger release
+
+The owner subsequently confirmed that Build #151 lifts the Player correctly, but the Player remains suspended after throwing. The source-level cause and fix are recorded in `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`. Build #152 passed compilation and packaging; artifact bytecode inspection confirmed that the stopRiding guard is server-only. This follow-up does not yet have owner runtime approval.

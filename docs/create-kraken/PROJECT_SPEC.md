@@ -383,3 +383,8 @@ Build #150 is compile/package-verified, not runtime-approved. Exact artifact has
 ## 27. Player pose Mixin runtime descriptor correction
 
 The Build #150 owner log showed that the client Mixin handler declared `Player` where the runtime `PlayerModel.setupAnim` descriptor expects `LivingEntity`. The handler now accepts `LivingEntity` and narrows to `Player` inside the body before applying the existing upright-pose change. This is a runtime Mixin compatibility correction only; it does not change the segment-7 passenger anchor, collision behavior, capture sequence or AI. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`. Build #151 passed compilation and packaging on code commit `365a1e4644b120fd456e443d1c8cdd7f389c6804`; Actions run [46660524612](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46660524612), artifact ID `15494666643`. The compiled handler descriptor was inspected and matches `LivingEntity`. Minecraft runtime approval remains pending.
+
+
+## 28. Build #152 — client passenger removal after Player throw
+
+After Build #151, the owner confirmed that Player lift works, but the Player remains suspended after release. The stopRiding capture guard now runs only on the logical server. Server-side manual dismount remains rejected while locked; client Shift/crouch suppression remains active, but the client no longer cancels the server's authoritative passenger-list update when its synchronized lock is one packet behind. Build #152 passed compilation and packaging. Minecraft runtime release behavior remains pending owner confirmation. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`.

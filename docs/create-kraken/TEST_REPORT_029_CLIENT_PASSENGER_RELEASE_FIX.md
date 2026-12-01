@@ -52,7 +52,7 @@ No client capture state, passenger anchor formula, pose handling, triangle geome
 
 ## 6. Verification
 
-Build #152 verification: **pending**. CI must compile/package the change and the downloaded artifact must be inspected. This does not establish client/server passenger synchronization at runtime.
+Build #152 verification: **SUCCESS**. GitHub Actions Build #152: **SUCCESS** on code commit `87d96401322ac2dae3a41b4e69f446dbf6858f16`; run [46680096815](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46680096815), artifact ID `15504338365`. Artifact ZIP SHA-256: `fe60f49651b0053f487cc476700433af12abf3086d09ac6aa3e2e756b92667fc`; Mod JAR SHA-256: `2e6c8e4a5e52ac1a9e1cc8da347b557427bb9701261010c9fa8e8f0698d979ea`; Sources JAR SHA-256: `89678ce840d026b5fcf5887b76d2a684e02c1cc9700293264645ffea04370dea`. The artifact ZIP was downloaded, extracted and inspected. The Sources JAR confirms the stopRiding guard is conditioned on `!entity.level().isClientSide`; `javap` confirms compiled bytecode exits immediately on the logical client before evaluating the synchronized capture lock. The existing server release path (remove capture claim, clear lock, stop riding, apply throw velocity) is unchanged. The JAR retains the registered `EntityPlayerCollisionMixin` and corrected Player pose Mixin. This verifies compilation, packaging and artifact contents only; passenger packet ordering and post-release movement still require owner runtime testing.
 
 ## 7. Owner runtime test matrix
 
@@ -64,4 +64,4 @@ Build #152 verification: **pending**. CI must compile/package the change and the
 6. Confirm the throw impulse is still applied and normal gravity continues after release.
 7. Repeat once with a Mob to ensure its original movement-based capture/release path is unchanged.
 
-Owner runtime approval: **pending**.
+Owner runtime approval: **pending**. The next test must verify that the Player is detached on both client and server after the throw, immediately regains movement, and still receives the intended impulse and gravity.

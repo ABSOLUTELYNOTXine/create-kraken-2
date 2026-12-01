@@ -214,3 +214,6 @@ Build #151 compiled and packaged the corrected handler successfully; the bytecod
 ## 19. Player release packet handling
 
 The server removes the Player from the capture claim, clears the capture lock, stops riding the tentacle and then applies the throw velocity. The client must not cancel the server-authoritative passenger removal based on a stale synchronized lock. The stopRiding guard therefore runs only on the logical server; Shift/crouch suppression remains on both sides. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`. Runtime approval remains pending.
+
+
+Build #152 compiled and packaged the server-authoritative dismount guard. The uploaded artifact and bytecode were inspected, confirming that only the logical server cancels `stopRiding` while capture-locked; the client accepts the server passenger removal. Minecraft runtime approval remains pending. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`.
