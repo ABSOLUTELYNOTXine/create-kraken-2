@@ -24,6 +24,8 @@ import java.util.UUID;
 public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 16;
     private static final int MIN_TARGET_COMMITMENT_TICKS = 30;
+    private static final int INVESTIGATION_DURATION_TICKS = 60;
+    private static final double INVESTIGATION_RADIUS_LINKS = 0.45;
     private static final int WRAP_DURATION_TICKS = 42;
     private static final int WRAP_HANDOFF_SETTLE_TICKS = 16;
     private static final int LIFT_DURATION_TICKS = 24;
@@ -59,6 +61,9 @@ public final class TentacleBrain {
     private double observedTargetHeight = 1.8;
     private long lastObservedTick = Long.MIN_VALUE;
     private long targetAssignedTick = Long.MIN_VALUE;
+    private Vec3 investigationPosition;
+    private long investigationStartTick = Long.MIN_VALUE;
+    private long investigationUntilTick = Long.MIN_VALUE;
     private long nextSenseTick = Long.MIN_VALUE;
     private Vec3 lastProgressTipPosition;
     private double lastProgressDistance = Double.POSITIVE_INFINITY;
@@ -153,6 +158,26 @@ public final class TentacleBrain {
             return false;
         }
 
+        final LivingEntity previousTarget = this.target;
+        final long gameTime = previousTarget != null
+                ? previousTarget.level().getGameTime()
+                : newTarget != null ? newTarget.level().getGameTime() : Long.MIN_VALUE;
+        if (newTarget == null && previousTarget != null
+                && previousTarget.isAlive() && !previousTarget.isRemoved()
+                && this.lastObservedTargetPosition != null
+                && this.lastObservedTick != Long.MIN_VALUE
+                && gameTime - this.lastObservedTick <= MAX_TARGET_MEMORY_TICKS + 4L) {
+            this.investigationPosition = this.lastObservedTargetPosition.add(
+                    0.0,
+                    this.observedTargetHeight * 0.40,
+                    0.0
+            );
+            this.investigationStartTick = gameTime;
+            this.investigationUntilTick = gameTime + INVESTIGATION_DURATION_TICKS;
+        } else if (newTarget != null || previousTarget != null) {
+            this.clearInvestigation();
+        }
+
         this.target = newTarget;
         this.targetAssignedTick = newTarget == null ? Long.MIN_VALUE : newTarget.level().getGameTime();
         this.resetNavigation();
@@ -162,7 +187,9 @@ public final class TentacleBrain {
         this.nextSenseTick = Long.MIN_VALUE;
         this.observedTargetWidth = newTarget == null ? 0.6 : newTarget.getBbWidth();
         this.observedTargetHeight = newTarget == null ? 1.8 : newTarget.getBbHeight();
-        this.state = newTarget == null ? State.SEARCHING : State.APPROACHING;
+        this.state = newTarget != null
+                ? State.APPROACHING
+                : this.isInvestigating(gameTime) ? State.INVESTIGATING : State.SEARCHING;
         return true;
     }
 
@@ -184,6 +211,10 @@ public final class TentacleBrain {
                 || gameTime - this.targetAssignedTick >= MIN_TARGET_COMMITMENT_TICKS;
     }
 
+    public Vec3 investigationPosition(final long gameTime) {
+        return this.isInvestigating(gameTime) ? this.investigationPosition : null;
+    }
+
     public State state() {
         return this.state;
     }
@@ -198,7 +229,9 @@ public final class TentacleBrain {
             return 0.85;
         }
         if (this.isCaptureSequence()) return 0.0;
-        if (this.target == null) return 0.022;
+        if (this.target == null) {
+            return this.isInvestigating(tentacle.level().getGameTime()) ? 0.045 : 0.022;
+        }
         if (this.state != State.APPROACHING
                 || !this.hasRecentTargetMemory(tentacle.level().getGameTime())) {
             return 0.16;
@@ -270,13 +303,14 @@ public final class TentacleBrain {
 
     public Vec3 desiredTipPosition(final TentacleEntity tentacle) {
         if (this.isCaptureSequence()) return this.tickCaptureSequence(tentacle);
+        final long gameTime = tentacle.level().getGameTime();
         if (this.target == null || this.target.isRemoved() || !this.target.isAlive()
                 || this.target.level() != tentacle.level()
                 || this.target instanceof Player player && player.isSpectator()) {
             this.clearTarget();
+            this.state = this.isInvestigating(gameTime) ? State.INVESTIGATING : State.SEARCHING;
             return this.smoothGoal(tentacle, this.searchGoal(tentacle));
         }
-        final long gameTime = tentacle.level().getGameTime();
         final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
         boolean targetVisible = false;
         if (gameTime >= this.nextSenseTick) {
@@ -291,6 +325,7 @@ public final class TentacleBrain {
         }
         if (!this.hasRecentTargetMemory(gameTime)) {
             this.clearTarget();
+            this.state = this.isInvestigating(gameTime) ? State.INVESTIGATING : State.SEARCHING;
             return this.smoothGoal(tentacle, this.searchGoal(tentacle));
         }
         final Vec3 targetAnchor = this.rememberedTargetAnchor(
@@ -899,14 +934,59 @@ public final class TentacleBrain {
         final double averageLinkLength = averageLinkLength(tentacle);
         final long seed = tentacle.getUUID().getLeastSignificantBits();
         final double phase = ((seed >>> 16) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
-        final double time = tentacle.level().getGameTime();
-        final double sweep = time * 0.015 + phase;
+        final long gameTime = tentacle.level().getGameTime();
+        if (this.isInvestigating(gameTime)) {
+            final double investigationAge = gameTime - this.investigationStartTick;
+            final double sweep = investigationAge * 0.105 + phase;
+            final Vec3 localOffset = new Vec3(
+                    Math.cos(sweep) * averageLinkLength * INVESTIGATION_RADIUS_LINKS,
+                    Math.sin(sweep * 0.71 + phase) * averageLinkLength * 0.16,
+                    Math.sin(sweep * 0.93 + phase) * averageLinkLength * 0.36
+            );
+            final Vec3 goal = this.investigationPosition.add(localOffset);
+            final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
+            final BlockHitResult obstruction = raycast(tentacle, tipPosition, goal);
+            if (obstruction.getType() == HitResult.Type.MISS) {
+                return goal;
+            }
+
+            final Vec3 detour = this.chooseDetourWaypoint(
+                    tentacle,
+                    tipPosition,
+                    goal,
+                    obstruction.getBlockPos()
+            );
+            return detour == null ? tipPosition : detour;
+        }
+
+        final double sweep = gameTime * 0.015 + phase;
         final Vec3 localOffset = new Vec3(
                 Math.sin(sweep) * averageLinkLength * 0.55,
                 Math.sin(sweep * 0.57 + phase * 1.31) * averageLinkLength * 0.18,
                 Math.cos(sweep * 0.79 + phase) * averageLinkLength * 0.42
         );
         return tentacle.simulation().getRestTipWorldPosition(tentacle, localOffset);
+    }
+
+    private boolean isInvestigating(final long gameTime) {
+        if (this.investigationPosition == null) {
+            return false;
+        }
+        if (gameTime <= this.investigationUntilTick) {
+            return true;
+        }
+
+        this.clearInvestigation();
+        if (this.target == null && this.state == State.INVESTIGATING) {
+            this.state = State.SEARCHING;
+        }
+        return false;
+    }
+
+    private void clearInvestigation() {
+        this.investigationPosition = null;
+        this.investigationStartTick = Long.MIN_VALUE;
+        this.investigationUntilTick = Long.MIN_VALUE;
     }
 
     private static Vec3[] perceptionPoints(
@@ -1033,6 +1113,7 @@ public final class TentacleBrain {
 
     public enum State {
         SEARCHING,
+        INVESTIGATING,
         APPROACHING,
         NAVIGATING,
         BLOCKED,

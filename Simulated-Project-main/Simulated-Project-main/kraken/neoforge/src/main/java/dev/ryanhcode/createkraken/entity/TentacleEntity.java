@@ -94,12 +94,15 @@ public final class TentacleEntity extends Entity {
 
         final float currentYaw = this.getYRot();
         final var target = this.brain.target();
-        if (target == null || !target.isAlive() || target.isRemoved()) {
+        final Vec3 focusPosition = target != null && target.isAlive() && !target.isRemoved()
+                ? target.getBoundingBox().getCenter()
+                : this.brain.investigationPosition(this.level().getGameTime());
+        if (focusPosition == null) {
             this.setYRot(currentYaw + SEARCH_BASE_TURN_SPEED);
             return;
         }
 
-        final Vec3 direction = target.getBoundingBox().getCenter().subtract(this.position());
+        final Vec3 direction = focusPosition.subtract(this.position());
         if (direction.horizontalDistanceSqr() <= 1.0E-6) {
             return;
         }

@@ -953,3 +953,10 @@ This is a continuous physical motor change, not an authored animation or telepor
 Target discovery now performs a cheap closest-point-to-AABB reach check before casting the four distal sensory rays. Entities whose bounding boxes are already outside the tentacle's physical reach are rejected without line-of-sight tests. The exact candidate score, sensor origins, inset torso aim, visibility requirement and bounded memory are unchanged.
 
 This is a broad-phase optimization only. It does not enlarge acquisition range or introduce through-wall detection. Exact source and profiling checklist: docs/create-kraken/TEST_REPORT_037_PERCEPTION_BROADPHASE.md. Compile/package status is recorded after Actions.
+
+
+## 54. Build #162 — investigate the last observed prey position
+
+When a still-alive target is unassigned after recent observation, the tentacle stores a frozen torso-height point derived only from its last observed position. It now spends 60 ticks (3 seconds) investigating that location with a small 3D sweep, slightly stronger than idle search but weaker than direct pursuit. The base turns toward the remembered point. If a block obstructs the tip's route, the existing local detour candidate routine is used; when no clear waypoint is available, the tip holds instead of pushing blindly. A newly assigned visible target cancels the investigation. Dead/removed targets do not create one, and after the 60-tick interval the ordinary base-relative sweep resumes.
+
+This is local search around a remembered location, not continued tracking or wall sensing. Exact implementation and runtime checklist: docs/create-kraken/TEST_REPORT_038_LAST_KNOWN_POSITION_INVESTIGATION.md. Build #162 verification is recorded after Actions; in-game behavior remains unverified.
