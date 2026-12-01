@@ -23,7 +23,7 @@ import java.util.UUID;
 
 public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 12;
-    private static final int WRAP_DURATION_TICKS = 30;
+    private static final int WRAP_DURATION_TICKS = 42;
     private static final int LIFT_DURATION_TICKS = 24;
     private static final double SMALL_TENTACLE_MAX_TARGET_HEIGHT = 10.0;
     private static final double PRE_WRAP_REACH_SAFETY_FACTOR = 0.95;
