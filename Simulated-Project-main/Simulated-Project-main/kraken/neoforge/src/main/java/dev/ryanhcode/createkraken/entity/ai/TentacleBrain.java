@@ -28,7 +28,7 @@ public final class TentacleBrain {
     private static final int LIFT_DURATION_TICKS = 24;
     private static final int WINDUP_DURATION_TICKS = 8;
     private static final int THROW_DURATION_TICKS = 10;
-    private static final int THROW_RELEASE_TICK = 7;
+    private static final int THROW_RELEASE_TICK = 8;
     private static final int RECOVERY_DURATION_TICKS = 16;
     private static final double SMALL_TENTACLE_MAX_TARGET_HEIGHT = 10.0;
     private static final double PRE_WRAP_REACH_SAFETY_FACTOR = 0.95;

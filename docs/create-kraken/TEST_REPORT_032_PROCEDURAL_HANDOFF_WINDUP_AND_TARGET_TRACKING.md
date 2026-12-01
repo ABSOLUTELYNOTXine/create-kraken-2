@@ -24,7 +24,7 @@ The controller allows 16 additional ticks for the target to settle at the suppor
 
 The 8-tick WINDUP phase moves the target backward relative to its saved segment-7 grip point. The wrap target bounds are translated by the same offset, so the physical triangle moves with the target instead of remaining behind it.
 
-The 10-tick THROWING phase moves the target forward while the triangle progressively opens. Release is synchronized at tick 7:
+The 10-tick THROWING phase moves the target forward while the triangle progressively opens. Release is synchronized at tick 8:
 - smoothStep(0.7) means the triangle is approximately 78.4% open;
 - the target has already crossed forward from the backward wind-up point and is still moving along the forward stroke;
 - the existing outward/upward throw impulse and measured tip-velocity contribution are unchanged.
