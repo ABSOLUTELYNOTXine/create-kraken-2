@@ -946,3 +946,10 @@ This timer belongs to each TentacleBrain; standalone summoned tendrils remain in
 During a clear APPROACHING path, the desired-tip motor now ramps from steering strength 0.16 to 0.58 as the tip closes from 2.5 to 1.5 average link lengths from its last observed/predicted target anchor. The higher node-speed tier therefore activates only near prey. NAVIGATING and BLOCKED states do not perform this lunge, and the curve uses only the bounded observation memory rather than hidden target coordinates. Capture phases, idle muscle and damping remain unchanged.
 
 This is a continuous physical motor change, not an authored animation or teleport. Exact implementation and runtime checklist: docs/create-kraken/TEST_REPORT_036_PROGRESSIVE_TIP_LUNGE.md. Build #160 status will be added after Actions; in-game feel remains unverified.
+
+
+## 53. Build #161 — coarse range rejection before perception rays
+
+Target discovery now performs a cheap closest-point-to-AABB reach check before casting the four distal sensory rays. Entities whose bounding boxes are already outside the tentacle's physical reach are rejected without line-of-sight tests. The exact candidate score, sensor origins, inset torso aim, visibility requirement and bounded memory are unchanged.
+
+This is a broad-phase optimization only. It does not enlarge acquisition range or introduce through-wall detection. Exact source and profiling checklist: docs/create-kraken/TEST_REPORT_037_PERCEPTION_BROADPHASE.md. Compile/package status is recorded after Actions.

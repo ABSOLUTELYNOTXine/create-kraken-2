@@ -102,7 +102,12 @@ public final class TentacleBrain {
                 continue;
             }
 
-            final Perception perception = findPerception(tentacle, living.getBoundingBox(), sensorPoints);
+            final AABB livingBounds = living.getBoundingBox();
+            if (basePosition.distanceToSqr(closestPoint(livingBounds, basePosition)) > maxReachSqr) {
+                continue;
+            }
+
+            final Perception perception = findPerception(tentacle, livingBounds, sensorPoints);
             final boolean visible = perception != null;
             final boolean remembered = living == this.target
                     && (this.hasRecentTargetMemory(gameTime) || TentacleCaptureManager.isCaptured(living));
@@ -934,6 +939,14 @@ public final class TentacleBrain {
             }
         }
         return nearest;
+    }
+
+    private static Vec3 closestPoint(final AABB bounds, final Vec3 point) {
+        return new Vec3(
+                Mth.clamp(point.x, bounds.minX, bounds.maxX),
+                Mth.clamp(point.y, bounds.minY, bounds.maxY),
+                Mth.clamp(point.z, bounds.minZ, bounds.maxZ)
+        );
     }
 
     private static Vec3 bodyAimPoint(final AABB bounds, final Vec3 point) {
