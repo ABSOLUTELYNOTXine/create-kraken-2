@@ -25,7 +25,7 @@ The controller allows 16 additional ticks for the target to settle at the suppor
 The 8-tick WINDUP phase moves the target backward relative to its saved segment-7 grip point. The wrap target bounds are translated by the same offset, so the physical triangle moves with the target instead of remaining behind it.
 
 The 10-tick THROWING phase moves the target forward while the triangle progressively opens. Release is synchronized at tick 8:
-- smoothStep(0.7) means the triangle is approximately 78.4% open;
+- smoothStep(0.8) means the triangle is approximately 89.6% open;
 - the target has already crossed forward from the backward wind-up point and is still moving along the forward stroke;
 - the existing outward/upward throw impulse and measured tip-velocity contribution are unchanged.
 
@@ -61,7 +61,7 @@ GitHub Actions Build #155: **SUCCESS** on code commit `795a5d9ca4783bf6bb7a54449
 3. Confirm LIFTING begins only after segment-7 proximity is reached; verify no abrupt position change at the phase boundary.
 4. During lift/hold, verify the target remains supported and the Player stays upright.
 5. Watch the 8-tick backward wind-up. Confirm both target and triangle move backward together relative to the segment-7 grip point.
-6. Watch the forward stroke. Confirm the triangle opens while the target accelerates forward, then releases at tick 7 while the motion is still forward.
+6. Watch the forward stroke. Confirm the triangle opens while the target accelerates forward, then releases at tick 8 while the motion is still forward.
 7. Confirm the remaining triangle opens during RECOVERING without re-closing around the released target.
 8. Test several moving Mobs and a Player moving laterally. Confirm the tentacle predicts visible movement without overshooting or tracking through walls.
 9. Test both small and big variants; verify the hand-off curve follows actual model scale.
