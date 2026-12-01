@@ -78,3 +78,5 @@ Build #139 verifies compilation, packaging and the exact archive contents. It do
 9. Recheck terminal triangle shape, segment-7 feet clearance, root yaw and normal idle motion.
 
 Owner runtime approval: **pending**.
+
+> **Runtime status update:** The owner subsequently tested Build #141 and reported that the Player still used the sitting pose and was displaced away from the segment-7 support point. The Build #139/141 implementation described in this report is therefore not runtime-approved. Test Report 027 supersedes its pose hook and documents the corrected vanilla passenger-offset contract plus client-side OBB self-collision exclusion.
