@@ -1010,3 +1010,12 @@ The Build #164 workflow artifact was downloaded and inspected, not just trusted 
 Artifact ZIP SHA-256: `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`. Mod JAR SHA-256: `485e1d475f757d851b2065b3f02a2693304ba1ca8727ced5b9d713266912b6c6`.
 
 This verifies the files and classes are packaged into the artifact. It does not verify actual runtime loading, Mixin application, target discovery results in a real world, or ship classification.
+
+
+## 59. Build #165 — bounded root search sweep
+
+The no-target base rotation no longer accumulates a constant yaw increment forever. It now scans a bounded 96-degree sector around the direction the appendage was facing when search began. The scan follows a smooth sinusoidal arc with a 180-tick (9-second) period; each tentacle receives a stable UUID-derived phase offset so a future group of mounted tendrils will not all sweep in lockstep.
+
+When a visible target or a last-known investigation point exists, the base continues to turn toward that point using the existing target-follow behavior. Returning to ordinary search starts a new sector centered on the current heading. Capture-phase yaw lock is unchanged.
+
+Build #165 compile/package status is recorded after Actions. Runtime review should check that the bounded scan reads as searching rather than oscillating mechanically, and that target acquisition immediately overrides the sweep.

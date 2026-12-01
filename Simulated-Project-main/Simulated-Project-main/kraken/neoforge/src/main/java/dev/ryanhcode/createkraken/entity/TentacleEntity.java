@@ -33,13 +33,18 @@ public final class TentacleEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> RELEASED_PLAYER_COLLISION_GRACE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final int RELEASE_COLLISION_GRACE_TICKS = 12;
-    private static final float SEARCH_BASE_TURN_SPEED = 0.22F;
+    private static final float SEARCH_SWEEP_ARC = 48.0F;
+    private static final long SEARCH_SWEEP_PERIOD_TICKS = 180L;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation;
     private final float modelScale;
     private final TentacleBrain brain = new TentacleBrain();
     private AABB renderCullingBounds;
+    private boolean searchYawSweepInitialized;
+    private float searchYawSweepCenter;
+    private long searchYawSweepStartTick;
+    private final double searchYawSweepPhase;
     private UUID krakenOwnerId;
     private int mountIndex = -1;
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
@@ -53,6 +58,8 @@ public final class TentacleEntity extends Entity {
         super(entityType, level);
         this.modelScale = modelScale;
         this.simulation = new TentacleSimulation(modelScale);
+        this.searchYawSweepPhase = Math.floorMod(this.getUUID().getLeastSignificantBits(), 10000L)
+                / 10000.0 * Math.PI * 2.0;
         this.noPhysics = true;
         this.setNoGravity(true);
     }
@@ -94,14 +101,16 @@ public final class TentacleEntity extends Entity {
 
         final float currentYaw = this.getYRot();
         final var target = this.brain.target();
+        final long gameTime = this.level().getGameTime();
         final Vec3 focusPosition = target != null && target.isAlive() && !target.isRemoved()
                 ? target.getBoundingBox().getCenter()
-                : this.brain.investigationPosition(this.level().getGameTime());
+                : this.brain.investigationPosition(gameTime);
         if (focusPosition == null) {
-            this.setYRot(currentYaw + SEARCH_BASE_TURN_SPEED);
+            this.updateSearchYaw(currentYaw, gameTime);
             return;
         }
 
+        this.searchYawSweepInitialized = false;
         final Vec3 direction = focusPosition.subtract(this.position());
         if (direction.horizontalDistanceSqr() <= 1.0E-6) {
             return;
@@ -114,6 +123,26 @@ public final class TentacleEntity extends Entity {
                 MAX_TARGET_YAW_STEP
         );
         this.setYRot(currentYaw + yawDifference * TARGET_YAW_FOLLOW_FACTOR);
+    }
+
+    private void updateSearchYaw(final float currentYaw, final long gameTime) {
+        if (!this.searchYawSweepInitialized) {
+            this.searchYawSweepInitialized = true;
+            this.searchYawSweepCenter = currentYaw;
+            this.searchYawSweepStartTick = gameTime;
+        }
+
+        final double progress = (gameTime - this.searchYawSweepStartTick)
+                / (double) SEARCH_SWEEP_PERIOD_TICKS;
+        final double sweepPhase = progress * Math.PI * 2.0 + this.searchYawSweepPhase;
+        final float desiredYaw = this.searchYawSweepCenter
+                + (float) Math.sin(sweepPhase) * SEARCH_SWEEP_ARC;
+        final float yawDifference = Mth.wrapDegrees(desiredYaw - currentYaw);
+        this.setYRot(currentYaw + Mth.clamp(
+                yawDifference,
+                -MAX_TARGET_YAW_STEP,
+                MAX_TARGET_YAW_STEP
+        ) * TARGET_YAW_FOLLOW_FACTOR);
     }
 
     @Override

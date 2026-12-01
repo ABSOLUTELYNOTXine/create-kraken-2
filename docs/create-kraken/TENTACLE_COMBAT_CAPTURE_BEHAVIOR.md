@@ -304,3 +304,8 @@ Build #161 GitHub Actions compile/package: **SUCCESS** on code commit `e893e0188
 Build #162 GitHub Actions compile/package: **SUCCESS** on code commit `edc9fce842672e60df7f36cf8b62c451cac846bb`; run [46745887271](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745887271), artifact ID `15541405018`, artifact SHA-256 `dfa179a0ac9c0be2fa989651580526dea65f098c1867d8b011fc4f34366cfeb4`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
 
 All five builds passed compilation and packaging. Minecraft runtime acceptance for the new hunting behavior remains pending owner testing. Performance claims also remain pending; profile one, three and six attached tentacles in a populated scene before claiming a tick-cost improvement.
+
+
+## 25. Search orientation update
+
+Build #165 replaces the old constant one-direction yaw increment during idle search with a bounded sinusoidal sector scan. The base sweeps 48 degrees to either side of its heading over a 180-tick (9-second) period, then reverses smoothly. Each tentacle has a UUID-derived phase offset. When it has a visible target or is investigating a last-known position, the existing focus-follow turn takes priority. Capture-phase yaw lock is unchanged.
