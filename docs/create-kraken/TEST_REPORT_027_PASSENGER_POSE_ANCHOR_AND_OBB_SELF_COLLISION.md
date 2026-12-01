@@ -73,9 +73,22 @@ There is still no visible Armor Stand, extra seat entity, sitting animation, Shi
 
 ## 6. Build verification
 
-GitHub Actions Build #142: **pending**.
+GitHub Actions Build #150: **SUCCESS**.
 
-The build must pass before the artifact is handed to the owner. The final artifact ZIP, Mod JAR and Sources JAR hashes will be added here after download and inspection. Compilation/package success does not prove live passenger positioning or pose behavior.
+- Run ID: `46654676046`
+- Run URL: https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46654676046
+- Code commit: `2b936845925a296f23a4334e25c45ba3084f37bc`
+- Artifact ID: `15491008304`
+- Artifact ZIP SHA-256: `e1468aacfae683e55eee9e4fbc7823de66bb085f7ac69de4b67af8d314a6f241`
+- Mod JAR SHA-256: `96c2481e95dbdb44224d3d4c8456e040f0488fc58d80027e86eedd8f92269e16`
+- Sources JAR SHA-256: `0213713fa41e07b85dd97912c65ab141710dd309ad7337ae8ad8b252791b04f0`
+
+The downloaded ZIP was extracted and both JARs were inspected. The Mod JAR contains `PlayerCapturePoseMixin.class`, `EntityPlayerCollisionMixin.class`, `TentacleEntity.class` and the client Mixin registration. Source and bytecode inspection confirmed:
+- the Player pose hook checks `player.getVehicle() instanceof TentacleEntity` and writes `EntityModel.riding = false`;
+- `TentacleEntity.getPassengerRidingPosition` returns the saved feet anchor plus `passenger.getVehicleAttachmentPoint(this)`;
+- both the `collectColliders` and post-move SAT correction paths return early for a Player riding a TentacleEntity.
+
+This verifies compilation, packaging and exact artifact contents only. Live Minecraft behavior remains pending owner testing.
 
 ## 7. Owner runtime test matrix
 
