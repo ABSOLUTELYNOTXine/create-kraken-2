@@ -939,3 +939,10 @@ Exact source changes and owner runtime checklist: docs/create-kraken/TEST_REPORT
 KrakenMind may replace a still-valid target when another visible candidate scores better, but rapid reassignment can make the appendage look indecisive. Each TentacleBrain now keeps a newly assigned target for a minimum 30 game ticks (1.5 seconds) before a merely better score can trigger a switch. This is only hysteresis: invalid/dead targets and targets whose last-seen memory expires are still released through the existing candidate validation path. Already-captured targets remain reserved by the existing capture manager.
 
 This timer belongs to each TentacleBrain; standalone summoned tendrils remain independent. Exact behavior and runtime checklist: docs/create-kraken/TEST_REPORT_035_TARGET_COMMITMENT_HYSTERESIS.md. Build #159 status is recorded after Actions; no Minecraft runtime approval is implied.
+
+
+## 52. Build #160 — progressive close-range tip lunge
+
+During a clear APPROACHING path, the desired-tip motor now ramps from steering strength 0.16 to 0.58 as the tip closes from 2.5 to 1.5 average link lengths from its last observed/predicted target anchor. The higher node-speed tier therefore activates only near prey. NAVIGATING and BLOCKED states do not perform this lunge, and the curve uses only the bounded observation memory rather than hidden target coordinates. Capture phases, idle muscle and damping remain unchanged.
+
+This is a continuous physical motor change, not an authored animation or teleport. Exact implementation and runtime checklist: docs/create-kraken/TEST_REPORT_036_PROGRESSIVE_TIP_LUNGE.md. Build #160 status will be added after Actions; in-game feel remains unverified.

@@ -42,6 +42,9 @@ public final class TentacleBrain {
     private static final double TARGET_REPLAN_DISTANCE_SCALE = 0.35;
     private static final double MAX_ESTIMATED_TARGET_SPEED = 0.85;
     private static final double TARGET_LEAD_TICKS = 1.25;
+    private static final double FINAL_APPROACH_START_DISTANCE_LINKS = 2.5;
+    private static final double FINAL_APPROACH_FULL_STRENGTH_DISTANCE_LINKS = 1.5;
+    private static final double FINAL_APPROACH_STEERING_STRENGTH = 0.58;
 
     private State state = State.SEARCHING;
     private LivingEntity target;
@@ -180,7 +183,7 @@ public final class TentacleBrain {
         return this.state;
     }
 
-    public double steeringStrength() {
+    public double steeringStrength(final TentacleEntity tentacle) {
         if (this.state == State.WINDUP || this.state == State.THROWING) {
             return 0.85;
         }
@@ -190,7 +193,28 @@ public final class TentacleBrain {
             return 0.85;
         }
         if (this.isCaptureSequence()) return 0.0;
-        return this.target == null ? 0.022 : 0.16;
+        if (this.target == null) return 0.022;
+        if (this.state != State.APPROACHING
+                || !this.hasRecentTargetMemory(tentacle.level().getGameTime())) {
+            return 0.16;
+        }
+
+        final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
+        final Vec3 observedAnchor = this.rememberedTargetAnchor(
+                tipPosition,
+                tentacle.level().getGameTime(),
+                TARGET_LEAD_TICKS
+        );
+        final double averageLinkLength = averageLinkLength(tentacle);
+        final double startDistance = averageLinkLength * FINAL_APPROACH_START_DISTANCE_LINKS;
+        final double fullStrengthDistance = averageLinkLength * FINAL_APPROACH_FULL_STRENGTH_DISTANCE_LINKS;
+        final double progress = 1.0 - Mth.clamp(
+                (tipPosition.distanceTo(observedAnchor) - fullStrengthDistance)
+                        / (startDistance - fullStrengthDistance),
+                0.0,
+                1.0
+        );
+        return 0.16 + (FINAL_APPROACH_STEERING_STRENGTH - 0.16) * smoothStep(progress);
     }
 
     public AABB captureBounds() {
