@@ -1122,3 +1122,22 @@ This does not replace Minecraft runtime testing. Bytecode cannot prove that the 
 The Kraken module currently contains one entity model asset: `assets/create_kraken/models/entity/tentacle.bbmodel`. Direct inspection of the Blockbench JSON shows 42 cube elements, ten segment groups (base through tip), a `tentacle_root` group, an embedded 512×512 texture, and no authored keyframe animation tracks. Visible chain movement comes from the XPBD simulation and procedural motor. The Kraken module currently has no central body model/entity asset and no dedicated Kraken sound assets or `sounds.json`.
 
 The present implementation is an autonomous, physically simulated hunting tentacle, not yet the complete central-bodied Kraken. Presentation-ready approval still requires the in-game runtime pass, the owner's central-body model and mount locators, real transforms shared across simulation/collision/rendering, and dedicated sound assets. Do not describe the central Kraken body or autonomous ship hunting as complete.
+
+
+## 69. Build #173 — quaternion root orientation and render interpolation
+
+The root orientation of the tentacle is now represented by a normalized `Quaternionf` pair: `prevRot` and `currentRot`. Euler `pitch` / `yaw` / `roll` are no longer used by the tentacle solver, OBB transform pipeline or model renderer.
+
+- Target-facing rotation aligns local forward `(0, 0, 1)` with the full 3D direction toward the last observed focus. The shortest quaternion path is selected by keeping target quaternions in the same hemisphere.
+- The per-tick angular limit is applied by computing the quaternion angular distance and using a capped `slerp` fraction. The pinned JOML API does not provide `Quaternionf.negate()` or `Quaternionf.rotateTowards()`, so component sign changes and bounded `slerp` are used explicitly.
+- Idle search remains a bounded ±48-degree sweep, expressed as an axis-angle quaternion around world up, not as an Euler accumulator.
+- The current root quaternion is included in the existing synchronized chain state and saved to entity NBT. The client retains previous/current snapshots and interpolates `prevRot.slerp(currentRot, partialTick)` for rendering.
+- The renderer and client hitbox visualization use the same interpolated root quaternion. The server OBB transforms and physical contacts use `currentRot` at `partialTick = 1`, with no render interpolation in authoritative physics.
+- The solver converts target goals, wrap goals, contact normals and external impulses through the inverse root quaternion. World gravity is also transformed into local solver space so a pitched/rolled root does not rotate gravity with the model.
+- Culling uses the quaternion angular delta instead of the vanilla previous/current yaw fields.
+
+Build #173 GitHub Actions compile/package: **SUCCESS** on code commit `ebcfd6c5b976987af140f3630314ce24c726d96b`; run [46764209137](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46764209137), artifact ID `15549625228`, artifact ZIP SHA-256 `36bf0df1775e62c938c4042886987feaf125687857d58b1dadd88274bd3ef5f4`. The downloaded artifact contains the mod JAR and Sources JAR. Mod JAR SHA-256: `b54cb4315bc496be74a38f916203c20243c840c41f33be358ed33e9c13431ce1`; Sources JAR SHA-256: `a2ef6dc361fcef6c32659af19ca466bf865d688a7f74d0e79394964eafdaddd4`.
+
+The packaged bytecode was inspected: `TentacleEntity` contains the quaternion target-rotation and `slerp` paths; `TentacleSimulation` uses the root quaternion and its inverse for world/local conversion; `SegmentCollisionRig` uses the interpolated quaternion for render/culling and the current quaternion for physical contacts. The source files no longer contain root `getYRot()`, `setYRot()`, `rotationY()` or `yRotO` transforms.
+
+**Verification boundary:** Build #173 proves compilation, packaging and the inspected bytecode paths. It does not prove in-game camera smoothness, absence of the reported two-tick model/hitbox displacement, collision stability under full pitch/roll, or Sable SubLevel contact behavior. Those remain Minecraft runtime checks.
