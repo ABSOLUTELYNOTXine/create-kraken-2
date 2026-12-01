@@ -992,8 +992,12 @@ The current brain and capture manager are still LivingEntity-only. A ship requir
 The exact ship-classifier scoring policy and numeric thresholds in PROJECT_SPEC.md section 5 are still unapproved. First gather raw observation features for actual vessels and negative examples, then calibrate the classifier. See docs/create-kraken/SHIP_PERCEPTION_RESEARCH.md for source evidence, feature groups, staged implementation, false-positive cases and runtime/performance gates.
 
 
-## 57. Build #163 — physical sublevel observation telemetry
+## 57. Build #164 — physical sublevel observation telemetry
 
-The existing once-per-second Sable diagnostic tick now samples unique live `ServerSubLevel` candidates inside the tracked tentacles' physical reach. The probe logs world/local dimensions, plot bounds volume, mass and center of mass, linear/angular velocity, and active Sable propeller actors with raw thrust/airflow. Direct Aeronautics balloon classes are not on the Kraken compile classpath and are not imported by this probe. Candidates are deduplicated across all tracked tendrils in the level.
+The corrected once-per-second Sable diagnostic tick samples unique live `ServerSubLevel` candidates inside tracked tentacles' physical reach. It logs world/local dimensions, plot bounds volume, mass and center of mass, linear/angular velocity, and active Sable propeller actors with raw thrust/airflow. Candidates are deduplicated across all tracked tendrils in the level.
+
+The first attempt, Build #163 (commit `30bda010e7f5e488aa2f9b4a85952d5729f15f8e`), failed compilation because Kraken's compile classpath does not include Aeronautics balloon classes and because the new probe needed the parent-package `TentacleEntity` import. Build #164 removes the direct balloon dependency, adds the explicit entity import and passes compilation and packaging against the actual Kraken module dependencies.
+
+Build #164 GitHub Actions compile/package: **SUCCESS** on commit `ab3c874c5c142dd4ddfed3d54a15b3df88036e24`; run [46749059898](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749059898), artifact ID `15541312866`, artifact SHA-256 `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`.
 
 This is telemetry only. It does not declare every SubLevel to be a ship, select a ship target, steer toward it, or change vessel physics. The feature fields are raw observations; balloon/lift data remains a separate integration task, and the later classifier still needs real positive and negative in-game examples plus approved thresholds. It runs once per server second, outside the XPBD solver substeps. Implementation and runtime checklist: docs/create-kraken/TEST_REPORT_039_PHYSICAL_SUBLEVEL_OBSERVATION_TELEMETRY.md.

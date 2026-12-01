@@ -152,8 +152,10 @@ The repository now contains a rate-limited `ShipObservationProbe` that logs a ra
 This does not classify, rank or acquire vessels. In particular, plot bounding-cell volume is not a true occupied-volume measurement, and the world AABB can overstate dimensions for rotated hulls. Hull connectivity/occupancy and waterline sampling remain unimplemented. The probe exists to compare real ships against false-positive machinery/platforms before selecting numerical classification thresholds. Exact build/runtime checklist: `TEST_REPORT_039_PHYSICAL_SUBLEVEL_OBSERVATION_TELEMETRY.md`.
 
 
-## Build #163 compile correction — module boundary
+## Build #163/#164 compile correction — module boundary
 
-Build #163 confirmed that Kraken cannot directly import Aeronautics `Balloon` or `BalloonMap` classes: those packages are not present on the `kraken:neoforge` compile classpath. The probe was corrected to use only Sable types that the Kraken module can compile against. Propeller actor telemetry remains available through Sable's public `BlockEntitySubLevelPropellerActor` contract, which Aeronautics propulsion-bearing actors implement in-tree.
+Build #163 (commit `30bda010e7f5e488aa2f9b4a85952d5729f15f8e`) failed compilation because the Kraken module does not have Aeronautics balloon classes on its compile classpath, and the new probe omitted the parent-package `TentacleEntity` import. The source was corrected in Build #164 rather than adding an unapproved module dependency.
 
-The Aeronautics balloon implementation remains valuable design evidence, but direct balloon metrics must be exposed through a shared Sable actor/API contract or an intentionally added module dependency. Do not add a hidden reflection workaround. Build #164 verifies the corrected sensor API against the pinned Sable dependency.
+The Build #164 probe uses only the Sable types available to `kraken:neoforge`. Propeller actor telemetry remains available through Sable's public `BlockEntitySubLevelPropellerActor` contract, which Aeronautics propulsion-bearing actors implement in-tree. Build #164 compilation and packaging succeeded against the pinned project dependency graph: run [46749059898](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749059898), artifact ID `15541312866`, artifact SHA-256 `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`.
+
+The Aeronautics balloon implementation remains valuable design evidence, but direct balloon metrics must be exposed through a shared Sable actor/API contract or an intentionally approved module dependency. Do not add a hidden reflection workaround. No Minecraft runtime result is claimed.
