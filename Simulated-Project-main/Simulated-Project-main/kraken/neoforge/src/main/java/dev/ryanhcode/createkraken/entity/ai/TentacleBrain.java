@@ -304,6 +304,7 @@ public final class TentacleBrain {
 
     public Vec3 desiredTipPosition(final TentacleEntity tentacle) {
         if (this.isCaptureSequence()) return this.tickCaptureSequence(tentacle);
+        final long gameTime = tentacle.level().getGameTime();
         final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
         if (this.target == null || this.target.isRemoved() || !this.target.isAlive()
                 || this.target.level() != tentacle.level()
