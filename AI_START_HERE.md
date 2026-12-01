@@ -1080,3 +1080,12 @@ A local navigation audit found that an active waypoint could remain selected eve
 While a waypoint is active, the brain now checks the direct block-collision ray first. When clear, it discards the stale waypoint and resumes the ordinary direct route in the same tick. If the route remains blocked, the existing waypoint, stall detection, rejected-waypoint penalty and retry behavior are unchanged. This adds no pathfinding grid or new global planner.
 
 Exact implementation and runtime test matrix: `docs/create-kraken/TEST_REPORT_045_DIRECT_ROUTE_RECOVERY.md`. Build #170 status is recorded after Actions.
+
+
+## 67. Build #171 — reset obstacle rejection when navigation context changes
+
+The local route planner stores a temporary penalty for a failed waypoint so it does not immediately retry the same side. A source audit found that `resetNavigation()` cleared the active waypoint and stall state but left the rejected waypoint and its expiration tick intact. A new target or post-capture sequence could inherit an obstacle penalty produced by a completely different route.
+
+`resetNavigation()` now clears both `rejectedWaypoint` and `rejectedWaypointUntil`. The penalty still works during replanning for the same target, but it cannot leak into a new target assignment or a reset capture sequence.
+
+Exact source and runtime matrix: `docs/create-kraken/TEST_REPORT_046_CLEAR_REJECTED_WAYPOINT_ON_RESET.md`. Build #171 CI verification is recorded after Actions.

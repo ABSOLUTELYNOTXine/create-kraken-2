@@ -346,3 +346,8 @@ When the current target is captured by a different TentacleEntity, KrakenMind cl
 ## 29. Replan immediately when a direct route becomes clear
 
 When the tentacle has an active obstacle waypoint, the brain checks the direct tip-to-target block-collision ray. If the obstruction is removed and the direct path becomes clear, it drops the stale waypoint and resumes direct approach in the same tick. When the route remains blocked, the existing waypoint and stall/retry logic are preserved. This is local route recovery, not a global pathfinder.
+
+
+## 30. Reset rejected obstacle preference with navigation context
+
+The temporary rejected-waypoint penalty is scoped to the current target/navigation context. `resetNavigation()` now clears both the rejected point and its expiration tick. Same-target replanning still retains the penalty until expiry; target changes and capture-sequence resets no longer inherit stale obstacle preferences.

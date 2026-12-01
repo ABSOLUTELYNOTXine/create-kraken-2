@@ -1134,6 +1134,8 @@ public final class TentacleBrain {
         this.navigationTargetId = this.target == null ? null : this.target.getUUID();
         this.navigationWaypoint = null;
         this.lastPlannedTargetPosition = null;
+        this.rejectedWaypoint = null;
+        this.rejectedWaypointUntil = 0L;
         this.lastProgressTipPosition = null;
         this.lastProgressDistance = Double.POSITIVE_INFINITY;
         this.lastProgressTick = Long.MIN_VALUE;
