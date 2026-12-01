@@ -51,6 +51,9 @@ public abstract class EntityPlayerCollisionMixin {
             final AABB movementBounds,
             final CallbackInfoReturnable<List<VoxelShape>> cir
     ) {
+        if (create_kraken$isTentaclePassenger(movingEntity)) {
+            return;
+        }
         if (movingEntity instanceof LivingEntity living && TentacleCaptureManager.isCaptured(living)) {
             return;
         }
@@ -187,6 +190,9 @@ public abstract class EntityPlayerCollisionMixin {
             living.setDeltaMovement(Vec3.ZERO);
             return;
         }
+        if (create_kraken$isTentaclePassenger(movedEntity)) {
+            return;
+        }
         if (!(movedEntity instanceof Player player) || !player.isAlive() || player.isSpectator()) {
             return;
         }
@@ -287,6 +293,11 @@ public abstract class EntityPlayerCollisionMixin {
                     remainingContacts
             );
         }
+    }
+
+    @Unique
+    private static boolean create_kraken$isTentaclePassenger(final Entity entity) {
+        return entity instanceof Player player && player.getVehicle() instanceof TentacleEntity;
     }
 
     @Unique
