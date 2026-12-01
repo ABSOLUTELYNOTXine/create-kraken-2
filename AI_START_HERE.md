@@ -1148,10 +1148,10 @@ The owner rejected the free exploratory/search motion after in-game testing show
 
 - No assigned target: `TentacleBrain.desiredTipPosition()` returns the current simulated tip position, and `steeringStrength()` returns `0.0`. There is no autonomous 3D tip sweep.
 - Lost target: the frozen last-known-position investigation and its 60-tick local sweep are removed.
-- Root: when there is no valid target focus, the current quaternion is held. The former ±48-degree idle root sector sweep is removed.
+- Root: the former ±48-degree idle sector sweep remains removed. Build #174 corrects the root forward axis to the model's actual first-link rest direction and smoothly returns the quaternion to identity when target focus is lost; see section 71.
 - Preserved: visible target candidate discovery from the existing four distal sensor points, target observation memory while assigned, target-facing quaternion alignment, local obstacle detours during pursuit, tip-first OBB contact, terminal triangle wrapping, segment-7 support hand-off, Player/Mob capture, throw and Sable physical contact resolution.
 - `ShipObservationProbe` remains because it is diagnostic logging only; it does not move tendrils, choose prey or affect collision response.
-- Lift request is based on `maximumReachBeforeTerminalWrap()`, the usable proximal chain length before terminal links 7–9. The desired fraction interpolates from 0.70 at the lower end to 0.25 at the upper end, based on the captured target's initial feet height relative to the tentacle root. The desired delta is capped by the remaining root-relative vertical reach after horizontal distance is accounted for and by the existing 0.95 safety margin. The former fixed 10-block cap is deleted.
+- Lift targeting: the earlier 70%→25% interpolation is superseded by Build #174. The target's feet are aimed at exactly 70% of the tentacle entity hitbox height measured upward from its bottom. The requested delta is capped by the remaining proximal-chain reach after horizontal distance and the 0.95 safety margin are applied; see section 71.
 - The capture triangle, 42-tick wrap, 24-tick lift, 36–56-tick hold, wind-up, throw, synchronized release and recovery timings are unchanged.
 
 Implementation: commit `b88c555d0586f7de59dea586560533c57c37b61d`, followed by compile-path corrections `51ef1761880d25c37c05aab55016e539c19a7851` and `f5d86258fff962959b51955facd5576d9f4cc703`. Detailed source and runtime matrix: `docs/create-kraken/TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md`.
@@ -1161,3 +1161,66 @@ GitHub Actions compile/package: **SUCCESS** on final source commit `f5d86258fff9
 The downloaded ZIP and both JARs were inspected. The Sources JAR contains the new `calculateLiftHeight()` formula and no investigation or idle search methods. The Mod JAR bytecode confirms zero target steering with no assigned target, a stationary root quaternion without a valid focus, and retained target-facing quaternion tracking.
 
 **Verification boundary:** CI verifies compilation, packaging and inspected bytecode only. It does not establish in-game runtime acceptance. In particular, underwater target acquisition is not claimed fixed by this change; the owner's water scenario remains part of the runtime matrix.
+
+## 71. Build #174 — restore the neutral model axis after a target and lift to 70% of the hitbox
+
+The owner supplied a screenshot and latest(3).log showing the appendages lying almost horizontally after a Player encounter, while their entity AABBs remained vertical. The log records four tracked tentacles at root Y = -60 with a 15.8-block entity hitbox height.
+
+### Root orientation finding and correction
+
+The model-derived MODEL_PIVOTS and createRestNodes() define the chain's first-link rest direction along local +Y: the first pivot moves from Y=-20 to Y=34 while X and Z stay unchanged. Build #173's quaternion controller instead aligned local +Z to the target direction. That rotated the model around the wrong local axis, and once the target focus disappeared the no-focus branch simply kept the last quaternion. The result could leave the actual chain axis lying sideways after an attack.
+
+Build #174:
+- gets the local chain axis from simulation.getRestDirection(0);
+- aligns that actual rest direction to the target direction using the existing quaternion shortest-arc and capped-SLERP controller;
+- when there is no valid focus and the tentacle is not in a capture-locked phase, smoothly returns the root quaternion to identity;
+- does not reintroduce idle tip exploration or the ±48-degree idle root sweep.
+
+The existing WRAPPING/LIFTING/HOLDING/WINDUP/THROWING/RECOVERING root lock remains. The neutral return begins after the capture/recovery sequence unlocks.
+
+### Corrected 70% hitbox lift
+
+The previous interpretation interpolated from 70% of usable chain reach to 25% at the upper end. The owner explicitly corrected this: use 70% measured upward from the bottom of the tentacle hitbox, not a 70-to-25 interpolation.
+
+The target feet reference is now:
+
+- desiredTargetFeetY = tentacleHitbox.minY + 0.70 × tentacleHitbox.height
+- requestedLift = max(0, desiredTargetFeetY - targetBounds.minY)
+
+The request remains capped by available proximal support reach:
+
+- safeReach = maximumReachBeforeTerminalWrap() × 0.95
+- maximumSupportHeight = sqrt(max(0, safeReach² - horizontalDistance²))
+- remainingReach = max(0, maximumSupportHeight - currentSupportHeight)
+- liftHeight = min(requestedLift, remainingReach)
+
+The geometric cap is evaluated at the target-feet/support height, because segment 7 is the lower support bar under the target. The target does not receive a fixed block-count lift and the 25% interpolation has been removed.
+
+### Owner log review
+
+From the supplied log:
+- Four tentacles were tracked in the Overworld; their entity roots were at Y=-60 and their entity AABBs extended to Y=-44.2 (15.8 blocks high).
+- The Sable ship-collision telemetry repeatedly reported uniqueSubLevels=0, SATContacts=0, and impulsesApplied=0. That probe saw no Sable physical SubLevel contacts in this scene; it does not report ordinary world-block contacts.
+- The Player SAT resolver reported four nearby tentacles but zero correction passes and zero remaining contacts in the sampled entries.
+- The log contains no [Create Kraken mind] assignment entries or explicit capture-state trace, so it cannot independently confirm the exact Player acquisition/attack transition.
+- No Create Kraken exception or stack trace appears. The pride access-transformer error and the missing optional-mod Mixin reference-map warnings are from other mods; the Realms connection failure is unrelated to tentacle physics.
+
+### Build #174 verification
+
+GitHub Actions compile/package: SUCCESS on source commit f0a8e02d87cd0ae8f441e6071a8d0acceb89dd21; run 46770369192, artifact ID 15552321385, artifact ZIP SHA-256 23824f53535c8c1d21206333ccaf4cbf38e5c2114727ed0d51690c59791248f9.
+
+- Mod JAR SHA-256: 3a8bce885936a58cc7a263ac9cdeed1cb1473c43773fb2f8cd4802e16eea7312
+- Sources JAR SHA-256: b99cc92bc0cea632b4b064987f3f524846a06963b6e48db458cddc63be62413e
+
+The downloaded ZIP and both JARs were inspected. The Sources JAR contains the new hitbox-bottom 70% formula and the +Y rest-axis controller. Compiled bytecode contains getRestDirection(0), quaternion return-to-identity, AABB.getYsize() and the proximal-reach cap. No removed exploration/investigation methods remain in TentacleBrain or TentacleEntity.
+
+### Runtime acceptance still required
+
+1. Attack/capture/release a Player, then watch the root and the model segments as RECOVERING ends. Confirm the chain rotates back upright instead of freezing sideways.
+2. Keep an unassigned tendril idle after that return. Confirm it does not resume tip searching or the idle sector sweep.
+3. Confirm the visible model segments and their green OBBs remain aligned while the root returns to identity.
+4. Capture a target from a low position. Confirm the target's feet approach 70% of the tentacle hitbox height from its bottom, unless the real horizontal reach budget caps it lower.
+5. Repeat at a horizontal offset and with both model scales. Confirm the reach cap prevents overextension without reverting to the old 70%→25% interpolation.
+6. Recheck Player/Mob triangle closure, segment-7 support, throw, world-block contact and Sable ship contact.
+
+**Verification boundary:** CI and bytecode verification pass. The screenshot/log diagnosis is source-grounded, but Minecraft runtime approval for the neutral return and corrected lift remains pending the owner's next in-game test.

@@ -375,10 +375,10 @@ The owner rejected the autonomous exploratory movement because unassigned tentac
 
 - With no assigned LivingEntity target, the brain returns the current simulated tip position as its goal and reports zero target steering. The XPBD solver's ordinary baseline idle muscle and physical contacts remain; this change removes only the intentional directed search sweep.
 - Last-known-position investigation is removed. Losing a target no longer creates a 60-tick 3D scan around its former position.
-- The root quaternion holds its current orientation while no target focus exists. The former ±48-degree idle sector sweep is removed.
+- The former ±48-degree idle sector sweep remains removed. Build #174 aligns the quaternion using the actual first-link rest direction and returns the root smoothly to identity when target focus is lost.
 - Target perception remains active: KrakenMind still evaluates eligible visible LivingEntity candidates from the existing four distal sensor points, and the existing bounded observation memory, target pursuit, local obstacle detours, capture reservation and terminal links 9–8–7 remain.
 - Sable ship-observation telemetry is not part of this movement behavior. `ShipObservationProbe` only logs nearby physical SubLevel measurements and does not steer or assign a target; it is intentionally unchanged.
-- Capture lift is now requested as a fraction of model-derived usable proximal reach, excluding the final three links reserved for the capture triangle. A target at the lower end of that range requests 70%; the request tapers linearly to 25% as the target's feet approach the upper end. The request is capped by the remaining vertical reach after horizontal displacement and the existing 0.95 safety factor. The previous fixed 10-block/model-scale cap is removed.
+- Capture lift now targets the target-feet height at 70% of the tentacle entity hitbox, measured from the hitbox bottom. The previous 70%→25% interpolation is removed. The requested delta is capped by the remaining proximal-chain reach after horizontal distance and the 0.95 safety factor.
 - WRAPPING, the pose-derived segment-7 hand-off, LIFTING timing, HOLDING, wind-up, throw/release and recovery remain unchanged.
 
-See `TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md` for the exact lift formula, changed files and runtime checks. Compilation and gameplay acceptance must be reported separately.
+See `TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md` for the search-removal history. Build #174's root-axis correction and 70%-from-hitbox-bottom lift supersede its earlier interpolation rule; see `TEST_REPORT_049_NEUTRAL_POSE_RESTORE_AXIS_AND_SEVENTY_PERCENT_LIFT.md`.
