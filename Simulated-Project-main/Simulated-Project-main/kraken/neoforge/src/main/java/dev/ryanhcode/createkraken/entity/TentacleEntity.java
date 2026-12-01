@@ -26,7 +26,6 @@ import java.util.UUID;
 
 public final class TentacleEntity extends Entity {
     private static final float MAX_TARGET_TURN_RADIANS_PER_TICK = (float) Math.toRadians(2.4);
-    private static final float SEARCH_SWEEP_ARC_RADIANS = (float) Math.toRadians(48.0);
     private static final EntityDataAccessor<Boolean> CAPTURE_PASSENGER_LOCK =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<CompoundTag> CAPTURE_PASSENGER_ANCHOR =
@@ -34,7 +33,6 @@ public final class TentacleEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> RELEASED_PLAYER_COLLISION_GRACE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final int RELEASE_COLLISION_GRACE_TICKS = 12;
-    private static final long SEARCH_SWEEP_PERIOD_TICKS = 180L;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation;
@@ -42,13 +40,8 @@ public final class TentacleEntity extends Entity {
     private final TentacleBrain brain = new TentacleBrain();
     private final Quaternionf prevRot = new Quaternionf();
     private final Quaternionf currentRot = new Quaternionf();
-    private final Quaternionf searchSweepCenterRot = new Quaternionf();
     private AABB renderCullingBounds;
     private boolean rotationInitialized;
-    private boolean searchRotationSweepInitialized;
-    private long searchRotationSweepStartTick;
-    private double searchRotationSweepPhase;
-    private boolean searchRotationSweepPhaseInitialized;
     private UUID krakenOwnerId;
     private int mountIndex = -1;
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
@@ -109,14 +102,10 @@ public final class TentacleEntity extends Entity {
             return;
         }
 
-        final long gameTime = this.level().getGameTime();
         final Vec3 focusPosition = this.brain.facingFocusPosition(this);
         if (focusPosition == null) {
-            this.updateSearchRotation(gameTime);
             return;
         }
-
-        this.searchRotationSweepInitialized = false;
         final Vec3 direction = focusPosition.subtract(this.position());
         if (direction.lengthSqr() <= 1.0E-6) {
             return;
@@ -139,27 +128,6 @@ public final class TentacleEntity extends Entity {
         final Quaternionf delta = new Quaternionf().rotationTo(currentForward, desiredForward);
         final Quaternionf targetRotation = new Quaternionf(delta).mul(this.currentRot).normalize();
         this.rotateTowards(targetRotation, maxTurnRadiansPerTick);
-    }
-
-    private void updateSearchRotation(final long gameTime) {
-        if (!this.searchRotationSweepPhaseInitialized) {
-            this.searchRotationSweepPhase = Math.floorMod(this.getUUID().getLeastSignificantBits(), 10000L)
-                    / 10000.0 * Math.PI * 2.0;
-            this.searchRotationSweepPhaseInitialized = true;
-        }
-        if (!this.searchRotationSweepInitialized) {
-            this.searchRotationSweepInitialized = true;
-            this.searchSweepCenterRot.set(this.currentRot);
-            this.searchRotationSweepStartTick = gameTime;
-        }
-
-        final double progress = (gameTime - this.searchRotationSweepStartTick)
-                / (double) SEARCH_SWEEP_PERIOD_TICKS;
-        final double sweepPhase = progress * Math.PI * 2.0 + this.searchRotationSweepPhase;
-        final float sweepAngle = (float) Math.sin(sweepPhase) * SEARCH_SWEEP_ARC_RADIANS;
-        final Quaternionf sweepOffset = new Quaternionf().rotationAxis(sweepAngle, 0.0F, 1.0F, 0.0F);
-        final Quaternionf targetRotation = sweepOffset.mul(this.searchSweepCenterRot).normalize();
-        this.rotateTowards(targetRotation, MAX_TARGET_TURN_RADIANS_PER_TICK);
     }
 
     private void rotateTowards(final Quaternionf requestedTarget, final float maxTurnRadiansPerTick) {
