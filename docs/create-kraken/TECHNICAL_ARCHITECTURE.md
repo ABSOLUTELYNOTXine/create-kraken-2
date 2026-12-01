@@ -852,7 +852,7 @@ During capture, the original captured-entity collision bypass remains. After rel
 
 The base uses a damped angular-velocity controller: target-facing speed is capped at 1.2 degrees per tick, idle sweep is 0.12 degrees per tick, and angular velocity eases with response 0.14. The entity tracking update interval is one tick so the slow yaw updates are not delivered in three-tick jumps. The 42-OBB culling envelope is cached once per client tick rather than rebuilding 84 transformed OBBs every time the renderer asks for a frustum bound.
 
-See `docs/create-kraken/TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`. Build #117 is compile/package-verified; owner runtime approval remains pending.
+See `docs/create-kraken/TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`. Build #117 is compile/package-verified; owner Build #154 CI compile/package and artifact bytecode inspection passed; runtime approval remains pending.
 
 
 ### Build #117 compile/package verification
