@@ -437,3 +437,12 @@ The standalone LivingEntity hunting prototype has received a focused behavior pa
 These improvements preserve the XPBD chain solver, model-derived OBB collision geometry and current Player/Mob capture path. They do not implement a central Kraken body or real cooperative mounts. Most importantly, they do not yet make Sable/Aeronautics ships targetable: ship perception must still use physical SubLevel observations and a deliberately designed classification policy. The exact ship-scoring weights and thresholds are not approved in the project specification and must not be invented.
 
 Builds #158–#162 all passed GitHub Actions compilation and packaging. See AI_START_HERE.md section 55 and TENTACLE_COMBAT_CAPTURE_BEHAVIOR.md section 24 for each run, artifact ID and SHA-256 digest. These CI results do not constitute Minecraft runtime acceptance.
+
+
+## 34. Ship perception research boundary
+
+The current Kraken module already has real physical contact with Sable `ServerSubLevel` objects: model-derived OBBs are checked against actual local plot block collision shapes, and contact impulses are applied to the rigid body at the real contact point. This is not equivalent to recognizing the object as a ship or acquiring it at a distance.
+
+In-tree Aeronautics provides independent propulsion and lift evidence through its propeller actors and balloon system. Neither is a vessel-level identifier. The intended ship classifier must combine measured geometry, structural occupancy/connectivity, mass properties, motion, functional propulsion/lift and water relation. No one signal is sufficient, and valid unpowered or non-balloon vessels must remain possible candidates.
+
+Exact feature extraction, source compatibility notes, negative examples and phased implementation are documented in `SHIP_PERCEPTION_RESEARCH.md`. The current AI remains LivingEntity-only until a separate physical-sublevel target contract and cooperative restraint controller are implemented. Do not fake ship capture through entity passenger logic or rigid-body freezing.

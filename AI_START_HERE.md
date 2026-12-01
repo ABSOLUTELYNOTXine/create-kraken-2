@@ -979,3 +979,14 @@ Build #162 GitHub Actions compile/package: **SUCCESS** on code commit `edc9fce84
 The five artifacts are the workflow outputs named create-kraken-neoforge-1.21.1. The SHA-256 values above are the artifact digests reported by Actions. The commits are incremental and ordered: perception/tip-first contact (#158), target commitment (#159), progressive close-range motor (#160), pre-ray broad-phase rejection (#161), and last-known-position investigation (#162).
 
 This is **not** runtime approval. The owner must still test target acquisition, wall occlusion, moving targets, close-range approach, target loss/investigation, the segment-9-first wrap, capture hold, Player dismount/release, and server performance in Minecraft. Do not describe the new AI as ship-hunting or multi-tentacle cooperative behavior: it currently controls an autonomous LivingEntity-hunting tentacle.
+
+
+## 56. Ship perception research — Sable/Aeronautics evidence and implementation boundary
+
+The current Kraken collision rig already queries real intersecting Sable ServerSubLevels for each model-derived OBB, resolves local plot block shapes against the physical tentacle OBBs, and applies impulses to the rigid body at real contact points. This is physical collision response, not ship classification or autonomous ship hunting.
+
+In-tree Aeronautics propulsion bearings implement Sable's propeller actor interface and expose active state, direction, thrust and airflow. Aeronautics also tracks hot-air balloons with controller position, graph, capacity, height and server-side lift. These are separate functional signals, not vessel identity: standalone machinery can have a propeller, balloons can exist without a usable hull, and a valid vessel may have neither.
+
+The current brain and capture manager are still LivingEntity-only. A ship requires its own target contract built around sublevel identity, local hull geometry, physical pose, motion, actual contact points and distributed force/torque. Do not pass a ServerSubLevel into entity capture code or freeze the vessel's physics.
+
+The exact ship-classifier scoring policy and numeric thresholds in PROJECT_SPEC.md section 5 are still unapproved. First gather raw observation features for actual vessels and negative examples, then calibrate the classifier. See docs/create-kraken/SHIP_PERCEPTION_RESEARCH.md for source evidence, feature groups, staged implementation, false-positive cases and runtime/performance gates.
