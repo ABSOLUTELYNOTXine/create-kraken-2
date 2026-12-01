@@ -150,3 +150,10 @@ The project already has physical contact with Sable ships, and Aeronautics expos
 The repository now contains a rate-limited `ShipObservationProbe` that logs a raw feature snapshot for each unique nearby live ServerSubLevel once per server second. It records physical bounds, local plot dimensions, plot-cell volume, mass and center of mass, linear/angular velocity, active Aeronautics propeller actor count, raw thrust/airflow, and active hot-air balloon count/capacity/height.
 
 This does not classify, rank or acquire vessels. In particular, plot bounding-cell volume is not a true occupied-volume measurement, and the world AABB can overstate dimensions for rotated hulls. Hull connectivity/occupancy and waterline sampling remain unimplemented. The probe exists to compare real ships against false-positive machinery/platforms before selecting numerical classification thresholds. Exact build/runtime checklist: `TEST_REPORT_039_PHYSICAL_SUBLEVEL_OBSERVATION_TELEMETRY.md`.
+
+
+## Build #163 compile correction — module boundary
+
+Build #163 confirmed that Kraken cannot directly import Aeronautics `Balloon` or `BalloonMap` classes: those packages are not present on the `kraken:neoforge` compile classpath. The probe was corrected to use only Sable types that the Kraken module can compile against. Propeller actor telemetry remains available through Sable's public `BlockEntitySubLevelPropellerActor` contract, which Aeronautics propulsion-bearing actors implement in-tree.
+
+The Aeronautics balloon implementation remains valuable design evidence, but direct balloon metrics must be exposed through a shared Sable actor/API contract or an intentionally added module dependency. Do not add a hidden reflection workaround. Build #164 verifies the corrected sensor API against the pinned Sable dependency.

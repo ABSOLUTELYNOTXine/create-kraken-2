@@ -1,7 +1,6 @@
 package dev.ryanhcode.createkraken.entity.ai;
 
-import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.Balloon;
-import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap;
+import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor;
@@ -111,24 +110,8 @@ public final class ShipObservationProbe {
             }
         }
 
-        int balloons = 0;
-        long totalBalloonCapacity = 0L;
-        double totalBalloonHeight = 0.0;
-        for (final Balloon balloon : BalloonMap.MAP.get(level).getBalloons()) {
-            if (!balloon.isValid() || balloon.isAssembling()) {
-                continue;
-            }
-            if (Sable.HELPER.getContaining(level, balloon.getControllerPos()) != subLevel) {
-                continue;
-            }
-
-            balloons++;
-            totalBalloonCapacity += balloon.getCapacity();
-            totalBalloonHeight += balloon.getHeight();
-        }
-
         CreateKraken.LOGGER.info(
-                "[Create Kraken ship observation] dimension={} subLevel={} worldSize={}x{}x{} localSize={}x{}x{} plotCellVolume={} mass={} localCOM={} worldCOM={} linearVelocity={} angularVelocity={} propellerActors={} activePropellers={} rawThrust={} airflow={} balloons={} balloonCapacity={} balloonHeight={}",
+                "[Create Kraken ship observation] dimension={} subLevel={} worldSize={}x{}x{} localSize={}x{}x{} plotCellVolume={} mass={} localCOM={} worldCOM={} linearVelocity={} angularVelocity={} propellerActors={} activePropellers={} rawThrust={} airflow={}",
                 level.dimension().location(),
                 subLevel.getUniqueId(),
                 worldWidth,
@@ -146,10 +129,7 @@ public final class ShipObservationProbe {
                 propellerActors,
                 activePropellers,
                 totalRawThrust,
-                totalAirflow,
-                balloons,
-                totalBalloonCapacity,
-                totalBalloonHeight
+                totalAirflow
         );
     }
 }
