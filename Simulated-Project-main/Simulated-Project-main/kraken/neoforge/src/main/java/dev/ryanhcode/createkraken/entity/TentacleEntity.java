@@ -44,7 +44,8 @@ public final class TentacleEntity extends Entity {
     private boolean searchYawSweepInitialized;
     private float searchYawSweepCenter;
     private long searchYawSweepStartTick;
-    private final double searchYawSweepPhase;
+    private double searchYawSweepPhase;
+    private boolean searchYawSweepPhaseInitialized;
     private UUID krakenOwnerId;
     private int mountIndex = -1;
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
@@ -58,8 +59,6 @@ public final class TentacleEntity extends Entity {
         super(entityType, level);
         this.modelScale = modelScale;
         this.simulation = new TentacleSimulation(modelScale);
-        this.searchYawSweepPhase = Math.floorMod(this.getUUID().getLeastSignificantBits(), 10000L)
-                / 10000.0 * Math.PI * 2.0;
         this.noPhysics = true;
         this.setNoGravity(true);
     }
@@ -123,6 +122,11 @@ public final class TentacleEntity extends Entity {
     }
 
     private void updateSearchYaw(final float currentYaw, final long gameTime) {
+        if (!this.searchYawSweepPhaseInitialized) {
+            this.searchYawSweepPhase = Math.floorMod(this.getUUID().getLeastSignificantBits(), 10000L)
+                    / 10000.0 * Math.PI * 2.0;
+            this.searchYawSweepPhaseInitialized = true;
+        }
         if (!this.searchYawSweepInitialized) {
             this.searchYawSweepInitialized = true;
             this.searchYawSweepCenter = currentYaw;

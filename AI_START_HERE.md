@@ -1044,3 +1044,12 @@ Build #166 GitHub Actions compile/package: **SUCCESS** on commit `6f8698ba517cd5
 The downloaded artifact ZIP was extracted and inspected. The mod JAR contains the compiled `TentacleBrain`, `TentacleEntity`, `KrakenMind`, `ShipObservationProbe`, `SegmentCollisionRig` and mixin configuration. `javap` inspection confirms that `TentacleBrain.facingFocusPosition()` uses the last-observed position, bounded velocity prediction and memory validity, and that `TentacleEntity.updateBaseRotation()` calls that method rather than reading the current target AABB center. The existing 96-degree bounded root search remains in the compiled class.
 
 This verifies compilation, packaging and the relevant bytecode call path only. It does not verify actual in-game motion, the sensory ray behavior, or the visual quality of the resulting turn.
+
+
+## 63. Build #167 — restore-safe UUID phase for root search
+
+The Build #165 idle root scan uses a UUID-derived phase so separate appendages do not all begin in lockstep. That phase was previously cached in a final field in the constructor. Minecraft may restore the entity's saved UUID from NBT after construction, so the phase could have been derived from the temporary constructor UUID instead of the restored identity.
+
+The phase is now initialized lazily on the first server search tick, when the entity's UUID is already restored, and cached for the instance lifetime. The ±48-degree sector, 180-tick cycle, focus override and capture yaw lock are unchanged.
+
+Exact source and save/reload runtime checklist: `docs/create-kraken/TEST_REPORT_042_RESTORED_UUID_SEARCH_PHASE.md`. Build #167 Actions status is recorded after CI.

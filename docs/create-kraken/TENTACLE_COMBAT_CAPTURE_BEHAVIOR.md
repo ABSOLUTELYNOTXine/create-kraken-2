@@ -326,3 +326,8 @@ The root's target-facing turn must not read a LivingEntity's current bounding-bo
 Build #166 GitHub Actions compile/package: **SUCCESS** on commit `6f8698ba517cd5d6afe533a5b45aa3bdd59ed917`; run [46750564789](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46750564789), artifact ID `15542950174`, artifact ZIP SHA-256 `a9bfa4404ecc345bf506edc660d37763db121467e8c839e3b618ff4aad5ba6e1`, mod JAR SHA-256 `153672826dc6c4bd7db2113fe78308fb7d06aa6f4e8546fce60c579465b2efe5`, Sources JAR SHA-256 `7119b99e4c7d9aace72b729be894e4f332c7ade1fd413f59d4bdb40944731a6d`.
 
 The mod JAR was downloaded and inspected. Bytecode confirms `updateBaseRotation()` calls `TentacleBrain.facingFocusPosition()`; the latter returns a focus reconstructed from recorded target observations and bounded velocity prediction while memory is valid, otherwise the frozen investigation position if active. The bounded idle search path remains the fallback. This is compile/package and bytecode verification only; Minecraft runtime acceptance remains pending.
+
+
+## 27. Restore-safe root search phase
+
+The per-tentacle phase for the bounded idle yaw sweep must derive from the entity's persisted UUID, not a temporary constructor UUID. The phase is now initialized lazily on the first server search tick and cached. The sector width, period, focus override and capture yaw lock are unchanged. A save/reload test should confirm phase identity and a smooth first scan from the current heading.
