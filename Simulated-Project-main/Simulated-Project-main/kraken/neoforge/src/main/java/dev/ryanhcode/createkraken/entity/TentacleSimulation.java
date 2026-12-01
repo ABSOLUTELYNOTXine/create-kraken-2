@@ -32,7 +32,7 @@ public final class TentacleSimulation {
     private static final double MAX_TARGET_ACCELERATION = 0.75;
     private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
     private static final int FIRST_WRAP_NODE = 7;
-    private static final double WRAP_MUSCLE_STRENGTH = 0.95;
+    private static final double WRAP_MUSCLE_STRENGTH = 2.8;
     private static final double CONTACT_FRICTION = 0.16;
     private static final double CONTACT_RESTITUTION = 0.025;
     private static final double EXTERNAL_IMPULSE_MULTIPLIER = 3.5;
@@ -197,8 +197,9 @@ public final class TentacleSimulation {
                 final Vec3 wrapWorld = this.wrapNodeWorldPosition(entity, wrapBounds, i);
                 final Vec3 wrapLocal = rotate(wrapWorld.subtract(entity.position()),
                         new Quaternionf().rotationY((float) Math.toRadians(entity.getYRot())));
-                final double nodeInfluence = (i - FIRST_WRAP_NODE + 1.0)
+                final double normalizedNode = (i - FIRST_WRAP_NODE + 1.0)
                         / (SEGMENT_COUNT - FIRST_WRAP_NODE + 1.0);
+                final double nodeInfluence = 0.40 + normalizedNode * 0.60;
                 final Vec3 desiredWrapNode = current.lerp(wrapLocal, Mth.clamp(wrapProgress, 0.0, 1.0));
                 wrapAcceleration = desiredWrapNode.subtract(current)
                         .scale(WRAP_MUSCLE_STRENGTH * nodeInfluence);
@@ -227,8 +228,11 @@ public final class TentacleSimulation {
             final double wrapProgress
     ) {
         for (int i = 0; i < SEGMENT_COUNT - 1; i++) {
-            final double terminalSoftening = i >= FIRST_WRAP_NODE - 1
-                    ? Math.max(0.0, wrapProgress) * 0.18
+            final double progress = Mth.clamp(wrapProgress, 0.0, 1.0);
+            final double terminalSoftening = i == FIRST_WRAP_NODE - 1
+                    ? progress * 0.35
+                    : i >= FIRST_WRAP_NODE
+                    ? 8.0 * progress * progress
                     : 0.0;
             this.solveConstraint(
                     i,
