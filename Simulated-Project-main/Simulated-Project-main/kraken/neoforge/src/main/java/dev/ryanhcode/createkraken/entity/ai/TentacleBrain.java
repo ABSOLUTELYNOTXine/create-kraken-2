@@ -198,6 +198,25 @@ public final class TentacleBrain {
         this.assignTarget(null);
     }
 
+    public boolean clearTargetBecauseAnotherTentacleCapturedIt() {
+        if (this.target == null) {
+            return false;
+        }
+
+        this.target = null;
+        this.targetAssignedTick = Long.MIN_VALUE;
+        this.resetNavigation();
+        this.lastObservedTargetPosition = null;
+        this.estimatedTargetVelocity = Vec3.ZERO;
+        this.lastObservedTick = Long.MIN_VALUE;
+        this.nextSenseTick = Long.MIN_VALUE;
+        this.observedTargetWidth = 0.6;
+        this.observedTargetHeight = 1.8;
+        this.clearInvestigation();
+        this.state = State.SEARCHING;
+        return true;
+    }
+
     public UUID targetId() {
         return this.target == null ? null : this.target.getUUID();
     }

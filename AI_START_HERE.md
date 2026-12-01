@@ -1062,3 +1062,12 @@ A final multi-appendage audit found that the capture manager stored the exact ho
 `TentacleCaptureManager.isCapturedBy(target, holder)` now checks exact holder identity. Candidate discovery rejects a target held by a different appendage, while retaining one held by itself. KrakenMind preserves an active capture only for the exact holder and clears a stale assignment when another tentacle owns it. The unassigned tentacle can then select a different eligible target. The actual capture movement, player passenger path, hand-off, hold timing and throw logic are unchanged.
 
 Exact implementation and runtime matrix: `docs/create-kraken/TEST_REPORT_043_CAPTURE_HOLDER_OWNERSHIP.md`. Build #168 status is recorded after GitHub Actions. This is not yet multi-tentacle cooperative ship restraint.
+
+
+## 65. Build #169 — distinguish captured-by-neighbor from genuinely lost prey
+
+Build #168 added exact capture-holder identity. A follow-up audit found that KrakenMind cleared a target held by another tentacle through the ordinary target-loss path, which intentionally starts the 60-tick last-known-position investigation. A target secured by another appendage is not lost; that response could leave an idle appendage investigating/circling the same held prey rather than returning to its search behavior or acquiring another target.
+
+Added `TentacleBrain.clearTargetBecauseAnotherTentacleCapturedIt()`. It clears the old assignment, navigation, observation memory and any investigation, then returns directly to SEARCHING. KrakenMind uses it only when the current target is captured by a different holder. Genuine occlusion/loss still uses the normal frozen last-known investigation. The exact-holder candidate exclusion and same-holder capture reservation from Build #168 remain unchanged.
+
+Implementation and runtime checklist: `docs/create-kraken/TEST_REPORT_044_EXTERNAL_CAPTURE_ASSIGNMENT_RESET.md`. Build #169 status is recorded after GitHub Actions.
