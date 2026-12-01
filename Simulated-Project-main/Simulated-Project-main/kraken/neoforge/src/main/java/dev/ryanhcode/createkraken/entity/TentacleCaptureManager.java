@@ -1,5 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -116,6 +118,9 @@ public final class TentacleCaptureManager {
             target.setDeltaMovement(velocity);
             target.hurtMarked = true;
             target.hasImpulse = true;
+            if (target instanceof ServerPlayer serverPlayer) {
+                serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+            }
         }
     }
 

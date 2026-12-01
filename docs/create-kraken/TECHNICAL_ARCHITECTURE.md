@@ -927,3 +927,12 @@ On release, the Player stops being a passenger of its holder and would otherwise
 
 
 Build #153 compile/package and bytecode verification: **SUCCESS**. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md` for the run, artifact identifiers, hashes, confirmed collision call sites and owner runtime checklist. The implementation does not globally disable collision and does not change the release anchor or impulse. Runtime approval remains pending.
+
+
+## 45. Player dismount anchor must survive passenger-list removal
+
+Minecraft 1.21.1 invokes the vehicle's dismount-location callback after `LivingEntity.stopRiding()` has called `super.stopRiding()` and removed the Player from the vehicle's passenger list. Therefore a vehicle override must not require `hasPassenger(passenger)` while calculating that final dismount location. The previous Kraken check fell through to vanilla's default `(entity X, root AABB maxY, entity Z)`, which placed a released Player at the top of the 20-block root Entity envelope. `TentacleEntity` now returns the stored world-space segment-7 feet anchor for Player dismount callbacks regardless of the already-updated passenger list.
+
+The root Entity AABB stays at its registered dimensions and remains a broad-phase/indexing envelope. It is not the tentacle's physical collider: the root entity is `noPhysics`, non-pushable and not ordinarily collidable. Segment interaction remains the 42 model-derived OBB rig. Do not shrink the root dimensions to work around a dismount callback bug.
+
+For the owning `ServerPlayer`, release now sends `ClientboundSetEntityMotionPacket` directly through the player's connection after detachment and server velocity assignment. `hurtMarked`/`hasImpulse` remain set for normal tracking-client synchronization. This avoids relying on the entity tracker to deliver an entity's own motion packet back to its controlling player. See `TEST_REPORT_031_DISMOUNT_ANCHOR_AND_PLAYER_VELOCITY_SYNC.md`; runtime approval remains pending.

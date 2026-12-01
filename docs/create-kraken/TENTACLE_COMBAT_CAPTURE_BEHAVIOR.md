@@ -225,3 +225,8 @@ The current passenger anchor and release velocity remain unchanged. Immediately 
 
 
 Build #153 has passed compilation and packaging. The artifact's source and bytecode confirm a 12-tick release-only collision grace for the specific released Player and releasing tentacle. The current throw trajectory, release anchor and velocity are unchanged. Do not add the proposed backward wind-up/forward strike until the owner confirms that the AABB snap is fixed. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.
+
+
+## 21. Player release: post-removal dismount callback and owner velocity packet
+
+The saved segment-7 feet anchor remains authoritative through dismount. Vanilla calls the old vehicle's dismount-location method only after removing the Player from its passenger list, so the override must not gate the anchor on `hasPassenger`. The Player now always receives the stored anchor when the old vehicle is a tentacle. After `stopRiding` completes and the server applies the existing throw velocity, a direct motion packet is sent to the owning ServerPlayer connection; ordinary tracker flags remain set for observers. The Build #153 12-tick release grace, world-block collision and other-tentacle collision are unchanged. No root AABB resize or throw tuning change is included. See `TEST_REPORT_031_DISMOUNT_ANCHOR_AND_PLAYER_VELOCITY_SYNC.md`; CI/runtime verification pending.

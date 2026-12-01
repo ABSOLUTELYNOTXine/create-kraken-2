@@ -57,4 +57,9 @@ Build #153 verification: **SUCCESS**. GitHub Actions Build #153: **SUCCESS** on 
 6. Wait until the 12-tick grace ends and verify normal collision with the original tentacle resumes.
 7. Verify a Mob's current capture/release remains unchanged.
 
-Owner runtime approval: **pending**.
+Owner runtime approval: **REJECTED after live Build #153 testing**. The Player still snapped to the root Entity AABB maximum and did not receive the throw impulse; see `TEST_REPORT_031_DISMOUNT_ANCHOR_AND_PLAYER_VELOCITY_SYNC.md`.
+
+
+## 7. Post-build runtime rejection and corrected diagnosis
+
+The owner tested Build #153 and confirmed that the Player still moves to the top of the root Entity AABB and receives no visible throw. The release grace did not address the actual dismount-location fallback. Vanilla removes the Player from the passenger list before calling the vehicle's dismount-location method; the old `hasPassenger` guard therefore fell through to the superclass implementation, which returns the root AABB maximum Y. The corrected anchor contract and direct ServerPlayer motion packet are documented in `TEST_REPORT_031_DISMOUNT_ANCHOR_AND_PLAYER_VELOCITY_SYNC.md`. Build #153 remains runtime-rejected.

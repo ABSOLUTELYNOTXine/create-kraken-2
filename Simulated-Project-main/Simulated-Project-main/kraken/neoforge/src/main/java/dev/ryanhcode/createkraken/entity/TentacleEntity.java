@@ -128,7 +128,9 @@ public final class TentacleEntity extends Entity {
 
     @Override
     public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
-        if (passenger instanceof Player && this.hasPassenger(passenger)) {
+        // LivingEntity.stopRiding removes the passenger before asking the vehicle for this position.
+        // Do not gate the saved world-space feet anchor on hasPassenger().
+        if (passenger instanceof Player) {
             return this.getCapturePassengerAnchor();
         }
         return super.getDismountLocationForPassenger(passenger);

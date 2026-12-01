@@ -393,3 +393,8 @@ After Build #151, the owner confirmed that Player lift works, but the Player rem
 ## 29. Build #153 — prevent AABB snap at Player throw release
 
 The release path now arms a synchronized 12-game-tick collision grace for the just-released Player and the exact tentacle that released them. The client arms its local copy from the passenger-removal `stopRiding` hook; this closes the packet-order gap. That Player skips only the releasing tentacle's virtual segment colliders and SAT correction during the transition. World blocks and other tentacles remain collidable. The segment-7 dismount anchor, throw point and velocity are unchanged. Build #153 passed compile/package and artifact inspection; live runtime approval is pending. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.
+
+
+## 30. Player release correction after Build #153 runtime rejection
+
+Owner runtime testing rejected Build #153: the Player still snapped to the root Entity AABB maximum and did not receive the throw. The dismount callback runs after vanilla has already removed the Player from the passenger list, invalidating the old `hasPassenger` guard. The tentacle now returns its saved segment-7 feet anchor unconditionally for Player dismount callbacks. The release manager also sends the throw motion packet directly to the owning ServerPlayer after setting server velocity. Root AABB dimensions, segment OBBs, collision grace and throw tuning remain unchanged. See `TEST_REPORT_031_DISMOUNT_ANCHOR_AND_PLAYER_VELOCITY_SYNC.md`; CI and owner runtime verification are pending.
