@@ -45,7 +45,7 @@ After 12 game ticks, normal collision with that tentacle automatically resumes. 
 
 ## 5. Verification
 
-Build #153 verification: **pending**. CI compile/package and downloaded artifact inspection are required. Even a verified artifact does not prove the release position in a running client; owner testing remains necessary.
+Build #153 verification: **SUCCESS**. GitHub Actions Build #153: **SUCCESS** on code commit `8155354195092232d8a209363b08f36be5d9c80d`; run [46692124473](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46692124473), artifact ID `15512411680`. Artifact ZIP SHA-256: `a5991b768a963d846871d4510c583c1e8a795b2932a254069ff470ee7a580543`; Mod JAR SHA-256: `49bd845c1411372c4b1636f1ca8892cd57a429a8c0bcd0d7dbeae0ef55b5ba25`; Sources JAR SHA-256: `1fa688117f039426f6a4861981e0d79f24b54aab5efeeda0b93ee9f858d12486`. The downloaded ZIP was extracted and inspected. The Sources JAR and compiled bytecode confirm: (1) synchronized release grace stores the released Player UUID and expiration at gameTime + 12; (2) the server arms it before clearing capture lock and calling `stopRiding`; (3) the client `stopRiding` hook arms a local copy before passenger removal; and (4) the `collectColliders` insertion, post-move SAT correction and overlap diagnostics all use the new `shouldSkipTentaclePlayerCollision` predicate. The exact holder/player pair is ignored during the grace; world block collision and all other tentacles remain in the ordinary collision path. This verifies compilation, packaging and artifact contents only. The owner must still confirm the release point in a live client.
 
 ## 6. Owner runtime test matrix
 

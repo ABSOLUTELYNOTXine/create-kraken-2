@@ -222,3 +222,6 @@ Build #152 compiled and packaged the server-authoritative dismount guard. The up
 ## 20. Keep the throw release point clear of the releasing tentacle
 
 The current passenger anchor and release velocity remain unchanged. Immediately after detaching a Player, the releasing tentacle's virtual segment collision shapes must not lift or displace that Player to the top of an AABB before the throw impulse takes effect. A short 12-tick grace excludes only that Player from the releasing tentacle's virtual OBB/AABB insertion and SAT correction. World blocks and other tentacles continue to collide normally. Build #153 adds this correction; runtime approval is pending. No new backward wind-up or forward strike phase is included in this pass. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.
+
+
+Build #153 has passed compilation and packaging. The artifact's source and bytecode confirm a 12-tick release-only collision grace for the specific released Player and releasing tentacle. The current throw trajectory, release anchor and velocity are unchanged. Do not add the proposed backward wind-up/forward strike until the owner confirms that the AABB snap is fixed. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.

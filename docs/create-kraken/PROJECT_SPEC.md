@@ -388,3 +388,8 @@ The Build #150 owner log showed that the client Mixin handler declared `Player` 
 ## 28. Build #152 — client passenger removal after Player throw
 
 After Build #151, the owner confirmed that Player lift works, but the Player remains suspended after release. The stopRiding capture guard now runs only on the logical server. Server-side manual dismount remains rejected while locked; client Shift/crouch suppression remains active, but the client no longer cancels the server's authoritative passenger-list update when its synchronized lock is one packet behind. Build #152 passed compilation and packaging. Minecraft runtime release behavior remains pending owner confirmation. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`.
+
+
+## 29. Build #153 — prevent AABB snap at Player throw release
+
+The release path now arms a synchronized 12-game-tick collision grace for the just-released Player and the exact tentacle that released them. The client arms its local copy from the passenger-removal `stopRiding` hook; this closes the packet-order gap. That Player skips only the releasing tentacle's virtual segment colliders and SAT correction during the transition. World blocks and other tentacles remain collidable. The segment-7 dismount anchor, throw point and velocity are unchanged. Build #153 passed compile/package and artifact inspection; live runtime approval is pending. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.

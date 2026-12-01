@@ -924,3 +924,6 @@ Build #152 passed compilation and packaging: GitHub Actions Build #152: **SUCCES
 ## 44. Player release collision grace
 
 On release, the Player stops being a passenger of its holder and would otherwise immediately re-enter that holder's virtual segment OBB/AABB collision path. To prevent the departing Player from being clipped onto the upper face of a segment at the exact release point, the holder synchronizes a Player UUID plus an expiration game tick for a short release-only grace. The server sets this before clearing the capture lock and calling `stopRiding`; the client `stopRiding` hook arms its local copy before detaching from the holder, covering the packet-order window. While active, only the releasing Player's collision with that holder is skipped in both `collectColliders` and post-move SAT correction. World-block collision and other tentacles remain active. The current duration is 12 game ticks. The anchor and throw velocity are unchanged. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.
+
+
+Build #153 compile/package and bytecode verification: **SUCCESS**. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md` for the run, artifact identifiers, hashes, confirmed collision call sites and owner runtime checklist. The implementation does not globally disable collision and does not change the release anchor or impulse. Runtime approval remains pending.
