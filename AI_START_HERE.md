@@ -1001,3 +1001,12 @@ The first attempt, Build #163 (commit `30bda010e7f5e488aa2f9b4a85952d5729f15f8e`
 Build #164 GitHub Actions compile/package: **SUCCESS** on commit `ab3c874c5c142dd4ddfed3d54a15b3df88036e24`; run [46749059898](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749059898), artifact ID `15541312866`, artifact SHA-256 `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`.
 
 This is telemetry only. It does not declare every SubLevel to be a ship, select a ship target, steer toward it, or change vessel physics. The feature fields are raw observations; balloon/lift data remains a separate integration task, and the later classifier still needs real positive and negative in-game examples plus approved thresholds. It runs once per server second, outside the XPBD solver substeps. Implementation and runtime checklist: docs/create-kraken/TEST_REPORT_039_PHYSICAL_SUBLEVEL_OBSERVATION_TELEMETRY.md.
+
+
+## 58. Build #164 — artifact inspection
+
+The Build #164 workflow artifact was downloaded and inspected, not just trusted from the green Actions badge. The artifact contains `create_kraken-neoforge-1.21.1-1.3.3.jar` and its sources JAR. The compiled mod JAR contains `ShipObservationProbe.class`, `TentaclePhysicsHandler.class`, the current `TentacleBrain` classes, `SegmentCollisionRig` classes and `create_kraken.mixins.json`.
+
+Artifact ZIP SHA-256: `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`. Mod JAR SHA-256: `485e1d475f757d851b2065b3f02a2693304ba1ca8727ced5b9d713266912b6c6`.
+
+This verifies the files and classes are packaged into the artifact. It does not verify actual runtime loading, Mixin application, target discovery results in a real world, or ship classification.

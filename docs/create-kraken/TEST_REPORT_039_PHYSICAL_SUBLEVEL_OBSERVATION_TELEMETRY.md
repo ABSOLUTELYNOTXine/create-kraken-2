@@ -27,3 +27,14 @@ The values are raw features, not a ship score. A propeller-bearing contraption m
 Build #164 GitHub Actions compile/package: **SUCCESS** on commit `ab3c874c5c142dd4ddfed3d54a15b3df88036e24`; run [46749059898](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749059898), artifact ID `15541312866`, artifact SHA-256 `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`.
 
  Owner runtime test should assemble a known Aeronautics ship, a standalone propeller contraption, a balloon-only structure and a large platform, then compare their log signatures. The probe is not a final classifier and does not alter target selection. Direct Aeronautics balloon classes are not on the Kraken compile classpath, so balloon/lift data is deliberately not sampled by this build. No Minecraft runtime or performance claim is made by this report.
+
+
+## Build #164 artifact inspection
+
+The workflow artifact was downloaded and its ZIP contents were inspected. The mod JAR contains the compiled `ShipObservationProbe.class`, `TentaclePhysicsHandler.class`, `TentacleBrain` classes, `SegmentCollisionRig` classes and `create_kraken.mixins.json`.
+
+- Workflow: [Build #164](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749059898)
+- Artifact ZIP SHA-256: `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`
+- Mod JAR SHA-256: `485e1d475f757d851b2065b3f02a2693304ba1ca8727ced5b9d713266912b6c6`
+
+This verifies packaging only. Minecraft runtime logging and classification remain unverified.

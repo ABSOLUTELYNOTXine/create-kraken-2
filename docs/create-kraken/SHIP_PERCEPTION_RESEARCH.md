@@ -159,3 +159,13 @@ Build #163 (commit `30bda010e7f5e488aa2f9b4a85952d5729f15f8e`) failed compilatio
 The Build #164 probe uses only the Sable types available to `kraken:neoforge`. Propeller actor telemetry remains available through Sable's public `BlockEntitySubLevelPropellerActor` contract, which Aeronautics propulsion-bearing actors implement in-tree. Build #164 compilation and packaging succeeded against the pinned project dependency graph: run [46749059898](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749059898), artifact ID `15541312866`, artifact SHA-256 `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`.
 
 The Aeronautics balloon implementation remains valuable design evidence, but direct balloon metrics must be exposed through a shared Sable actor/API contract or an intentionally approved module dependency. Do not add a hidden reflection workaround. No Minecraft runtime result is claimed.
+
+
+## Build #164 artifact verification
+
+The successful Actions artifact was downloaded and inspected. Its mod JAR contains the compiled `ShipObservationProbe`, `TentaclePhysicsHandler`, `TentacleBrain`, `SegmentCollisionRig` and mixin configuration. This verifies packaging of the corrected telemetry class, not runtime logging or vessel classification.
+
+- Workflow run: [46749059898](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749059898)
+- Artifact ID: `15541312866`
+- Artifact ZIP SHA-256: `dbbdd0c540da973fafb5e3894bc34a6e23d13775dc2674ba3167a174b443ed02`
+- Mod JAR SHA-256: `485e1d475f757d851b2065b3f02a2693304ba1ca8727ced5b9d713266912b6c6`
