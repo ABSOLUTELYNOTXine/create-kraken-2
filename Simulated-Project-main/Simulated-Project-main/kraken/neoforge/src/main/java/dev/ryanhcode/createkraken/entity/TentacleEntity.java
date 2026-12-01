@@ -8,7 +8,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
@@ -24,8 +25,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class TentacleEntity extends Entity {
-    private static final float TARGET_YAW_FOLLOW_FACTOR = 0.08F;
-    private static final float MAX_TARGET_YAW_STEP = 30.0F;
+    private static final float MAX_TARGET_TURN_RADIANS_PER_TICK = (float) Math.toRadians(2.4);
+    private static final float SEARCH_SWEEP_ARC_RADIANS = (float) Math.toRadians(48.0);
     private static final EntityDataAccessor<Boolean> CAPTURE_PASSENGER_LOCK =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<CompoundTag> CAPTURE_PASSENGER_ANCHOR =
@@ -40,12 +41,15 @@ public final class TentacleEntity extends Entity {
     private final TentacleSimulation simulation;
     private final float modelScale;
     private final TentacleBrain brain = new TentacleBrain();
+    private final Quaternionf prevRot = new Quaternionf();
+    private final Quaternionf currentRot = new Quaternionf();
+    private final Quaternionf searchSweepCenterRot = new Quaternionf();
     private AABB renderCullingBounds;
-    private boolean searchYawSweepInitialized;
-    private float searchYawSweepCenter;
-    private long searchYawSweepStartTick;
-    private double searchYawSweepPhase;
-    private boolean searchYawSweepPhaseInitialized;
+    private boolean rotationInitialized;
+    private boolean searchRotationSweepInitialized;
+    private long searchRotationSweepStartTick;
+    private double searchRotationSweepPhase;
+    private boolean searchRotationSweepPhaseInitialized;
     private UUID krakenOwnerId;
     private int mountIndex = -1;
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
@@ -65,7 +69,9 @@ public final class TentacleEntity extends Entity {
 
     @Override
     protected void defineSynchedData(final SynchedEntityData.Builder builder) {
-        builder.define(CHAIN_STATE, new TentacleSimulation(TentacleModelScale.BIG_SCALE).writeSyncState());
+        final CompoundTag initialChainState = new TentacleSimulation(TentacleModelScale.BIG_SCALE).writeSyncState();
+        writeRotation(initialChainState, new Quaternionf());
+        builder.define(CHAIN_STATE, initialChainState);
         builder.define(CAPTURE_PASSENGER_LOCK, false);
         builder.define(CAPTURE_PASSENGER_ANCHOR, new CompoundTag());
         builder.define(RELEASED_PLAYER_COLLISION_GRACE, new CompoundTag());
@@ -78,19 +84,25 @@ public final class TentacleEntity extends Entity {
         this.noPhysics = true;
         this.setDeltaMovement(Vec3.ZERO);
         if (this.level().isClientSide) {
-            this.simulation.readSyncState(this.entityData.get(CHAIN_STATE));
+            final CompoundTag synchronizedState = this.entityData.get(CHAIN_STATE);
+            this.readSynchronizedRotation(synchronizedState);
+            this.simulation.readSyncState(synchronizedState);
             this.renderCullingBounds = SegmentCollisionRig.instance().cullingBounds(this);
         } else {
             TentaclePhysicsHandler.track(this);
             this.updateBaseRotation();
             this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(this),
                     this.brain.captureBounds(), this.brain.wrapProgress(this.level().getGameTime()));
-            this.entityData.set(CHAIN_STATE, this.simulation.writeSyncState());
+            final CompoundTag synchronizedState = this.simulation.writeSyncState();
+            writeRotation(synchronizedState, this.currentRot);
+            this.entityData.set(CHAIN_STATE, synchronizedState);
             this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
         }
     }
 
     private void updateBaseRotation() {
+        this.prevRot.set(this.currentRot);
+
         final TentacleBrain.State state = this.brain.state();
         if (state == TentacleBrain.State.WRAPPING || state == TentacleBrain.State.LIFTING
                 || state == TentacleBrain.State.HOLDING || state == TentacleBrain.State.WINDUP
@@ -98,52 +110,124 @@ public final class TentacleEntity extends Entity {
             return;
         }
 
-        final float currentYaw = this.getYRot();
         final long gameTime = this.level().getGameTime();
         final Vec3 focusPosition = this.brain.facingFocusPosition(this);
         if (focusPosition == null) {
-            this.updateSearchYaw(currentYaw, gameTime);
+            this.updateSearchRotation(gameTime);
             return;
         }
 
-        this.searchYawSweepInitialized = false;
+        this.searchRotationSweepInitialized = false;
         final Vec3 direction = focusPosition.subtract(this.position());
-        if (direction.horizontalDistanceSqr() <= 1.0E-6) {
+        if (direction.lengthSqr() <= 1.0E-6) {
             return;
         }
 
-        final float targetYaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
-        final float yawDifference = Mth.clamp(
-                Mth.wrapDegrees(targetYaw - currentYaw),
-                -MAX_TARGET_YAW_STEP,
-                MAX_TARGET_YAW_STEP
-        );
-        this.setYRot(currentYaw + yawDifference * TARGET_YAW_FOLLOW_FACTOR);
+        this.tickRotation(new Vector3f(
+                (float) direction.x,
+                (float) direction.y,
+                (float) direction.z
+        ), MAX_TARGET_TURN_RADIANS_PER_TICK);
     }
 
-    private void updateSearchYaw(final float currentYaw, final long gameTime) {
-        if (!this.searchYawSweepPhaseInitialized) {
-            this.searchYawSweepPhase = Math.floorMod(this.getUUID().getLeastSignificantBits(), 10000L)
-                    / 10000.0 * Math.PI * 2.0;
-            this.searchYawSweepPhaseInitialized = true;
-        }
-        if (!this.searchYawSweepInitialized) {
-            this.searchYawSweepInitialized = true;
-            this.searchYawSweepCenter = currentYaw;
-            this.searchYawSweepStartTick = gameTime;
+    private void tickRotation(final Vector3f targetDir, final float maxTurnRadiansPerTick) {
+        if (targetDir.lengthSquared() < 1.0E-6F) {
+            return;
         }
 
-        final double progress = (gameTime - this.searchYawSweepStartTick)
+        final Vector3f currentForward = new Vector3f(0.0F, 0.0F, 1.0F).rotate(this.currentRot);
+        final Vector3f desiredForward = new Vector3f(targetDir).normalize();
+        final Quaternionf delta = new Quaternionf().rotationTo(currentForward, desiredForward);
+        final Quaternionf targetRotation = new Quaternionf(delta).mul(this.currentRot).normalize();
+        this.rotateTowards(targetRotation, maxTurnRadiansPerTick);
+    }
+
+    private void updateSearchRotation(final long gameTime) {
+        if (!this.searchRotationSweepPhaseInitialized) {
+            this.searchRotationSweepPhase = Math.floorMod(this.getUUID().getLeastSignificantBits(), 10000L)
+                    / 10000.0 * Math.PI * 2.0;
+            this.searchRotationSweepPhaseInitialized = true;
+        }
+        if (!this.searchRotationSweepInitialized) {
+            this.searchRotationSweepInitialized = true;
+            this.searchSweepCenterRot.set(this.currentRot);
+            this.searchRotationSweepStartTick = gameTime;
+        }
+
+        final double progress = (gameTime - this.searchRotationSweepStartTick)
                 / (double) SEARCH_SWEEP_PERIOD_TICKS;
-        final double sweepPhase = progress * Math.PI * 2.0 + this.searchYawSweepPhase;
-        final float desiredYaw = this.searchYawSweepCenter
-                + (float) Math.sin(sweepPhase) * SEARCH_SWEEP_ARC;
-        final float yawDifference = Mth.wrapDegrees(desiredYaw - currentYaw);
-        this.setYRot(currentYaw + Mth.clamp(
-                yawDifference,
-                -MAX_TARGET_YAW_STEP,
-                MAX_TARGET_YAW_STEP
-        ) * TARGET_YAW_FOLLOW_FACTOR);
+        final double sweepPhase = progress * Math.PI * 2.0 + this.searchRotationSweepPhase;
+        final float sweepAngle = (float) Math.sin(sweepPhase) * SEARCH_SWEEP_ARC_RADIANS;
+        final Quaternionf sweepOffset = new Quaternionf().rotationAxis(sweepAngle, 0.0F, 1.0F, 0.0F);
+        final Quaternionf targetRotation = sweepOffset.mul(this.searchSweepCenterRot).normalize();
+        this.rotateTowards(targetRotation, MAX_TARGET_TURN_RADIANS_PER_TICK);
+    }
+
+    private void rotateTowards(final Quaternionf requestedTarget, final float maxTurnRadiansPerTick) {
+        final Quaternionf targetRotation = new Quaternionf(requestedTarget).normalize();
+        if (this.currentRot.dot(targetRotation) < 0.0F) {
+            targetRotation.negate();
+        }
+        this.currentRot.rotateTowards(targetRotation, maxTurnRadiansPerTick).normalize();
+    }
+
+    private static void writeRotation(final CompoundTag tag, final Quaternionf rotation) {
+        tag.putFloat("RootRotationX", rotation.x());
+        tag.putFloat("RootRotationY", rotation.y());
+        tag.putFloat("RootRotationZ", rotation.z());
+        tag.putFloat("RootRotationW", rotation.w());
+    }
+
+    private static CompoundTag writeRotationTag(final Quaternionf rotation) {
+        final CompoundTag tag = new CompoundTag();
+        writeRotation(tag, rotation);
+        return tag;
+    }
+
+    private void readSynchronizedRotation(final CompoundTag tag) {
+        if (!tag.contains("RootRotationX") || !tag.contains("RootRotationY")
+                || !tag.contains("RootRotationZ") || !tag.contains("RootRotationW")) {
+            return;
+        }
+
+        final Quaternionf received = new Quaternionf(
+                tag.getFloat("RootRotationX"),
+                tag.getFloat("RootRotationY"),
+                tag.getFloat("RootRotationZ"),
+                tag.getFloat("RootRotationW")
+        );
+        final float lengthSquared = received.lengthSquared();
+        if (!Float.isFinite(lengthSquared) || lengthSquared < 1.0E-8F) {
+            return;
+        }
+        received.normalize();
+
+        if (!this.rotationInitialized) {
+            this.prevRot.set(received);
+            this.currentRot.set(received);
+            this.rotationInitialized = true;
+            return;
+        }
+
+        this.prevRot.set(this.currentRot);
+        if (this.prevRot.dot(received) < 0.0F) {
+            received.negate();
+        }
+        this.currentRot.set(received);
+    }
+
+    public Quaternionf getSimulationRotation() {
+        return new Quaternionf(this.currentRot);
+    }
+
+    public Quaternionf getRenderRotation(final float partialTick) {
+        final float interpolation = Math.max(0.0F, Math.min(1.0F, partialTick));
+        return new Quaternionf(this.prevRot).slerp(this.currentRot, interpolation).normalize();
+    }
+
+    public double getRotationDeltaRadians() {
+        final double dot = Math.min(1.0, Math.abs(this.prevRot.dot(this.currentRot)));
+        return 2.0 * Math.acos(dot);
     }
 
     @Override
@@ -189,6 +273,7 @@ public final class TentacleEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(final CompoundTag tag) {
         tag.put("TentacleChain", this.simulation.writeSyncState());
+        tag.put("TentacleRootRotation", writeRotationTag(this.currentRot));
         if (this.krakenOwnerId != null) {
             tag.putUUID("KrakenOwner", this.krakenOwnerId);
         }
@@ -199,6 +284,9 @@ public final class TentacleEntity extends Entity {
     protected void readAdditionalSaveData(final CompoundTag tag) {
         if (tag.contains("TentacleChain")) {
             this.simulation.readSyncState(tag.getCompound("TentacleChain"));
+        }
+        if (tag.contains("TentacleRootRotation")) {
+            this.readSynchronizedRotation(tag.getCompound("TentacleRootRotation"));
         }
         this.krakenOwnerId = tag.hasUUID("KrakenOwner") ? tag.getUUID("KrakenOwner") : null;
         this.mountIndex = tag.contains("KrakenMount") ? tag.getInt("KrakenMount") : -1;
@@ -246,7 +334,7 @@ public final class TentacleEntity extends Entity {
         }
 
         final Vec3 impulse = horizontalPush.normalize().scale(0.42).add(0.0, 0.035, 0.0);
-        this.simulation.applyExternalImpulse(hit.hitbox().segmentIndex(), impulse, this.getYRot());
+        this.simulation.applyExternalImpulse(hit.hitbox().segmentIndex(), impulse, this.getSimulationRotation());
     }
 
     public void playBlockBreakSound(final BlockPos position) {

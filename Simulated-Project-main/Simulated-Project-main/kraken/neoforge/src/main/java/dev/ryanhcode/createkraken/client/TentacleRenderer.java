@@ -2,7 +2,6 @@ package dev.ryanhcode.createkraken.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import dev.ryanhcode.createkraken.entity.SegmentPose;
 
 import dev.ryanhcode.createkraken.entity.hitbox.AccurateHitbox;
@@ -50,7 +49,7 @@ public final class TentacleRenderer extends EntityRenderer<TentacleEntity> {
         );
 
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(-entityYaw));
+        poseStack.mulPose(entity.getRenderRotation(partialTick));
         poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
 
         for (int i = 0; i < this.model.segments().size(); i++) {

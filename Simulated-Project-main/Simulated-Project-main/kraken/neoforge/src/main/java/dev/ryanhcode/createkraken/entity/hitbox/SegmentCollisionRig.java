@@ -97,8 +97,8 @@ public final class SegmentCollisionRig {
             return entity.getBoundingBox().inflate(entity.simulation().maximumReach() + 0.75);
         }
 
-        final double yawDelta = Math.toRadians(Math.abs(Mth.wrapDegrees(entity.getYRot() - entity.yRotO)));
-        final double rotationMargin = entity.simulation().maximumReach() * Math.sin(yawDelta);
+        final double rotationDelta = Math.min(Math.PI * 0.5, entity.getRotationDeltaRadians());
+        final double rotationMargin = entity.simulation().maximumReach() * Math.sin(rotationDelta);
         return bounds.inflate(0.75 + rotationMargin);
     }
 
@@ -110,14 +110,13 @@ public final class SegmentCollisionRig {
 
     public List<WorldHitbox> transform(final TentacleEntity entity, final float partialTick) {
         final List<WorldHitbox> result = new ArrayList<>(this.partCount());
-        final Quaternionf yawRotation = new Quaternionf()
-                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf rootRotation = entity.getRenderRotation(partialTick);
 
         for (final SegmentHitboxGroup group : this.groups) {
             final SegmentPose pose = entity.simulation().getSegmentPose(group.segmentIndex(), partialTick);
             final Quaternionf segmentRotation = pose.rotation();
-            final Quaternionf worldRotation = new Quaternionf(yawRotation).mul(segmentRotation);
-            final Vec3 segmentStart = rotate(pose.start(), yawRotation);
+            final Quaternionf worldRotation = new Quaternionf(rootRotation).mul(segmentRotation);
+            final Vec3 segmentStart = rotate(pose.start(), rootRotation);
 
             for (final AccurateHitbox part : group.parts()) {
                 final Vec3 localCenter = part.min().add(part.max()).scale(0.5 * PIXEL_TO_BLOCK * entity.getModelScale());
@@ -201,7 +200,7 @@ public final class SegmentCollisionRig {
                     entry.getKey(),
                     contact.normal(),
                     contact.penetration().depth(),
-                    entity.getYRot()
+                    entity.getSimulationRotation()
             );
         }
     }
@@ -263,7 +262,7 @@ public final class SegmentCollisionRig {
                     entry.getKey(),
                     contact.normal(),
                     contact.penetrationDepth(),
-                    entity.getYRot()
+                    entity.getSimulationRotation()
             );
         }
 
@@ -366,7 +365,7 @@ public final class SegmentCollisionRig {
                 final Vec3 worldNormal = contact.penetration().normal();
                 final double depth = contact.penetration().depth();
 
-                simulation.applyBlockContact(segmentIndex, worldNormal, depth, entity.getYRot());
+                simulation.applyBlockContact(segmentIndex, worldNormal, depth, entity.getSimulationRotation());
 
                 final double impulseStrength = Math.min(
                         0.95,

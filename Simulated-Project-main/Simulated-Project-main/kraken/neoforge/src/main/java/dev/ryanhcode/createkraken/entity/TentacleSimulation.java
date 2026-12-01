@@ -149,15 +149,13 @@ public final class TentacleSimulation {
             final AABB wrapBounds,
             final double wrapProgress
     ) {
-        final Quaternionf worldRotation = new Quaternionf()
-                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf worldRotation = entity.getSimulationRotation();
+        final Quaternionf worldToLocal = new Quaternionf(worldRotation).invert();
 
         final Vec3 targetSteeringError;
         if (desiredTipPosition == null) {
             targetSteeringError = Vec3.ZERO;
         } else {
-            final Quaternionf worldToLocal = new Quaternionf()
-                    .rotationY((float) Math.toRadians(entity.getYRot()));
             final Vec3 localTarget = rotate(desiredTipPosition.subtract(entity.position()), worldToLocal);
             final Vec3 error = localTarget.subtract(this.positions[SEGMENT_COUNT]);
             final double maxSteeringError = this.maximumReach() * 0.55;
@@ -196,12 +194,14 @@ public final class TentacleSimulation {
                             .subtract(tipVelocity.scale(TARGET_VELOCITY_DAMPING)),
                     MAX_TARGET_ACCELERATION
             ).scale(targetInfluence);
-            final Vec3 environmentalAcceleration = new Vec3(0.0, -GRAVITY * gravityScale, 0.0);
+            final Vec3 environmentalAcceleration = rotate(
+                    new Vec3(0.0, -GRAVITY * gravityScale, 0.0),
+                    worldToLocal
+            );
             Vec3 wrapAcceleration = Vec3.ZERO;
             if (wrapBounds != null && wrapProgress > 0.001 && i >= FIRST_WRAP_NODE) {
                 final Vec3 wrapWorld = this.wrapNodeWorldPosition(entity, wrapBounds, i);
-                final Vec3 wrapLocal = rotate(wrapWorld.subtract(entity.position()),
-                        new Quaternionf().rotationY((float) Math.toRadians(entity.getYRot())));
+                final Vec3 wrapLocal = rotate(wrapWorld.subtract(entity.position()), worldToLocal);
                 final double normalizedNode = (i - FIRST_WRAP_NODE + 1.0)
                         / (SEGMENT_COUNT - FIRST_WRAP_NODE + 1.0);
                 final double nodeInfluence = 0.40 + normalizedNode * 0.60;
@@ -291,14 +291,13 @@ public final class TentacleSimulation {
             final int segmentIndex,
             final Vec3 worldNormal,
             final double penetrationDepth,
-            final float entityYaw
+            final Quaternionf rootRotation
     ) {
         if (segmentIndex < 0 || segmentIndex >= SEGMENT_COUNT || penetrationDepth <= 0.0) {
             return;
         }
 
-        final Quaternionf worldToLocal = new Quaternionf()
-                .rotationY((float) Math.toRadians(entityYaw));
+        final Quaternionf worldToLocal = new Quaternionf(rootRotation).invert();
         final Vec3 localNormal = rotate(worldNormal, worldToLocal).normalize();
         final double correctionDepth = Math.min(penetrationDepth + 0.002, 0.35 * this.modelScale);
         final Vec3 correction = localNormal.scale(correctionDepth);
@@ -316,14 +315,13 @@ public final class TentacleSimulation {
     public void applyExternalImpulse(
             final int segmentIndex,
             final Vec3 worldImpulse,
-            final float entityYaw
+            final Quaternionf rootRotation
     ) {
         if (segmentIndex < 0 || segmentIndex >= SEGMENT_COUNT || worldImpulse.lengthSqr() < 1.0E-10) {
             return;
         }
 
-        final Quaternionf worldToLocal = new Quaternionf()
-                .rotationY((float) Math.toRadians(entityYaw));
+        final Quaternionf worldToLocal = new Quaternionf(rootRotation).invert();
         final Vec3 localImpulse = rotate(worldImpulse.scale(EXTERNAL_IMPULSE_MULTIPLIER), worldToLocal);
 
         if (segmentIndex == 0) {
@@ -465,22 +463,19 @@ public final class TentacleSimulation {
     }
 
     public Vec3 getTipWorldPosition(final TentacleEntity entity) {
-        final Quaternionf worldRotation = new Quaternionf()
-                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf worldRotation = entity.getSimulationRotation();
         return entity.position().add(rotate(this.positions[SEGMENT_COUNT], worldRotation));
     }
 
     public Vec3 getRestTipWorldPosition(final TentacleEntity entity, final Vec3 localOffset) {
-        final Quaternionf worldRotation = new Quaternionf()
-                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf worldRotation = entity.getSimulationRotation();
         return entity.position().add(rotate(this.restNodes[SEGMENT_COUNT].add(localOffset), worldRotation));
     }
 
     public Vec3 getTipWorldVelocity(final TentacleEntity entity) {
         final Vec3 localVelocity = this.positions[SEGMENT_COUNT]
                 .subtract(this.previousPositions[SEGMENT_COUNT]).scale(SUBSTEPS);
-        final Quaternionf worldRotation = new Quaternionf()
-                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf worldRotation = entity.getSimulationRotation();
         return rotate(localVelocity, worldRotation);
     }
 
@@ -504,8 +499,7 @@ public final class TentacleSimulation {
             final TentacleEntity entity,
             final AABB targetBounds
     ) {
-        final Quaternionf worldRotation = new Quaternionf()
-                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf worldRotation = entity.getSimulationRotation();
         final Vec3 first = entity.position().add(rotate(
                 this.getNode(FIRST_WRAP_NODE, 1.0F),
                 worldRotation
@@ -531,8 +525,7 @@ public final class TentacleSimulation {
         final Vec3 localMidpoint = this.getNode(safeIndex, 1.0F)
                 .add(this.getNode(safeIndex + 1, 1.0F))
                 .scale(0.5);
-        final Quaternionf worldRotation = new Quaternionf()
-                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        final Quaternionf worldRotation = entity.getSimulationRotation();
         return entity.position().add(rotate(localMidpoint, worldRotation));
     }
 
@@ -597,8 +590,9 @@ public final class TentacleSimulation {
         Vec3 towardBase = entity.position().subtract(center);
         towardBase = new Vec3(towardBase.x, 0.0, towardBase.z);
         if (towardBase.lengthSqr() < 1.0E-8) {
-            final double yaw = Math.toRadians(entity.getYRot());
-            towardBase = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
+            final Vector3f forward = new Vector3f(0.0F, 0.0F, 1.0F)
+                    .rotate(entity.getSimulationRotation());
+            towardBase = new Vec3(forward.x, forward.y, forward.z);
         }
         towardBase = towardBase.normalize();
         final Vec3 supportAxis = new Vec3(-towardBase.z, 0.0, towardBase.x);
