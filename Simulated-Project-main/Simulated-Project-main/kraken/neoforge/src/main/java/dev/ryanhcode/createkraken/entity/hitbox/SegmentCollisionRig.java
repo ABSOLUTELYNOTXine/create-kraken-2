@@ -120,7 +120,7 @@ public final class SegmentCollisionRig {
 
             for (final AccurateHitbox part : group.parts()) {
                 final Vec3 localCenter = part.min().add(part.max()).scale(0.5 * PIXEL_TO_BLOCK * entity.getModelScale());
-                final Vec3 rotatedCenter = rotate(rotate(localCenter, segmentRotation), yawRotation);
+                final Vec3 rotatedCenter = rotate(rotate(localCenter, segmentRotation), rootRotation);
                 final Vec3 worldCenter = entity.position().add(segmentStart).add(rotatedCenter);
                 final Vec3 halfExtents = part.max().subtract(part.min()).scale(0.5 * PIXEL_TO_BLOCK * entity.getModelScale());
 

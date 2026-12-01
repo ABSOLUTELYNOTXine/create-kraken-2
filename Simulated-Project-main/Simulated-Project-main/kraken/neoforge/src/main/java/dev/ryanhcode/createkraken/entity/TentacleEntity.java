@@ -34,7 +34,6 @@ public final class TentacleEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> RELEASED_PLAYER_COLLISION_GRACE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final int RELEASE_COLLISION_GRACE_TICKS = 12;
-    private static final float SEARCH_SWEEP_ARC = 48.0F;
     private static final long SEARCH_SWEEP_PERIOD_TICKS = 180L;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
@@ -166,9 +165,22 @@ public final class TentacleEntity extends Entity {
     private void rotateTowards(final Quaternionf requestedTarget, final float maxTurnRadiansPerTick) {
         final Quaternionf targetRotation = new Quaternionf(requestedTarget).normalize();
         if (this.currentRot.dot(targetRotation) < 0.0F) {
-            targetRotation.negate();
+            targetRotation.set(
+                    -targetRotation.x(),
+                    -targetRotation.y(),
+                    -targetRotation.z(),
+                    -targetRotation.w()
+            );
         }
-        this.currentRot.rotateTowards(targetRotation, maxTurnRadiansPerTick).normalize();
+
+        final float dot = Math.max(0.0F, Math.min(1.0F, this.currentRot.dot(targetRotation)));
+        final float angularDistance = 2.0F * (float) Math.acos(dot);
+        if (angularDistance <= 1.0E-6F) {
+            this.currentRot.set(targetRotation);
+            return;
+        }
+        final float interpolation = Math.min(1.0F, maxTurnRadiansPerTick / angularDistance);
+        this.currentRot.slerp(targetRotation, interpolation).normalize();
     }
 
     private static void writeRotation(final CompoundTag tag, final Quaternionf rotation) {
@@ -211,7 +223,7 @@ public final class TentacleEntity extends Entity {
 
         this.prevRot.set(this.currentRot);
         if (this.prevRot.dot(received) < 0.0F) {
-            received.negate();
+            received.set(-received.x(), -received.y(), -received.z(), -received.w());
         }
         this.currentRot.set(received);
     }
