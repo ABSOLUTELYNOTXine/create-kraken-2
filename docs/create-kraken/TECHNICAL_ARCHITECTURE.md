@@ -891,3 +891,15 @@ Captured Players use the existing tentacle entity as a hidden passenger transpor
 The root is stationary. Target-facing yaw follows the Ancient Nature stationary-body behavior: wrap and clamp the difference to ±30 degrees, apply 0.08 of that difference per tick. The idle sweep remains 0.12 degrees per tick, and capture/release states lock yaw.
 
 See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`. Actions run #138 passed compile/package; runtime verification is still the owner's test.
+
+## 41. Build #150 — passenger position contract, Player pose/crouch and terminal flex
+
+The passenger feet anchor is world-space and synchronized as double-precision X/Y/Z. Minecraft 1.21.1's passenger update first obtains `vehicle.getPassengerRidingPosition(passenger)`, then subtracts `passenger.getVehicleAttachmentPoint(vehicle)` before applying the final passenger position. `TentacleEntity.getPassengerRidingPosition` returns `captureAnchor + passenger.getVehicleAttachmentPoint(this)`; the vanilla subtraction therefore leaves the Player exactly at the segment-7 feet anchor. Dismount location remains the world anchor itself.
+
+The client renderer sets `EntityModel.riding` from `Player.hasVehicle()` before calling the model animation. `PlayerCapturePoseMixin` injects at the head of `PlayerModel.setupAnim` and clears that flag for Players riding a `TentacleEntity` before the inherited Biped/Humanoid pose applies its sitting arm/leg transforms. This no longer depends on the capture-lock SynchedData arriving in the same client tick as the passenger relation.
+
+While the Player is riding a capture-locked tentacle, `EntityPlayerCollisionMixin` blocks shift-key-down, crouch queries and `Pose.CROUCHING`, and the capture manager resets the Player to `Pose.STANDING` on grab. The existing `stopRiding` lock still prevents manual dismount and is cleared before normal release. The Player is also excluded from that same tentacle's virtual OBB colliders and SAT ejection pass; other Players retain all 42 OBB collision shapes and normal block collision remains active.
+
+For the terminal chain, bend constraint indices 7 and 8 receive strong progressive compliance up to 8.0 while wrapping; transition constraint index 6 receives a smaller 0.35 maximum. Distance constraints are unchanged. The wrap muscle target strength is 2.8 and the closure phase is 42 ticks. The 3-link target geometry continues to derive from actual rest lengths and uses segment 7 as support.
+
+The target selection/visibility/pathfinding layers were not reworked in Build #150. Owner feedback that capture felt less responsive remains a separate runtime evaluation. Exact implementation and test matrix: `TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md`. Build #150 passed compilation and packaging; Minecraft runtime approval is pending.
