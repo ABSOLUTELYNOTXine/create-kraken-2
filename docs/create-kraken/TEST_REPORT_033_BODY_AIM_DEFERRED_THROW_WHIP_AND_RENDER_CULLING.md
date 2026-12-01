@@ -52,7 +52,16 @@ The owner reports that Build #155 improved the capture but:
 
 ## 4. Build verification
 
-Pending GitHub Actions compile/package result. This report must be updated with the run ID, artifact ID and artifact hashes after CI succeeds. A successful build will establish compilation and packaging only; it cannot establish that the owner's in-game observations are fixed.
+**GitHub Actions Build #157: SUCCESS.**
+
+- Code commit: `b5fe76ffe5fd3ae67d8bccbf1a2be04da7a47bc8`
+- Run: [46727602533](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46727602533)
+- Artifact ID: `15532560360`
+- Artifact ZIP SHA-256: `4922e907614b5e48dd3c1398345853671c83f0eaf75b259373208150101c3911`
+- Mod JAR SHA-256: `03dba63552aef98664e100f7f9dcdf05ac5439643ddb9b43323b7c0d9d416317`
+- Sources JAR SHA-256: `c86f1c841312c14074b3ed494c80c72a3c65c08d22e77a62658f4b0f5391f167`
+
+The downloaded artifact was extracted and inspected. The JAR contains `MobCaptureMixin`, and `create_kraken.mixins.json` registers it. Compiled bytecode inspection confirms the deferred release-impulse helper and the updated targeting, whip, finite-sync and culling methods. This establishes compile/package and artifact contents only; it does not establish that Mixin injection or gameplay behavior works in a live Minecraft session.
 
 ## 5. Owner runtime matrix
 
