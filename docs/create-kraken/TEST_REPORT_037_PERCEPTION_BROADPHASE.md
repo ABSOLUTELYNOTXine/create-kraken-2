@@ -14,3 +14,10 @@ Avoid four line-of-sight raycasts for LivingEntity candidates whose AABBs cannot
 ## Verification boundary
 
 This is intended to reduce unnecessary raycasts in crowded areas; no runtime performance claim is made without profiling. Check compile/package in GitHub Actions and measure server tick cost with one, three and six tendrils in a populated scene before claiming a performance improvement.
+
+
+## GitHub Actions verification
+
+Build #161 GitHub Actions compile/package: **SUCCESS** on code commit `e893e018846aefa58ef93b01d9169cdb447a8dee`; run [46745334554](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745334554), artifact ID `15539089146`, artifact SHA-256 `f84cbcbd5b884a397a0109275ca0f6cc4457ae43ff0bf05c2201e507deb4779a`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Minecraft runtime behavior remains unverified.

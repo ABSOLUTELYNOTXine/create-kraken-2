@@ -422,3 +422,18 @@ See `TEST_REPORT_033_BODY_AIM_DEFERRED_THROW_WHIP_AND_RENDER_CULLING.md`. Build 
 
 
 Build #157 GitHub Actions compile/package verification: **SUCCESS** on code commit `b5fe76ffe5fd3ae67d8bccbf1a2be04da7a47bc8`; run [46727602533](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46727602533), artifact ID `15532560360`. Artifact ZIP SHA-256: `4922e907614b5e48dd3c1398345853671c83f0eaf75b259373208150101c3911`; Mod JAR SHA-256: `03dba63552aef98664e100f7f9dcdf05ac5439643ddb9b43323b7c0d9d416317`; Sources JAR SHA-256: `c86f1c841312c14074b3ed494c80c72a3c65c08d22e77a62658f4b0f5391f167`. The downloaded artifact was extracted and inspected. The JAR contains the new `MobCaptureMixin` and registers it in `create_kraken.mixins.json`; `javap` confirms the deferred impulse helper, body-aim/whip methods and finite sync/culling code are compiled. This establishes compile/package and artifact contents only. Player/Mob runtime behavior and Mixin application remain pending owner testing.
+
+
+## 33. Build #158–#162 — autonomous tentacle hunting pass
+
+The standalone LivingEntity hunting prototype has received a focused behavior pass:
+
+- Perception now uses line-of-sight rays from the tip and actual distal segment midpoints 9, 8 and 7, with bounded last-observed memory.
+- The idle search covers a larger three-dimensional sweep; target assignment has a short commitment window; and the direct close-range approach motor ramps up smoothly.
+- A still-living lost target can trigger a brief search around its frozen last-known position rather than immediate blind pursuit or instant return to idle.
+- Capture begins only when the physical segment-9 tip OBB contacts the target; the already-established terminal links 8 and 7 then close around it.
+- A cheap AABB reach rejection precedes the more expensive sensory rays.
+
+These improvements preserve the XPBD chain solver, model-derived OBB collision geometry and current Player/Mob capture path. They do not implement a central Kraken body or real cooperative mounts. Most importantly, they do not yet make Sable/Aeronautics ships targetable: ship perception must still use physical SubLevel observations and a deliberately designed classification policy. The exact ship-scoring weights and thresholds are not approved in the project specification and must not be invented.
+
+Builds #158–#162 all passed GitHub Actions compilation and packaging. See AI_START_HERE.md section 55 and TENTACLE_COMBAT_CAPTURE_BEHAVIOR.md section 24 for each run, artifact ID and SHA-256 digest. These CI results do not constitute Minecraft runtime acceptance.

@@ -35,3 +35,10 @@ Build #158 compilation and packaging must be verified by GitHub Actions. Even af
 5. The longer hold is visually readable, and the already accepted Player release/dismount behavior remains intact.
 
 No Minecraft runtime result is claimed by this report.
+
+
+## GitHub Actions verification
+
+Build #158 GitHub Actions compile/package: **SUCCESS** on code commit `bdddaacc883557a00d975e67dd735579981942f4`; run [46744484698](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46744484698), artifact ID `15538519057`, artifact SHA-256 `d7f3e6d9d6e014b4239d1e55391182aff4412b1f0c8585579ae204c2f4b69ff3`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Minecraft runtime behavior remains unverified.

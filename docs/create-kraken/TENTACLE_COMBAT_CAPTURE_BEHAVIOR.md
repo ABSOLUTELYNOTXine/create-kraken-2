@@ -259,3 +259,48 @@ See `TEST_REPORT_033_BODY_AIM_DEFERRED_THROW_WHIP_AND_RENDER_CULLING.md`.
 
 
 Build #157 GitHub Actions compile/package verification: **SUCCESS** on code commit `b5fe76ffe5fd3ae67d8bccbf1a2be04da7a47bc8`; run [46727602533](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46727602533), artifact ID `15532560360`. Artifact ZIP SHA-256: `4922e907614b5e48dd3c1398345853671c83f0eaf75b259373208150101c3911`; Mod JAR SHA-256: `03dba63552aef98664e100f7f9dcdf05ac5439643ddb9b43323b7c0d9d416317`; Sources JAR SHA-256: `c86f1c841312c14074b3ed494c80c72a3c65c08d22e77a62658f4b0f5391f167`. The downloaded artifact was extracted and inspected. The JAR contains the new `MobCaptureMixin` and registers it in `create_kraken.mixins.json`; `javap` confirms the deferred impulse helper, body-aim/whip methods and finite sync/culling code are compiled. This establishes compile/package and artifact contents only. Player/Mob runtime behavior and Mixin application remain pending owner testing.
+
+
+## 24. Build #158–#162 — current hunting and capture behavior
+
+This section is the current implementation snapshot and supersedes older values in the historical prototype sections above wherever they conflict.
+
+### Perception and target memory
+
+The tentacle searches eligible LivingEntity targets. It samples line of sight from four points on the real distal chain: the tip and model-segment midpoints 9, 8 and 7. Each point casts a block-collision ray toward an inset lower-torso point in the target AABB. At least one clear ray is required for a fresh observation; this is not through-wall detection.
+
+The target memory window is 50 ticks (2.5 seconds). Motion prediction is bounded to at most three ticks, with a 1.25-tick lead while the target is currently visible. The candidate broad phase rejects targets whose closest AABB point is already outside 90% of model-derived maximum chain reach before the four perception rays are attempted. Maximum candidate list size is 16.
+
+### Search, pursuit, and losing a target
+
+Without a target, the tip follows a larger multi-frequency 3D sweep relative to average model link length: X amplitude 0.55 links, Y 0.18 links and Z 0.42 links. Search steering is 0.022; idle base yaw rotates 0.22 degrees per game tick.
+
+A newly assigned target is held for at least 30 ticks before a merely better score can replace it. Invalid/dead targets and targets whose observation memory expires can still be dropped. On a direct, visible APPROACHING path, steering ramps from 0.16 to 0.58 as the tip closes from 2.5 to 1.5 average link lengths. This close-range motor does not run while navigating around an obstacle or in a blocked state.
+
+When a still-living target is lost after a recent observation, the brain stores a frozen torso-height last-known point and investigates around it for 60 ticks (3 seconds). The base turns toward that point; the tip performs a small 3D sweep and uses the existing local detour routine if a block obstructs the goal. A newly acquired visible target cancels the investigation. The tentacle does not continue reading a hidden target's current position.
+
+Obstacle navigation remains a local waypoint method around the first blocking collision shape, with stall detection and retry. It is not a global 3D pathfinder.
+
+### Contact and capture
+
+The capture transition now requires actual OBB contact from segment 9, the physical tip link. The following wrap closes the existing terminal triangle through segments 8 and 7. WRAPPING remains 42 ticks, the segment-9/8-to-segment-7 hand-off remains pose-derived, and the visible HOLDING interval is 36–56 ticks (1.8–2.8 seconds). Existing Player passenger/dismount synchronization and capture release code are not changed by Builds #158–#162.
+
+### Physics and scope boundaries
+
+These builds do not replace the XPBD solver, node constraints, damping, four physics substeps, ten solver iterations, the model-derived 42 OBBs, or Sable ship-contact force resolution.
+
+This is still one autonomous tentacle brain. Standalone summoned tentacles have separate owner UUIDs; there is no central Kraken body, no shared group task board across real body mounts, and no multi-tentacle role allocation yet. The current target type is still LivingEntity; the AI does not yet classify or hunt Sable/Aeronautics ships. Sound assets, ship restraint, body integration, slam, structural damage, severing and detached ragdoll are not added here.
+
+### Build verification and runtime boundary
+
+Build #158 GitHub Actions compile/package: **SUCCESS** on code commit `bdddaacc883557a00d975e67dd735579981942f4`; run [46744484698](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46744484698), artifact ID `15538519057`, artifact SHA-256 `d7f3e6d9d6e014b4239d1e55391182aff4412b1f0c8585579ae204c2f4b69ff3`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #159 GitHub Actions compile/package: **SUCCESS** on code commit `d2506440493f8a979b80743ae7bce01f79f2524d`; run [46744841585](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46744841585), artifact ID `15539723171`, artifact SHA-256 `772503f7b5ba8fbac76868cbe0ee7000b1b812a04b3a782744c7fffdc770c0de`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #160 GitHub Actions compile/package: **SUCCESS** on code commit `14ada375b20f6fffeb0db98a96924fe627d34ee5`; run [46745114011](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745114011), artifact ID `15538259390`, artifact SHA-256 `ba00d6ced1aae16de93a8966efc8b8fad8285e704d6a8fd767911abaaa5bfcfc`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #161 GitHub Actions compile/package: **SUCCESS** on code commit `e893e018846aefa58ef93b01d9169cdb447a8dee`; run [46745334554](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745334554), artifact ID `15539089146`, artifact SHA-256 `f84cbcbd5b884a397a0109275ca0f6cc4457ae43ff0bf05c2201e507deb4779a`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #162 GitHub Actions compile/package: **SUCCESS** on code commit `edc9fce842672e60df7f36cf8b62c451cac846bb`; run [46745887271](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745887271), artifact ID `15541405018`, artifact SHA-256 `dfa179a0ac9c0be2fa989651580526dea65f098c1867d8b011fc4f34366cfeb4`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+All five builds passed compilation and packaging. Minecraft runtime acceptance for the new hunting behavior remains pending owner testing. Performance claims also remain pending; profile one, three and six attached tentacles in a populated scene before claiming a tick-cost improvement.

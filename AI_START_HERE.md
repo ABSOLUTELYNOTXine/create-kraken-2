@@ -960,3 +960,22 @@ This is a broad-phase optimization only. It does not enlarge acquisition range o
 When a still-alive target is unassigned after recent observation, the tentacle stores a frozen torso-height point derived only from its last observed position. It now spends 60 ticks (3 seconds) investigating that location with a small 3D sweep, slightly stronger than idle search but weaker than direct pursuit. The base turns toward the remembered point. If a block obstructs the tip's route, the existing local detour candidate routine is used; when no clear waypoint is available, the tip holds instead of pushing blindly. A newly assigned visible target cancels the investigation. Dead/removed targets do not create one, and after the 60-tick interval the ordinary base-relative sweep resumes.
 
 This is local search around a remembered location, not continued tracking or wall sensing. Exact implementation and runtime checklist: docs/create-kraken/TEST_REPORT_038_LAST_KNOWN_POSITION_INVESTIGATION.md. Build #162 verification is recorded after Actions; in-game behavior remains unverified.
+
+
+## 55. Build #158–#162 CI verification — hunting AI iteration
+
+All five hunting-AI commits on rebuild/build104-foundation passed their GitHub Actions compile/package workflow:
+
+Build #158 GitHub Actions compile/package: **SUCCESS** on code commit `bdddaacc883557a00d975e67dd735579981942f4`; run [46744484698](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46744484698), artifact ID `15538519057`, artifact SHA-256 `d7f3e6d9d6e014b4239d1e55391182aff4412b1f0c8585579ae204c2f4b69ff3`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #159 GitHub Actions compile/package: **SUCCESS** on code commit `d2506440493f8a979b80743ae7bce01f79f2524d`; run [46744841585](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46744841585), artifact ID `15539723171`, artifact SHA-256 `772503f7b5ba8fbac76868cbe0ee7000b1b812a04b3a782744c7fffdc770c0de`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #160 GitHub Actions compile/package: **SUCCESS** on code commit `14ada375b20f6fffeb0db98a96924fe627d34ee5`; run [46745114011](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745114011), artifact ID `15538259390`, artifact SHA-256 `ba00d6ced1aae16de93a8966efc8b8fad8285e704d6a8fd767911abaaa5bfcfc`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #161 GitHub Actions compile/package: **SUCCESS** on code commit `e893e018846aefa58ef93b01d9169cdb447a8dee`; run [46745334554](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745334554), artifact ID `15539089146`, artifact SHA-256 `f84cbcbd5b884a397a0109275ca0f6cc4457ae43ff0bf05c2201e507deb4779a`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Build #162 GitHub Actions compile/package: **SUCCESS** on code commit `edc9fce842672e60df7f36cf8b62c451cac846bb`; run [46745887271](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745887271), artifact ID `15541405018`, artifact SHA-256 `dfa179a0ac9c0be2fa989651580526dea65f098c1867d8b011fc4f34366cfeb4`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+The five artifacts are the workflow outputs named create-kraken-neoforge-1.21.1. The SHA-256 values above are the artifact digests reported by Actions. The commits are incremental and ordered: perception/tip-first contact (#158), target commitment (#159), progressive close-range motor (#160), pre-ray broad-phase rejection (#161), and last-known-position investigation (#162).
+
+This is **not** runtime approval. The owner must still test target acquisition, wall occlusion, moving targets, close-range approach, target loss/investigation, the segment-9-first wrap, capture hold, Player dismount/release, and server performance in Minecraft. Do not describe the new AI as ship-hunting or multi-tentacle cooperative behavior: it currently controls an autonomous LivingEntity-hunting tentacle.

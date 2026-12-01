@@ -17,3 +17,10 @@ When a living target is lost after its observation memory expires or the coordin
 ## Verification boundary
 
 Build #162 compilation and packaging must pass in GitHub Actions. Runtime review should verify that an occluded target is not followed through walls, the appendage searches the last observed area for about three seconds, obstacle contact remains stable, and a new visible target cancels the investigation without a pause. No Minecraft runtime result is claimed.
+
+
+## GitHub Actions verification
+
+Build #162 GitHub Actions compile/package: **SUCCESS** on code commit `edc9fce842672e60df7f36cf8b62c451cac846bb`; run [46745887271](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46745887271), artifact ID `15541405018`, artifact SHA-256 `dfa179a0ac9c0be2fa989651580526dea65f098c1867d8b011fc4f34366cfeb4`. This verifies CI compilation and packaging only; it does not claim Minecraft runtime acceptance.
+
+Minecraft runtime behavior remains unverified.
