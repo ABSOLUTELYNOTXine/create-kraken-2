@@ -911,3 +911,8 @@ A Mixin targeting `PlayerModel.setupAnim` must declare the target method's runti
 
 
 Build #151 passed compilation and packaging on code commit `365a1e4644b120fd456e443d1c8cdd7f389c6804`; Actions run [46660524612](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46660524612), artifact ID `15494666643`. The downloaded Sources JAR and compiled handler descriptor were inspected. Minecraft runtime application still requires an owner launch. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.
+
+
+## 43. Player passenger release synchronization
+
+The Player's `stopRiding` guard must be server-only. The logical server owns the capture claim and rejects voluntary dismount while `CAPTURE_PASSENGER_LOCK` is true. The client must accept the authoritative passenger-list update sent by the server: its synchronized lock can still be true for a short interval when that packet is processed. Cancelling `stopRiding` on the client can leave the local Player attached to the released tentacle and frozen at the last anchor. Shift-key and crouch suppression remain active on both sides, while `Entity.stopRiding` is cancelled only on the logical server. The source-level reasoning and runtime checklist are in `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`.

@@ -76,3 +76,8 @@ Build verification: **SUCCESS**. GitHub Actions Build #151: **SUCCESS** on code 
 6. Recheck the triangle and Mob capture separately; this signature fix does not itself validate those runtime behaviors.
 
 Owner runtime approval: **pending**.
+
+
+## 7. Follow-up release synchronization issue
+
+After Build #151, the owner confirmed that Player capture/lift works but the Player remains suspended and unable to move after the throw. Source inspection found that the dismount guard also cancelled client-side `stopRiding()`, which can reject the server's passenger-list removal while the synchronized capture lock is momentarily stale. The guard is now restricted to the logical server. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`; this follow-up is not covered by Build #151.

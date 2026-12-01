@@ -209,3 +209,8 @@ The Player-only pose branch is attached to `PlayerModel.setupAnim`, whose runtim
 
 
 Build #151 compiled and packaged the corrected handler successfully; the bytecode descriptor matches the runtime's `LivingEntity` expectation. This does not validate Player capture at runtime. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.
+
+
+## 19. Player release packet handling
+
+The server removes the Player from the capture claim, clears the capture lock, stops riding the tentacle and then applies the throw velocity. The client must not cancel the server-authoritative passenger removal based on a stale synchronized lock. The stopRiding guard therefore runs only on the logical server; Shift/crouch suppression remains on both sides. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`. Runtime approval remains pending.

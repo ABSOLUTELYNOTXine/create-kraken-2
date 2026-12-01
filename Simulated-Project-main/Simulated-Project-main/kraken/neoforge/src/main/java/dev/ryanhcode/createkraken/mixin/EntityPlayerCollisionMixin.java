@@ -161,9 +161,7 @@ public abstract class EntityPlayerCollisionMixin {
     @Inject(method = "stopRiding", at = @At("HEAD"), cancellable = true, remap = false)
     private void create_kraken$preventCapturedPlayerDismount(final CallbackInfo ci) {
         final Entity entity = (Entity) (Object) this;
-        if (entity instanceof Player player
-                && player.getVehicle() instanceof TentacleEntity tentacle
-                && tentacle.isCapturePassengerLocked()) {
+        if (!entity.level().isClientSide && create_kraken$isCaptureLockedPlayer(entity)) {
             ci.cancel();
         }
     }
