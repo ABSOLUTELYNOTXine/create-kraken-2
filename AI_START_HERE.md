@@ -898,3 +898,8 @@ The next capture pass changes only the existing Player/Mob capture sequence and 
 - Visible target sensing is once per tick. Same-tick duplicate observations do not damp estimated velocity toward zero. Reported LivingEntity movement is blended with the position-derived estimate, with a bounded speed and a short visible-target lead. Existing occlusion limits remain.
 
 This pass does not alter the Build #154 dismount callback or direct ServerPlayer motion packet, throw impulse constants, model/hitbox dimensions, or world collision. Code, test matrix and runtime acceptance are in docs/create-kraken/TEST_REPORT_032_PROCEDURAL_HANDOFF_WINDUP_AND_TARGET_TRACKING.md.
+
+
+## Build #155 verification — procedural hand-off and synchronized whip release
+
+GitHub Actions Build #155: **SUCCESS** on code commit `795a5d9ca4783bf6bb7a5444974872281d6be610`; run [46715745302](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46715745302), artifact ID `15524860255`. Artifact ZIP SHA-256: `6fc8165611e22fa992a6e4bc2339808e5c07780057e294828acb89d7a9004575`; Mod JAR SHA-256: `0d0fc1a8d4114c6e31e8c72bec966e36013109c79cca626e3c6f624b0675a1b6`; Sources JAR SHA-256: `548909f1560b47d7b05271772554f275fd79146193a24a0001a14aaa34e44642`. The downloaded ZIP, Sources JAR and compiled bytecode were inspected. The artifact contains the model-pose-derived segment 9/8 midpoint hand-off, one-tick sensing, the tick-8 release and the continued-opening recovery progress. This verifies compilation, packaging and artifact contents only; owner runtime approval is pending.
