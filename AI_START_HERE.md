@@ -837,3 +837,24 @@ The vertical support triangle, segment-7 anchor generation, synchronized anchor 
 Exact source and verification matrix: `docs/create-kraken/TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md`.
 
 GitHub Actions Build #150: **SUCCESS** on code commit `2b936845925a296f23a4334e25c45ba3084f37bc`; run [46654676046](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46654676046), artifact ID `15491008304`. ZIP SHA-256: `e1468aacfae683e55eee9e4fbc7823de66bb085f7ac69de4b67af8d314a6f241`; Mod JAR SHA-256: `96c2481e95dbdb44224d3d4c8456e040f0488fc58d80027e86eedd8f92269e16`; Sources JAR SHA-256: `0213713fa41e07b85dd97912c65ab141710dd309ad7337ae8ad8b252791b04f0`. The downloaded artifact was inspected: passenger anchor compensation, PlayerModel pose hook and both passenger OBB-collision exclusions are present. Runtime approval remains pending. The owner must first verify that the Player remains upright, stays aligned to segment 7 through lift/hold/wind-up, no longer snaps toward the root AABB, and can still be released normally.
+
+## 43. Build #150 — captured Player controls and strong terminal wrap articulation
+
+This section supersedes the Player control and terminal-wrap tuning details in sections 40–42 where they conflict. The current implementation is recorded in `docs/create-kraken/TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md`.
+
+### Player anchor and upright pose
+
+- `TentacleEntity.getPassengerRidingPosition` returns the synchronized world-space feet anchor plus `passenger.getVehicleAttachmentPoint(this)`. Vanilla passenger positioning then subtracts that attachment vector, leaving the Player at the actual segment-7 support point.
+- `PlayerCapturePoseMixin` injects at the head of `PlayerModel.setupAnim` and clears `EntityModel.riding` for a Player whose vehicle is a `TentacleEntity`. This runs after the renderer sets the passenger flag and before the Biped/Humanoid pose uses it.
+- The client collision Mixin excludes a Player riding a tentacle from that same tentacle's virtual OBB collider insertion and post-move SAT ejection. OBB collision remains active for other Players and ordinary world blocks remain collidable.
+- During the capture lock, crouch input/state and `Pose.CROUCHING` are rejected; the Player is set to `Pose.STANDING` at grab. `stopRiding` stays blocked until intentional release clears the lock.
+
+### Terminal articulation
+
+The last three links still form one vertical support triangle: segment 7 supports the target, segments 8–9 close the other two sides. The terminal bend constraints at indices 7 and 8 receive compliance up to `8.0 × wrapProgress²`; the transition bend at index 6 receives up to `0.35 × wrapProgress`. Segment-distance constraints are unchanged. Terminal wrap muscle strength is 2.8 and WRAPPING lasts 42 ticks before lift.
+
+The target selection/pathfinding AI was not broadly rewritten in this pass. The owner also reported a less responsive feel during capture, so target approach/switching remains an explicit runtime check, not a claim of complete AI correction.
+
+### Build #150 verification
+
+GitHub Actions Build #150 passed on commit `2b936845925a296f23a4334e25c45ba3084f37bc`; run [46654676046](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46654676046), artifact ID `15491008304`. ZIP SHA-256: `e1468aacfae683e55eee9e4fbc7823de66bb085f7ac69de4b67af8d314a6f241`; Mod JAR SHA-256: `96c2481e95dbdb44224d3d4c8456e040f0488fc58d80027e86eedd8f92269e16`; Sources JAR SHA-256: `0213713fa41e07b85dd97912c65ab141710dd309ad7337ae8ad8b252791b04f0`. The downloaded artifact and bytecode were inspected. Minecraft runtime acceptance remains pending.
