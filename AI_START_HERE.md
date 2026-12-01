@@ -1052,7 +1052,11 @@ The Build #165 idle root scan uses a UUID-derived phase so separate appendages d
 
 The phase is now initialized lazily on the first server search tick, when the entity's UUID is already restored, and cached for the instance lifetime. The ±48-degree sector, 180-tick cycle, focus override and capture yaw lock are unchanged.
 
-Exact source and save/reload runtime checklist: `docs/create-kraken/TEST_REPORT_042_RESTORED_UUID_SEARCH_PHASE.md`. Build #167 Actions status is recorded after CI.
+Exact source and save/reload runtime checklist: `docs/create-kraken/TEST_REPORT_042_RESTORED_UUID_SEARCH_PHASE.md`.
+
+Build #167: **GitHub Actions SUCCESS**; code commit `08e39d403f61f2d281b34e5bfd8c78ba892ccf9a`; run [46751198838](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46751198838); artifact ID `15542932091`; ZIP SHA-256 `ca54495395a4803fc1b5dffb40ccfe7de0c48d4dd82f687c826747f76fe214b5`; mod JAR SHA-256 `27ca1c57f979e87ecb52317fca7d0bb26e13a392a1ce1b9f772805b554d379b1`; sources JAR SHA-256 `68ec08aa45e45804547619e490f0f679dfb8511d4630b79782556c528137c5e5`. CI proves compile/package, not Minecraft runtime acceptance.
+
+The artifact was downloaded and inspected. `javap` confirms `getUUID().getLeastSignificantBits()` is called inside the lazy first-search-tick initialization, not in the constructor, and the cached field is then used in the sinusoidal scan. This proves the packaged class uses the restored entity UUID after construction; an in-world save/reload check remains pending.
 
 
 ## 64. Build #168 — holder-specific capture ownership
@@ -1061,7 +1065,11 @@ A final multi-appendage audit found that the capture manager stored the exact ho
 
 `TentacleCaptureManager.isCapturedBy(target, holder)` now checks exact holder identity. Candidate discovery rejects a target held by a different appendage, while retaining one held by itself. KrakenMind preserves an active capture only for the exact holder and clears a stale assignment when another tentacle owns it. The unassigned tentacle can then select a different eligible target. The actual capture movement, player passenger path, hand-off, hold timing and throw logic are unchanged.
 
-Exact implementation and runtime matrix: `docs/create-kraken/TEST_REPORT_043_CAPTURE_HOLDER_OWNERSHIP.md`. Build #168 status is recorded after GitHub Actions. This is not yet multi-tentacle cooperative ship restraint.
+Exact implementation and runtime matrix: `docs/create-kraken/TEST_REPORT_043_CAPTURE_HOLDER_OWNERSHIP.md`.
+
+Build #168: **GitHub Actions SUCCESS**; code commit `233ba3b1f04a96566c24ff155f0fb5693232ebd2`; run [46751481325](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46751481325); artifact ID `15541009693`; ZIP SHA-256 `481b81d4a1eb08a034874edb14418bef2c17b174ef4c5bab8bfe9127dceabf58`; mod JAR SHA-256 `446f2dece2df9cce24eed3d6d752c15275774b650e46f0df550a968e90b3ab8a`; sources JAR SHA-256 `fc3c3b0fc7181acbb7825666f244056bdba9fac4586c5e5f1bd4c87a4842a587`. CI proves compile/package, not Minecraft runtime acceptance.
+
+The artifact was downloaded and inspected. `javap` confirms `isCapturedBy(target, holder)` compares the exact holder reference, candidate discovery excludes targets captured by another holder, and `KrakenMind` uses holder-specific ownership before retaining an assignment. This is capture ownership validation, not shared ship restraint.
 
 
 ## 65. Build #169 — distinguish captured-by-neighbor from genuinely lost prey
@@ -1070,7 +1078,11 @@ Build #168 added exact capture-holder identity. A follow-up audit found that Kra
 
 Added `TentacleBrain.clearTargetBecauseAnotherTentacleCapturedIt()`. It clears the old assignment, navigation, observation memory and any investigation, then returns directly to SEARCHING. KrakenMind uses it only when the current target is captured by a different holder. Genuine occlusion/loss still uses the normal frozen last-known investigation. The exact-holder candidate exclusion and same-holder capture reservation from Build #168 remain unchanged.
 
-Implementation and runtime checklist: `docs/create-kraken/TEST_REPORT_044_EXTERNAL_CAPTURE_ASSIGNMENT_RESET.md`. Build #169 status is recorded after GitHub Actions.
+Implementation and runtime checklist: `docs/create-kraken/TEST_REPORT_044_EXTERNAL_CAPTURE_ASSIGNMENT_RESET.md`.
+
+Build #169: **GitHub Actions SUCCESS**; code commit `4023881d43fdcf08df5859a5a9b98fa4daebd43c`; run [46751999223](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46751999223); artifact ID `15543112935`; ZIP SHA-256 `3c7f79e3dcfdce85ecac409990b75aafd73d8d02f8cb4f26ca9a3d6c176c329e`; mod JAR SHA-256 `2bf5ce5aad332fa1b647334ab7391638af191b4e18bcc9d67fbcf7a75dc91e37`; sources JAR SHA-256 `637cc6bd982503979b20078ed9ecce8afc071a441b2e1a1f6eec46f092935dda`. CI proves compile/package, not Minecraft runtime acceptance.
+
+The artifact was downloaded and inspected. `javap` confirms the external-holder branch calls `clearTargetBecauseAnotherTentacleCapturedIt()`, which clears target identity, observation memory and investigation state before returning the brain to SEARCHING.
 
 
 ## 66. Build #170 — abandon stale detours when the direct route opens
@@ -1079,7 +1091,11 @@ A local navigation audit found that an active waypoint could remain selected eve
 
 While a waypoint is active, the brain now checks the direct block-collision ray first. When clear, it discards the stale waypoint and resumes the ordinary direct route in the same tick. If the route remains blocked, the existing waypoint, stall detection, rejected-waypoint penalty and retry behavior are unchanged. This adds no pathfinding grid or new global planner.
 
-Exact implementation and runtime test matrix: `docs/create-kraken/TEST_REPORT_045_DIRECT_ROUTE_RECOVERY.md`. Build #170 status is recorded after Actions.
+Exact implementation and runtime test matrix: `docs/create-kraken/TEST_REPORT_045_DIRECT_ROUTE_RECOVERY.md`.
+
+Build #170: **GitHub Actions SUCCESS**; code commit `6ff1186b366b62aa2b8a0574eef200d9637b21ff`; run [46752292365](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46752292365); artifact ID `15541919911`; ZIP SHA-256 `3c49cc34745fed7bead61baee0360f971aa02f536d50d52c2419d08f970c7c2a`; mod JAR SHA-256 `17c769f0a13f7218634ccf644fd133f94a67a38aac7385ebba63ec3a599ce914`; sources JAR SHA-256 `b72f97d09442dcad115581dc6888b9ec9139b75cdaff7ca3c7a0ca6a69da507f`. CI proves compile/package, not Minecraft runtime acceptance.
+
+The artifact was downloaded and inspected. `javap` confirms an active waypoint is discarded when the direct tip-to-target path becomes clear, after which the ordinary route branch continues in the same navigation call.
 
 
 ## 67. Build #171 — reset obstacle rejection when navigation context changes
@@ -1088,4 +1104,21 @@ The local route planner stores a temporary penalty for a failed waypoint so it d
 
 `resetNavigation()` now clears both `rejectedWaypoint` and `rejectedWaypointUntil`. The penalty still works during replanning for the same target, but it cannot leak into a new target assignment or a reset capture sequence.
 
-Exact source and runtime matrix: `docs/create-kraken/TEST_REPORT_046_CLEAR_REJECTED_WAYPOINT_ON_RESET.md`. Build #171 CI verification is recorded after Actions.
+Exact source and runtime matrix: `docs/create-kraken/TEST_REPORT_046_CLEAR_REJECTED_WAYPOINT_ON_RESET.md`.
+
+Build #171: **GitHub Actions SUCCESS**; code commit `7aeb22b4526518046ad5a0eddf149fbcf3e1675b`; run [46752530612](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46752530612); artifact ID `15543690964`; ZIP SHA-256 `ca7c0633077b1cff896b9c5f9daeacc544bb6b8874cbcd03a64b5ce3f41b6df1`; mod JAR SHA-256 `7e04ddbe8be93e96122de4cba5dc24885b3929a97705a15e4e9cf141c4e3ffd4`; sources JAR SHA-256 `db178207c66f39988d020db826b58f57e3f5162216621c38cecb15b2d88a879b`. CI proves compile/package, not Minecraft runtime acceptance.
+
+The artifact was downloaded and inspected. `javap` confirms `resetNavigation()` assigns null to `rejectedWaypoint` and zero to `rejectedWaypointUntil`, while the rejection penalty remains available during same-target replanning until a reset or expiry.
+
+
+## 68. Build #167–#171 aggregate artifact verification and presentation boundary
+
+All five builds passed GitHub Actions compile/package. Their workflow artifacts were downloaded, ZIP and mod-JAR hashes were checked, and the targeted bytecode paths were inspected with `javap`. Per-build details are recorded in sections 63–67 and reports 042–046.
+
+This does not replace Minecraft runtime testing. Bytecode cannot prove that the yaw sweep feels organic, that a real obstacle detour looks smooth, that two tendrils behave well in one scene, or that the capture is camera-ready.
+
+### Current model and asset state
+
+The Kraken module currently contains one entity model asset: `assets/create_kraken/models/entity/tentacle.bbmodel`. Direct inspection of the Blockbench JSON shows 42 cube elements, ten segment groups (base through tip), a `tentacle_root` group, an embedded 512×512 texture, and no authored keyframe animation tracks. Visible chain movement comes from the XPBD simulation and procedural motor. The Kraken module currently has no central body model/entity asset and no dedicated Kraken sound assets or `sounds.json`.
+
+The present implementation is an autonomous, physically simulated hunting tentacle, not yet the complete central-bodied Kraken. Presentation-ready approval still requires the in-game runtime pass, the owner's central-body model and mount locators, real transforms shared across simulation/collision/rendering, and dedicated sound assets. Do not describe the central Kraken body or autonomous ship hunting as complete.

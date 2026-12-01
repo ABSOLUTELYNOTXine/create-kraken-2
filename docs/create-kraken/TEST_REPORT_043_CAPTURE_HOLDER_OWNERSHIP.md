@@ -23,3 +23,10 @@ Build #168 must pass GitHub Actions. Runtime matrix:
 
 This fixes capture ownership and duplicate capture attempts; it does not implement cooperative multi-point restraint of one large ship.
 No Minecraft runtime result is claimed.
+
+
+## Build #168 Actions and artifact verification
+
+Build #168: **GitHub Actions SUCCESS**; code commit `233ba3b1f04a96566c24ff155f0fb5693232ebd2`; run [46751481325](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46751481325); artifact ID `15541009693`; ZIP SHA-256 `481b81d4a1eb08a034874edb14418bef2c17b174ef4c5bab8bfe9127dceabf58`; mod JAR SHA-256 `446f2dece2df9cce24eed3d6d752c15275774b650e46f0df550a968e90b3ab8a`; sources JAR SHA-256 `fc3c3b0fc7181acbb7825666f244056bdba9fac4586c5e5f1bd4c87a4842a587`. CI proves compile/package, not Minecraft runtime acceptance.
+
+The ZIP and mod JAR were downloaded and hashed. Bytecode inspection confirms exact holder reference comparison in `isCapturedBy()`, filtering of targets held by another tentacle, and holder-specific retention in KrakenMind.
