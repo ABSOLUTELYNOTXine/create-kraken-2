@@ -115,11 +115,15 @@ public final class TentacleEntity extends Entity {
     }
 
     @Override
-    public Vec3 getPassengerRidingPosition(final Entity passenger) {
+    protected Vec3 getPassengerAttachmentPoint(
+            final Entity passenger,
+            final net.minecraft.world.entity.EntityDimensions dimensions,
+            final float partialTick
+    ) {
         if (passenger instanceof Player && this.isCapturePassengerLocked()) {
-            return this.getCapturePassengerAnchor();
+            return this.getCapturePassengerAnchor().subtract(this.getPosition(partialTick));
         }
-        return super.getPassengerRidingPosition(passenger);
+        return super.getPassengerAttachmentPoint(passenger, dimensions, partialTick);
     }
 
     @Override
