@@ -333,21 +333,38 @@ The mod JAR was downloaded and inspected. Bytecode confirms `updateBaseRotation(
 The per-tentacle phase for the bounded idle yaw sweep must derive from the entity's persisted UUID, not a temporary constructor UUID. The phase is now initialized lazily on the first server search tick and cached. The sector width, period, focus override and capture yaw lock are unchanged. A save/reload test should confirm phase identity and a smooth first scan from the current heading.
 
 
-## 27. Capture ownership across independent tentacles
+## 28. Capture ownership across independent tentacles
 
 A target marked captured is not automatically captured by the current brain's tentacle. The capture manager stores an exact holder reference. `TentacleBrain.findCandidates()` must reject targets held by another holder, and `KrakenMind` must reserve a captured target only when `TentacleCaptureManager.isCapturedBy(target, thisTentacle)` is true. A stale assignment to a target held by a different tentacle is cleared so the appendage can select another visible candidate. A holder keeps its own target reserved during the full capture sequence. This does not grant separate tentacles permission to share a single ordinary entity capture, and it does not implement multi-point ship restraint.
 
 
-## 28. External capture is not a lost-target investigation
+## 29. External capture is not a lost-target investigation
 
 When the current target is captured by a different TentacleEntity, KrakenMind clears that assignment using `clearTargetBecauseAnotherTentacleCapturedIt()`. This releases the stale target, navigation and observation state without creating a last-known-position investigation. The normal 60-tick investigation remains reserved for a target that was genuinely lost after recent observation. The holder continues its own existing capture sequence.
 
 
-## 29. Replan immediately when a direct route becomes clear
+## 30. Replan immediately when a direct route becomes clear
 
 When the tentacle has an active obstacle waypoint, the brain checks the direct tip-to-target block-collision ray. If the obstruction is removed and the direct path becomes clear, it drops the stale waypoint and resumes direct approach in the same tick. When the route remains blocked, the existing waypoint and stall/retry logic are preserved. This is local route recovery, not a global pathfinder.
 
 
-## 30. Reset rejected obstacle preference with navigation context
+## 31. Reset rejected obstacle preference with navigation context
 
 The temporary rejected-waypoint penalty is scoped to the current target/navigation context. `resetNavigation()` now clears both the rejected point and its expiration tick. Same-target replanning still retains the penalty until expiry; target changes and capture-sequence resets no longer inherit stale obstacle preferences.
+
+
+### Builds #167–#171 CI and artifact verification
+
+Build #167: **GitHub Actions SUCCESS**; commit `08e39d403f61f2d281b34e5bfd8c78ba892ccf9a`; run [46751198838](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46751198838); artifact ID `15542932091`; ZIP SHA-256 `ca54495395a4803fc1b5dffb40ccfe7de0c48d4dd82f687c826747f76fe214b5`; mod JAR SHA-256 `27ca1c57f979e87ecb52317fca7d0bb26e13a392a1ce1b9f772805b554d379b1`; sources JAR SHA-256 `68ec08aa45e45804547619e490f0f679dfb8511d4630b79782556c528137c5e5`.
+
+Build #168: **GitHub Actions SUCCESS**; commit `233ba3b1f04a96566c24ff155f0fb5693232ebd2`; run [46751481325](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46751481325); artifact ID `15541009693`; ZIP SHA-256 `481b81d4a1eb08a034874edb14418bef2c17b174ef4c5bab8bfe9127dceabf58`; mod JAR SHA-256 `446f2dece2df9cce24eed3d6d752c15275774b650e46f0df550a968e90b3ab8a`; sources JAR SHA-256 `fc3c3b0fc7181acbb7825666f244056bdba9fac4586c5e5f1bd4c87a4842a587`.
+
+Build #169: **GitHub Actions SUCCESS**; commit `4023881d43fdcf08df5859a5a9b98fa4daebd43c`; run [46751999223](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46751999223); artifact ID `15543112935`; ZIP SHA-256 `3c7f79e3dcfdce85ecac409990b75aafd73d8d02f8cb4f26ca9a3d6c176c329e`; mod JAR SHA-256 `2bf5ce5aad332fa1b647334ab7391638af191b4e18bcc9d67fbcf7a75dc91e37`; sources JAR SHA-256 `637cc6bd982503979b20078ed9ecce8afc071a441b2e1a1f6eec46f092935dda`.
+
+Build #170: **GitHub Actions SUCCESS**; commit `6ff1186b366b62aa2b8a0574eef200d9637b21ff`; run [46752292365](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46752292365); artifact ID `15541919911`; ZIP SHA-256 `3c49cc34745fed7bead61baee0360f971aa02f536d50d52c2419d08f970c7c2a`; mod JAR SHA-256 `17c769f0a13f7218634ccf644fd133f94a67a38aac7385ebba63ec3a599ce914`; sources JAR SHA-256 `b72f97d09442dcad115581dc6888b9ec9139b75cdaff7ca3c7a0ca6a69da507f`.
+
+Build #171: **GitHub Actions SUCCESS**; commit `7aeb22b4526518046ad5a0eddf149fbcf3e1675b`; run [46752530612](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46752530612); artifact ID `15543690964`; ZIP SHA-256 `ca7c0633077b1cff896b9c5f9daeacc544bb6b8874cbcd03a64b5ce3f41b6df1`; mod JAR SHA-256 `7e04ddbe8be93e96122de4cba5dc24885b3929a97705a15e4e9cf141c4e3ffd4`; sources JAR SHA-256 `db178207c66f39988d020db826b58f57e3f5162216621c38cecb15b2d88a879b`.
+
+Each artifact was downloaded and inspected. Build #167 bytecode confirms lazy UUID-derived root search phase. Build #168 confirms exact capture-holder identity is used in candidate discovery and KrakenMind. Build #169 confirms a target held by another appendage is cleared without creating an investigation. Build #170 confirms stale detours are dropped when the direct ray clears. Build #171 confirms rejected waypoint memory is reset with navigation context.
+
+These are compile/package and bytecode checks only. Minecraft movement, capture ownership in multiplayer, save/reload behavior and showcase quality remain pending runtime testing.
