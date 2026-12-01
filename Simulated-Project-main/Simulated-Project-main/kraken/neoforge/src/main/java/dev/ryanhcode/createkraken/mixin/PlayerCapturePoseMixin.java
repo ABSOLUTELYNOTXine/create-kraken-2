@@ -21,8 +21,7 @@ public abstract class PlayerCapturePoseMixin {
             final float headPitch,
             final CallbackInfo ci
     ) {
-        if (player.getVehicle() instanceof TentacleEntity tentacle
-                && tentacle.isCapturePassengerLocked()) {
+        if (player.getVehicle() instanceof TentacleEntity) {
             ((EntityModel<?>) (Object) this).riding = false;
         }
     }
