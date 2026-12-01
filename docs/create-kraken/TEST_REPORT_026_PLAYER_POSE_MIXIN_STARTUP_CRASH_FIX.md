@@ -61,6 +61,8 @@ GitHub Actions Build #139: **SUCCESS**.
 
 The downloaded artifact ZIP was extracted and both JARs inspected. The Mod JAR contains `PlayerCapturePoseMixin.class` and the client Mixin configuration entry. The Sources JAR contains the new `prepareMobModel` TAIL injection; bytecode inspection confirms that the handler writes `EntityModel.riding = false` after checking Player, TentacleEntity vehicle and synchronized capture lock. The previous `@Redirect` targeting `Entity.isPassenger()` is absent.
 
+The same corrected source was rebuilt again after restoration on the active branch. GitHub Actions Build #141: **SUCCESS** on code commit `84db92c0b9b21d21fd7ac1db980adb6cfda4809d`; run [46595310983](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46595310983), artifact ID `15461346877`. The artifact ZIP SHA-256 is `abf418f45834f621e70c7cfa292326e444d051d8ec857a881d64c3efe797c00c`. Its Mod JAR and Sources JAR hashes are identical to Build #139: `1486bd01c8df04503eab205f8a8ea47f59b81ec1f8f29682f9bead127ea5feb3` and `d1548b41e248d3761ad6e4544dc983c0cb30de6b4702c06cf49e1894e9e5e65c`. The downloaded Build #141 archive was independently extracted and checked; the corrected source, client Mixin registration and bytecode assignment to `EntityModel.riding` were confirmed again.
+
 Build #139 verifies compilation, packaging and the exact archive contents. It does **not** prove that Minecraft runtime Mixin application succeeds. The previous Build #138 artifact crashed at client startup, so runtime acceptance still requires a fresh launch with Build #139 and completion of the owner test matrix below.
 
 ## 5. Owner runtime test matrix
