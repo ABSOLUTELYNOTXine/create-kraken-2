@@ -341,3 +341,8 @@ A target marked captured is not automatically captured by the current brain's te
 ## 28. External capture is not a lost-target investigation
 
 When the current target is captured by a different TentacleEntity, KrakenMind clears that assignment using `clearTargetBecauseAnotherTentacleCapturedIt()`. This releases the stale target, navigation and observation state without creating a last-known-position investigation. The normal 60-tick investigation remains reserved for a target that was genuinely lost after recent observation. The holder continues its own existing capture sequence.
+
+
+## 29. Replan immediately when a direct route becomes clear
+
+When the tentacle has an active obstacle waypoint, the brain checks the direct tip-to-target block-collision ray. If the obstruction is removed and the direct path becomes clear, it drops the stale waypoint and resumes direct approach in the same tick. When the route remains blocked, the existing waypoint and stall/retry logic are preserved. This is local route recovery, not a global pathfinder.

@@ -1071,3 +1071,12 @@ Build #168 added exact capture-holder identity. A follow-up audit found that Kra
 Added `TentacleBrain.clearTargetBecauseAnotherTentacleCapturedIt()`. It clears the old assignment, navigation, observation memory and any investigation, then returns directly to SEARCHING. KrakenMind uses it only when the current target is captured by a different holder. Genuine occlusion/loss still uses the normal frozen last-known investigation. The exact-holder candidate exclusion and same-holder capture reservation from Build #168 remain unchanged.
 
 Implementation and runtime checklist: `docs/create-kraken/TEST_REPORT_044_EXTERNAL_CAPTURE_ASSIGNMENT_RESET.md`. Build #169 status is recorded after GitHub Actions.
+
+
+## 66. Build #170 — abandon stale detours when the direct route opens
+
+A local navigation audit found that an active waypoint could remain selected even after a door/block was removed and the tip-to-target direct line became clear. The appendage would complete an unnecessary detour before reacquiring the direct approach.
+
+While a waypoint is active, the brain now checks the direct block-collision ray first. When clear, it discards the stale waypoint and resumes the ordinary direct route in the same tick. If the route remains blocked, the existing waypoint, stall detection, rejected-waypoint penalty and retry behavior are unchanged. This adds no pathfinding grid or new global planner.
+
+Exact implementation and runtime test matrix: `docs/create-kraken/TEST_REPORT_045_DIRECT_ROUTE_RECOVERY.md`. Build #170 status is recorded after Actions.

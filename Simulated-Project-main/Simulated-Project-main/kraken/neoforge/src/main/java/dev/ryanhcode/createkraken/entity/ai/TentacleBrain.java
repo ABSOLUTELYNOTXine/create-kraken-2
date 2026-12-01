@@ -758,6 +758,13 @@ public final class TentacleBrain {
             this.lastProgressTick = Long.MIN_VALUE;
         }
 
+        if (this.navigationWaypoint != null && hasClearPath(tentacle, tipPosition, targetPosition)) {
+            this.navigationWaypoint = null;
+            this.navigationBlocked = false;
+            this.nextBlockedRetryTick = tick;
+            this.lastProgressTick = Long.MIN_VALUE;
+        }
+
         if (this.navigationWaypoint != null) {
             final double arrivalDistance = Math.max(0.12, averageLinkLength * 0.12);
             if (tipPosition.distanceToSqr(this.navigationWaypoint) <= arrivalDistance * arrivalDistance) {
