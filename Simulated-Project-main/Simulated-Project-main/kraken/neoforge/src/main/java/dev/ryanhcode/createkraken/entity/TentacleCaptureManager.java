@@ -13,7 +13,9 @@ import java.util.WeakHashMap;
 
 public final class TentacleCaptureManager {
     private static final double MAX_CAPTURE_MOVE_PER_TICK = 0.65;
+    private static final double MAX_WHIP_MOVE_PER_TICK = 1.0;
     private static final Map<LivingEntity, CaptureData> CAPTURED = new WeakHashMap<>();
+    private static final Map<LivingEntity, Vec3> PENDING_RELEASE_IMPULSES = new WeakHashMap<>();
 
     private TentacleCaptureManager() {
     }
@@ -27,6 +29,7 @@ public final class TentacleCaptureManager {
         if (existing != null && existing.holder().isAlive()) {
             return existing.holder() == holder;
         }
+        PENDING_RELEASE_IMPULSES.remove(target);
         CAPTURED.put(target, new CaptureData(holder, target.position()));
         if (target instanceof Player player) {
             holder.setCapturePassengerAnchor(target.position());
@@ -49,9 +52,22 @@ public final class TentacleCaptureManager {
             final TentacleEntity holder,
             final Vec3 desiredPosition
     ) {
+        setDesiredPosition(target, holder, desiredPosition, MAX_CAPTURE_MOVE_PER_TICK);
+    }
+
+    public static void setDesiredPosition(
+            final LivingEntity target,
+            final TentacleEntity holder,
+            final Vec3 desiredPosition,
+            final double maxMovementPerTick
+    ) {
         final CaptureData data = getCaptureData(target);
         if (data != null && data.holder() == holder && desiredPosition != null) {
             data.desiredPosition = desiredPosition;
+            data.maxMovementPerTick = Math.max(
+                    MAX_CAPTURE_MOVE_PER_TICK,
+                    Math.min(MAX_WHIP_MOVE_PER_TICK, maxMovementPerTick)
+            );
             if (target instanceof Player) {
                 holder.setCapturePassengerAnchor(desiredPosition);
             }
@@ -67,7 +83,7 @@ public final class TentacleCaptureManager {
             return Vec3.ZERO;
         }
         data.lastMovementTick = target.tickCount;
-        return clampLength(data.desiredPosition.subtract(target.position()), MAX_CAPTURE_MOVE_PER_TICK);
+        return clampLength(data.desiredPosition.subtract(target.position()), data.maxMovementPerTick);
     }
 
     public static boolean isCaptured(final LivingEntity target) {
@@ -115,12 +131,24 @@ public final class TentacleCaptureManager {
             player.stopRiding();
         }
         if (target.isAlive() && !target.isRemoved()) {
-            target.setDeltaMovement(velocity);
-            target.hurtMarked = true;
-            target.hasImpulse = true;
-            if (target instanceof ServerPlayer serverPlayer) {
-                serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
-            }
+            PENDING_RELEASE_IMPULSES.put(target, velocity);
+        }
+    }
+
+    public static void applyPendingReleaseImpulse(final LivingEntity target) {
+        if (target == null || target.isRemoved() || !target.isAlive()) {
+            return;
+        }
+        final Vec3 velocity = PENDING_RELEASE_IMPULSES.remove(target);
+        if (velocity == null) {
+            return;
+        }
+
+        target.setDeltaMovement(velocity);
+        target.hurtMarked = true;
+        target.hasImpulse = true;
+        if (target instanceof ServerPlayer serverPlayer) {
+            serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
         }
     }
 
@@ -135,6 +163,7 @@ public final class TentacleCaptureManager {
             if (entry.getValue().holder() == holder) {
                 final LivingEntity target = entry.getKey();
                 iterator.remove();
+                PENDING_RELEASE_IMPULSES.remove(target);
                 if (target instanceof Player player && player.getVehicle() == holder) {
                     player.stopRiding();
                 }
@@ -169,6 +198,7 @@ public final class TentacleCaptureManager {
     private static final class CaptureData {
         private final TentacleEntity holder;
         private Vec3 desiredPosition;
+        private double maxMovementPerTick = MAX_CAPTURE_MOVE_PER_TICK;
         private int lastMovementTick = Integer.MIN_VALUE;
 
         private CaptureData(final TentacleEntity holder, final Vec3 initialPosition) {

@@ -75,6 +75,9 @@ public final class SegmentCollisionRig {
         for (final float partialTick : new float[]{0.0F, 1.0F}) {
             for (final WorldHitbox hitbox : this.transform(entity, partialTick)) {
                 final AABB partBounds = hitbox.bounds();
+                if (!isFinite(partBounds)) {
+                    continue;
+                }
                 if (bounds == null) {
                     bounds = partBounds;
                 } else {
@@ -91,12 +94,18 @@ public final class SegmentCollisionRig {
         }
 
         if (bounds == null) {
-            return entity.getBoundingBox();
+            return entity.getBoundingBox().inflate(entity.simulation().maximumReach() + 0.75);
         }
 
         final double yawDelta = Math.toRadians(Math.abs(Mth.wrapDegrees(entity.getYRot() - entity.yRotO)));
         final double rotationMargin = entity.simulation().maximumReach() * Math.sin(yawDelta);
-        return bounds.inflate(0.30 + rotationMargin);
+        return bounds.inflate(0.75 + rotationMargin);
+    }
+
+    private static boolean isFinite(final AABB bounds) {
+        return Double.isFinite(bounds.minX) && Double.isFinite(bounds.minY)
+                && Double.isFinite(bounds.minZ) && Double.isFinite(bounds.maxX)
+                && Double.isFinite(bounds.maxY) && Double.isFinite(bounds.maxZ);
     }
 
     public List<WorldHitbox> transform(final TentacleEntity entity, final float partialTick) {

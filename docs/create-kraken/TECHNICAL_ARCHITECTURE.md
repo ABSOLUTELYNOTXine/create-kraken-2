@@ -948,3 +948,16 @@ Visible target sensing runs every game tick. observeTarget ignores a duplicate s
 
 
 Build #155 compile/package and downloaded artifact/bytecode inspection passed. GitHub Actions Build #155: **SUCCESS** on code commit `795a5d9ca4783bf6bb7a5444974872281d6be610`; run [46715745302](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46715745302), artifact ID `15524860255`. Artifact ZIP SHA-256: `6fc8165611e22fa992a6e4bc2339808e5c07780057e294828acb89d7a9004575`; Mod JAR SHA-256: `0d0fc1a8d4114c6e31e8c72bec966e36013109c79cca626e3c6f624b0675a1b6`; Sources JAR SHA-256: `548909f1560b47d7b05271772554f275fd79146193a24a0001a14aaa34e44642`. The downloaded ZIP, Sources JAR and compiled bytecode were inspected. The artifact contains the model-pose-derived segment 9/8 midpoint hand-off, one-tick sensing, the tick-8 release and the continued-opening recovery progress. This verifies compilation, packaging and artifact contents only; owner runtime approval is pending. Player and Mob runtime behavior remains pending owner testing.
+
+
+## 47. Build #156 — target-body approach, whip authority and render-bound stability
+
+Target sensing and approach use an inset point at 40% of the target bounding-box height, clamped inside its X/Z footprint. The terminal contact transition still requires intersection with the existing segment 7–9 model OBBs; this avoids hiding a reach/steering defect behind an oversized collision radius.
+
+During WINDUP and THROWING, the brain supplies a moving world-space tip goal derived from the saved tip position and the target's outward throw direction. The pullback is three average model-derived link lengths, and forward follow-through extends 1.5 blocks past the grip. TentacleSimulation raises the per-substep node velocity cap only for active pursuit and whip steering; the original idle constants and ordinary low-speed cap are unchanged.
+
+Capture movement retains its 0.65-block/tick limit outside the whip. During WINDUP/THROWING it may move at up to 1.0 block/tick. On release, the manager queues velocity and applies it at the target's own tick tail: ServerPlayerCaptureMixin handles ServerPlayer and MobCaptureMixin handles ordinary Mob targets. This is intentionally after the Mob's own AI step. A hand-off settle timeout also uses the outward/upward release impulse, not a zero-vector release.
+
+Client sync validates all 11 positions before accepting a snapshot. Culling bounds ignore non-finite OBB AABBs and use a 0.75-block safety margin plus the existing yaw interpolation envelope. The model renderer is not forced visible through walls; ordinary frustum culling remains enabled.
+
+Build/runtime verification and remaining limits: `TEST_REPORT_033_BODY_AIM_DEFERRED_THROW_WHIP_AND_RENDER_CULLING.md`.

@@ -903,3 +903,18 @@ This pass does not alter the Build #154 dismount callback or direct ServerPlayer
 ## Build #155 verification — procedural hand-off and synchronized whip release
 
 GitHub Actions Build #155: **SUCCESS** on code commit `795a5d9ca4783bf6bb7a5444974872281d6be610`; run [46715745302](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46715745302), artifact ID `15524860255`. Artifact ZIP SHA-256: `6fc8165611e22fa992a6e4bc2339808e5c07780057e294828acb89d7a9004575`; Mod JAR SHA-256: `0d0fc1a8d4114c6e31e8c72bec966e36013109c79cca626e3c6f624b0675a1b6`; Sources JAR SHA-256: `548909f1560b47d7b05271772554f275fd79146193a24a0001a14aaa34e44642`. The downloaded ZIP, Sources JAR and compiled bytecode were inspected. The artifact contains the model-pose-derived segment 9/8 midpoint hand-off, one-tick sensing, the tick-8 release and the continued-opening recovery progress. This verifies compilation, packaging and artifact contents only; owner runtime approval is pending.
+
+
+## 49. Build #156 — body-height acquisition, active tip wind-up and reliable release
+
+Owner runtime review of Build #155 identified four remaining areas: the approach point still stops short of the target's body, the throw impulse is intermittently lost, the wind-up moves the target much farther than the tentacle tip, and the model occasionally vanishes for a few ticks.
+
+The Build #156 pass changes these paths:
+
+- Target acquisition now aims at an inset point inside the lower torso/body volume: 40% of the target AABB height above its feet, with X/Z inset from the nearest horizontal side. The contact trigger remains based on the real terminal-segment OBBs; it is not replaced by a large proximity radius.
+- The wind-up is measured from the average model-derived link length and now draws the tip itself back by three average links (about six blocks at the current large scale). During the forward stroke the tip follows through 1.5 blocks beyond the grip point. The captured target and wrap goal keep their synchronized backward/forward movement.
+- Target movement during wind-up/throw can reach 1.0 block per target tick, while normal capture movement remains capped at 0.65. The chain's node-speed limit increases only during target pursuit and the explicit whip; the approved idle wave and its damping remain unchanged.
+- Release velocity is queued until the end of the target's own tick. A Mob's AI/movement therefore cannot overwrite the throw vector later in that same tick. ServerPlayer receives the direct motion packet after the queued velocity is applied at its tick tail. A failed segment hand-off uses the same outward/upward release impulse instead of silently releasing with zero velocity.
+- Client sync rejects a chain snapshot containing non-finite node coordinates. Renderer culling ignores non-finite OBB bounds and uses a wider temporal margin so one transient invalid part cannot poison the whole frustum bound.
+
+Exact implementation and owner matrix: `docs/create-kraken/TEST_REPORT_033_BODY_AIM_DEFERRED_THROW_WHIP_AND_RENDER_CULLING.md`. Build/runtime verification is recorded there; compile/package success must not be treated as in-game acceptance.

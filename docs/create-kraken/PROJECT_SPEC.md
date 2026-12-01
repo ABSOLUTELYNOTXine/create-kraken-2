@@ -408,3 +408,14 @@ The wind-up translates both the target and the physical wrap goal backward from 
 
 
 Build #155 compile/package and downloaded artifact inspection passed. GitHub Actions Build #155: **SUCCESS** on code commit `795a5d9ca4783bf6bb7a5444974872281d6be610`; run [46715745302](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46715745302), artifact ID `15524860255`. Artifact ZIP SHA-256: `6fc8165611e22fa992a6e4bc2339808e5c07780057e294828acb89d7a9004575`; Mod JAR SHA-256: `0d0fc1a8d4114c6e31e8c72bec966e36013109c79cca626e3c6f624b0675a1b6`; Sources JAR SHA-256: `548909f1560b47d7b05271772554f275fd79146193a24a0001a14aaa34e44642`. The downloaded ZIP, Sources JAR and compiled bytecode were inspected. The artifact contains the model-pose-derived segment 9/8 midpoint hand-off, one-tick sensing, the tick-8 release and the continued-opening recovery progress. This verifies compilation, packaging and artifact contents only; owner runtime approval is pending. Owner runtime acceptance remains pending.
+
+
+## 32. Build #156 — body aim, tip-driven whip and end-of-tick release
+
+The approach goal is now an inset lower-torso point inside the target AABB (40% of its height above the feet), not the outer side surface. The terminal-segment OBB contact test remains authoritative.
+
+The wind-up now drives the actual distal tip backward by three average model-derived link lengths, then forward through the grip point and 1.5 blocks beyond it. The target and triangle continue to follow the same phase offsets. Pursuit/whip node speed increases are state-dependent; the owner-approved idle profile is intentionally preserved.
+
+Release velocity is deferred until the target's own tick tail, with dedicated Player and Mob hooks, so Mob AI cannot overwrite it after release. The bounded hand-off timeout now releases with the normal outward/upward impulse rather than zero velocity. Client sync validation and wider finite OBB culling bounds address transient model disappearance.
+
+See `TEST_REPORT_033_BODY_AIM_DEFERRED_THROW_WHIP_AND_RENDER_CULLING.md`. Build #156 compile/package status and owner runtime acceptance are recorded separately.

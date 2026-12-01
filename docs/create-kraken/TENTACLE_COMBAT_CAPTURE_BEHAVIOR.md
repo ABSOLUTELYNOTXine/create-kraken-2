@@ -243,3 +243,16 @@ WINDUP now moves both the target and the simulation's wrap bounds backward from 
 Target sensing samples the visible target every game tick. Duplicate observations in one tick no longer blend a zero displacement back into the velocity estimate. The estimate also uses the LivingEntity's reported movement, has a higher bounded speed, and applies a short visible-target lead. Occluded-target memory remains capped at three ticks of prediction and 35 ticks of retention; this is not wall-hacking.
 
 Build #155 compile/package and artifact inspection: **SUCCESS**. GitHub Actions Build #155: **SUCCESS** on code commit `795a5d9ca4783bf6bb7a5444974872281d6be610`; run [46715745302](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46715745302), artifact ID `15524860255`. Artifact ZIP SHA-256: `6fc8165611e22fa992a6e4bc2339808e5c07780057e294828acb89d7a9004575`; Mod JAR SHA-256: `0d0fc1a8d4114c6e31e8c72bec966e36013109c79cca626e3c6f624b0675a1b6`; Sources JAR SHA-256: `548909f1560b47d7b05271772554f275fd79146193a24a0001a14aaa34e44642`. The downloaded ZIP, Sources JAR and compiled bytecode were inspected. The artifact contains the model-pose-derived segment 9/8 midpoint hand-off, one-tick sensing, the tick-8 release and the continued-opening recovery progress. This verifies compilation, packaging and artifact contents only; owner runtime approval is pending. Owner runtime testing remains required. The segment-7 dismount anchor, Build #154 direct ServerPlayer motion packet, world-block collision and other-tentacle collision remain unchanged.
+
+
+## 23. Build #156 — torso acquisition and tip-driven throw wind-up
+
+Approach sensing now aims at an inset point inside the lower torso/body volume: 40% of the target AABB height from its feet, with the horizontal point moved inside the X/Z bounds. The capture transition still comes from real terminal OBB contact.
+
+The throw preparation is now a motion of the appendage itself. The tip moves backward relative to its saved position by three average model-derived link lengths, while the wrap and captured target follow the same backward offset. The tip then accelerates forward and follows through 1.5 blocks beyond the grip while the triangle opens. Normal target movement remains capped at 0.65 blocks/tick; wind-up and throw use a 1.0-block/tick cap. Chain node velocity limits are raised only during target pursuit and whip states, not during the owner-approved idle motion.
+
+Release impulses are applied at the target's own tick tail after Mob AI has completed. ServerPlayer motion is synchronized after that application. The bounded wrap-handoff timeout now releases with the outward/upward impulse rather than a zero-velocity drop.
+
+Transient renderer disappearance is mitigated by rejecting non-finite client chain snapshots, filtering invalid OBB bounds from culling, and increasing the culling safety margin. This does not disable frustum culling or permit rendering through walls.
+
+See `TEST_REPORT_033_BODY_AIM_DEFERRED_THROW_WHIP_AND_RENDER_CULLING.md`.

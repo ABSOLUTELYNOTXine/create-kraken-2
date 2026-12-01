@@ -17,5 +17,6 @@ public abstract class ServerPlayerCaptureMixin {
         if (player.isAlive() && !player.isPassenger() && TentacleCaptureManager.isCaptured(player)) {
             player.move(MoverType.PLAYER, Vec3.ZERO);
         }
+        TentacleCaptureManager.applyPendingReleaseImpulse(player);
     }
 }

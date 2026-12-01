@@ -169,7 +169,12 @@ public final class TentacleSimulation {
         for (int i = 1; i <= SEGMENT_COUNT; i++) {
             final Vec3 current = this.positions[i];
             Vec3 velocity = current.subtract(this.previousPositions[i]);
-            velocity = clampLength(velocity, this.restLengths[i - 1] * MAX_NODE_STEP_SPEED_FACTOR);
+            final double movementSpeedFactor = steeringStrength >= 0.5
+                    ? 0.18
+                    : steeringStrength >= 0.1
+                    ? 0.11
+                    : MAX_NODE_STEP_SPEED_FACTOR;
+            velocity = clampLength(velocity, this.restLengths[i - 1] * movementSpeedFactor);
             this.previousPositions[i] = current;
 
             final Vec3 worldPosition = entity.position().add(rotate(current, worldRotation));
@@ -427,15 +432,25 @@ public final class TentacleSimulation {
             return;
         }
 
+        final Vec3[] synchronizedPositions = new Vec3[SEGMENT_COUNT + 1];
         for (int i = 0; i <= SEGMENT_COUNT; i++) {
             final Vec3 synchronizedPosition = new Vec3(
                     tag.getFloat("X" + i),
                     tag.getFloat("Y" + i),
                     tag.getFloat("Z" + i)
             );
+            if (!Double.isFinite(synchronizedPosition.x)
+                    || !Double.isFinite(synchronizedPosition.y)
+                    || !Double.isFinite(synchronizedPosition.z)) {
+                return;
+            }
+            synchronizedPositions[i] = synchronizedPosition;
+        }
+
+        for (int i = 0; i <= SEGMENT_COUNT; i++) {
             this.renderPreviousPositions[i] = this.positions[i];
-            this.positions[i] = synchronizedPosition;
-            this.previousPositions[i] = synchronizedPosition;
+            this.positions[i] = synchronizedPositions[i];
+            this.previousPositions[i] = synchronizedPositions[i];
         }
 
         this.pinBase();
