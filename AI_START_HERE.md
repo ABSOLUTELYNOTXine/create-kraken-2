@@ -990,3 +990,10 @@ In-tree Aeronautics propulsion bearings implement Sable's propeller actor interf
 The current brain and capture manager are still LivingEntity-only. A ship requires its own target contract built around sublevel identity, local hull geometry, physical pose, motion, actual contact points and distributed force/torque. Do not pass a ServerSubLevel into entity capture code or freeze the vessel's physics.
 
 The exact ship-classifier scoring policy and numeric thresholds in PROJECT_SPEC.md section 5 are still unapproved. First gather raw observation features for actual vessels and negative examples, then calibrate the classifier. See docs/create-kraken/SHIP_PERCEPTION_RESEARCH.md for source evidence, feature groups, staged implementation, false-positive cases and runtime/performance gates.
+
+
+## 57. Build #163 — physical sublevel observation telemetry
+
+The existing once-per-second Sable diagnostic tick now samples unique live `ServerSubLevel` candidates inside the tracked tentacles' physical reach. The probe logs world/local dimensions, plot bounds volume, mass and center of mass, linear/angular velocity, active Aeronautics propeller actors with raw thrust/airflow, and active hot-air balloon count/capacity/height. Candidates are deduplicated across all tracked tendrils in the level.
+
+This is telemetry only. It does not declare every SubLevel to be a ship, select a ship target, steer toward it, or change vessel physics. The feature fields are raw observations; the later classifier still needs real positive and negative in-game examples plus approved thresholds. It runs once per server second, outside the XPBD solver substeps. Implementation and runtime checklist: docs/create-kraken/TEST_REPORT_039_PHYSICAL_SUBLEVEL_OBSERVATION_TELEMETRY.md.

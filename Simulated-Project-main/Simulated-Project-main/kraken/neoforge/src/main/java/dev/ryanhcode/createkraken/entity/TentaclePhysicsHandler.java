@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import dev.ryanhcode.createkraken.entity.ai.KrakenMind;
+import dev.ryanhcode.createkraken.entity.ai.ShipObservationProbe;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.createmod.catnip.data.WorldAttached;
 import net.minecraft.world.level.Level;
@@ -56,6 +57,7 @@ public final class TentaclePhysicsHandler {
                     tentacles.size(),
                     timeStep
             );
+            ShipObservationProbe.logNearbyCandidates(physicsSystem, tentacles);
         }
 
         for (final TentacleEntity tentacle : tentacles) {

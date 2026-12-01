@@ -143,3 +143,10 @@ A future shared Kraken task board should allow several appendages to work on the
 ## Current conclusion
 
 The project already has physical contact with Sable ships, and Aeronautics exposes meaningful propulsion/lift evidence. The missing piece is not another arbitrary `if (subLevel != null)` condition. It is a measured vessel observation model, a calibrated classifier, a separate moving-ship target contract, and a cooperative physical restraint controller. This document deliberately stops before inventing the ship classifier's numerical policy.
+
+
+## Build #163 — first diagnostic observation snapshot
+
+The repository now contains a rate-limited `ShipObservationProbe` that logs a raw feature snapshot for each unique nearby live ServerSubLevel once per server second. It records physical bounds, local plot dimensions, plot-cell volume, mass and center of mass, linear/angular velocity, active Aeronautics propeller actor count, raw thrust/airflow, and active hot-air balloon count/capacity/height.
+
+This does not classify, rank or acquire vessels. In particular, plot bounding-cell volume is not a true occupied-volume measurement, and the world AABB can overstate dimensions for rotated hulls. Hull connectivity/occupancy and waterline sampling remain unimplemented. The probe exists to compare real ships against false-positive machinery/platforms before selecting numerical classification thresholds. Exact build/runtime checklist: `TEST_REPORT_039_PHYSICAL_SUBLEVEL_OBSERVATION_TELEMETRY.md`.
