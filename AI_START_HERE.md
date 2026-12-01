@@ -921,3 +921,14 @@ Exact implementation and owner matrix: `docs/create-kraken/TEST_REPORT_033_BODY_
 
 
 Build #157 GitHub Actions compile/package verification: **SUCCESS** on code commit `b5fe76ffe5fd3ae67d8bccbf1a2be04da7a47bc8`; run [46727602533](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46727602533), artifact ID `15532560360`. Artifact ZIP SHA-256: `4922e907614b5e48dd3c1398345853671c83f0eaf75b259373208150101c3911`; Mod JAR SHA-256: `03dba63552aef98664e100f7f9dcdf05ac5439643ddb9b43323b7c0d9d416317`; Sources JAR SHA-256: `c86f1c841312c14074b3ed494c80c72a3c65c08d22e77a62658f4b0f5391f167`. The downloaded artifact was extracted and inspected. The JAR contains the new `MobCaptureMixin` and registers it in `create_kraken.mixins.json`; `javap` confirms the deferred impulse helper, body-aim/whip methods and finite sync/culling code are compiled. This establishes compile/package and artifact contents only. Player/Mob runtime behavior and Mixin application remain pending owner testing.
+
+
+## 50. Build #158 — expanded hunt perception and tip-first capture
+
+The hunting layer now checks line of sight from four actual distal-chain points (tip and segment midpoints 9, 8 and 7) to the target's inset lower-torso bounds. Acquisition still requires an unobstructed block-collision ray. When the target becomes fully occluded, the brain uses only its recorded last observation and bounded prediction; target assignment seeds that first observation from the already-visible candidate so an immediate occlusion does not erase the memory.
+
+The no-target sweep now has a larger, multi-frequency three-dimensional goal (0.55 average links in X, 0.18 in Y, 0.42 in Z), stronger but still lower-than-pursuit steering (0.022 versus 0.16), and a 0.22-degree-per-tick root yaw sweep. Existing XPBD physics, idle muscle and damping remain unchanged.
+
+Capture begins only on OBB contact with the actual tip link (segment index 9); segments 8 and 7 then close the terminal triangle. The readable hold phase is extended to 36–56 ticks (1.8–2.8 seconds). This does not add a central Kraken body, shared multi-tentacle role allocation, ship recognition, sounds, slam or severing.
+
+Exact source changes and owner runtime checklist: docs/create-kraken/TEST_REPORT_034_HUNTING_PERCEPTION_AND_TIP_FIRST_CONTACT.md. Build #158 CI status is recorded below after GitHub Actions completes. Minecraft runtime behavior remains unverified until owner testing.

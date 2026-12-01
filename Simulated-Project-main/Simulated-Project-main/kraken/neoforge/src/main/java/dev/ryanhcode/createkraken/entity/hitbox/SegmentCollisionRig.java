@@ -421,6 +421,20 @@ public final class SegmentCollisionRig {
         }
     }
 
+    public boolean touchesTipSegment(final TentacleEntity entity, final AABB targetBounds) {
+        final AABB contactBounds = targetBounds.inflate(0.035);
+        for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
+            if (hitbox.segmentIndex() != TentacleSimulation.SEGMENT_COUNT - 1
+                    || !hitbox.bounds().intersects(contactBounds)) {
+                continue;
+            }
+            if (hitbox.intersects(contactBounds)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean touchesTerminalSegments(final TentacleEntity entity, final AABB targetBounds) {
         final AABB contactBounds = targetBounds.inflate(0.035);
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {

@@ -33,7 +33,7 @@ public final class TentacleEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> RELEASED_PLAYER_COLLISION_GRACE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final int RELEASE_COLLISION_GRACE_TICKS = 12;
-    private static final float SEARCH_BASE_TURN_SPEED = 0.12F;
+    private static final float SEARCH_BASE_TURN_SPEED = 0.22F;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final TentacleSimulation simulation;
