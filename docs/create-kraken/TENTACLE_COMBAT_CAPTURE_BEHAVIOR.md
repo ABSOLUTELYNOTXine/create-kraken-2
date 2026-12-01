@@ -206,3 +206,6 @@ Build #150 compiles and packages successfully, but runtime acceptance remains pe
 ## 18. Player pose injection runtime contract
 
 The Player-only pose branch is attached to `PlayerModel.setupAnim`, whose runtime descriptor expects a `LivingEntity` first parameter. The Mixin handler must therefore accept `LivingEntity`, then test `instanceof Player` and the `TentacleEntity` vehicle before clearing `EntityModel.riding`. A handler that accepts `Player` is rejected during client model-layer/resource reload and prevents startup from completing. This signature correction does not alter capture or passenger behavior; see `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.
+
+
+Build #151 compiled and packaged the corrected handler successfully; the bytecode descriptor matches the runtime's `LivingEntity` expectation. This does not validate Player capture at runtime. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.

@@ -908,3 +908,6 @@ The target selection/visibility/pathfinding layers were not reworked in Build #1
 ## 42. PlayerModel.setupAnim Mixin descriptor
 
 A Mixin targeting `PlayerModel.setupAnim` must declare the target method's runtime first-argument descriptor as `LivingEntity`, even though the handler only applies its behavior to a `Player`. Narrow inside the handler with `instanceof Player`. Declaring the handler parameter as `Player` causes a runtime `InvalidInjectionException` because the target descriptor is `(LivingEntity;FFFFF)V`. This is a runtime contract that the standard compile/package task does not establish. Keep the HEAD injection and direct-name `remap = false` convention used by this project. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.
+
+
+Build #151 passed compilation and packaging on code commit `365a1e4644b120fd456e443d1c8cdd7f389c6804`; Actions run [46660524612](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46660524612), artifact ID `15494666643`. The downloaded Sources JAR and compiled handler descriptor were inspected. Minecraft runtime application still requires an owner launch. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.

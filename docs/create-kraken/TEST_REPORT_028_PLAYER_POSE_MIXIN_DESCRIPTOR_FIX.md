@@ -64,7 +64,7 @@ No changes are made to:
 
 ## 5. Build verification
 
-Build verification: **pending**. The next GitHub Actions artifact must be checked for the corrected `LivingEntity` handler descriptor. A successful CI run proves compilation and packaging, not that Minecraft applied the Mixin or completed resource reload.
+Build verification: **SUCCESS**. GitHub Actions Build #151: **SUCCESS** on code commit `365a1e4644b120fd456e443d1c8cdd7f389c6804`; run [46660524612](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46660524612), artifact ID `15494666643`. Artifact ZIP SHA-256: `8f732567be7aa6c80a89174e58bb1d6f98ffd1996045323b0350d8aa062435ac`; Mod JAR SHA-256: `22d10dab42f408af8db47e6eabf0987866f49209ae62f552cb230e37dc32e75a`; Sources JAR SHA-256: `5454421cd09f6664fcff61ad4c4c117f1b56d4c4970b4aa0144070dc054d9b06`. The downloaded artifact was extracted and inspected. The Sources JAR contains the `LivingEntity` handler argument; `javap` confirms the compiled method descriptor is `(LivingEntity;FFFFF;CallbackInfo)V`, matching the expected runtime target descriptor from the owner's log. The client Mixin entry remains registered. This confirms build/package and bytecode contents only; Minecraft runtime launch and owner acceptance remain pending.
 
 ## 6. Owner runtime test matrix
 
