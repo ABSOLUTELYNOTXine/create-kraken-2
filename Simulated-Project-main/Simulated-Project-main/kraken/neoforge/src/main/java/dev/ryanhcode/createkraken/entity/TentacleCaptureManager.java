@@ -90,6 +90,11 @@ public final class TentacleCaptureManager {
         return getCaptureData(target) != null;
     }
 
+    public static boolean isCapturedBy(final LivingEntity target, final TentacleEntity holder) {
+        final CaptureData data = getCaptureData(target);
+        return data != null && data.holder() == holder;
+    }
+
     public static boolean shouldSkipTentaclePlayerCollision(
             final Player player,
             final TentacleEntity tentacle

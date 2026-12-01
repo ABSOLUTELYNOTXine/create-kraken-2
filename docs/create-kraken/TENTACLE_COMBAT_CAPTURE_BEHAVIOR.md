@@ -331,3 +331,8 @@ The mod JAR was downloaded and inspected. Bytecode confirms `updateBaseRotation(
 ## 27. Restore-safe root search phase
 
 The per-tentacle phase for the bounded idle yaw sweep must derive from the entity's persisted UUID, not a temporary constructor UUID. The phase is now initialized lazily on the first server search tick and cached. The sector width, period, focus override and capture yaw lock are unchanged. A save/reload test should confirm phase identity and a smooth first scan from the current heading.
+
+
+## 27. Capture ownership across independent tentacles
+
+A target marked captured is not automatically captured by the current brain's tentacle. The capture manager stores an exact holder reference. `TentacleBrain.findCandidates()` must reject targets held by another holder, and `KrakenMind` must reserve a captured target only when `TentacleCaptureManager.isCapturedBy(target, thisTentacle)` is true. A stale assignment to a target held by a different tentacle is cleared so the appendage can select another visible candidate. A holder keeps its own target reserved during the full capture sequence. This does not grant separate tentacles permission to share a single ordinary entity capture, and it does not implement multi-point ship restraint.

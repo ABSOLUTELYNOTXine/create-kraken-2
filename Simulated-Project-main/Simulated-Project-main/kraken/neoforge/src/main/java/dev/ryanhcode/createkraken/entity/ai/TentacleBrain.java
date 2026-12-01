@@ -103,7 +103,8 @@ public final class TentacleBrain {
         )) {
             if (living.isRemoved() || living.level() != level
                     || living instanceof Player player && player.isSpectator()
-                    || TentacleCaptureManager.isCaptured(living) && living != this.target) {
+                    || TentacleCaptureManager.isCaptured(living)
+                    && !TentacleCaptureManager.isCapturedBy(living, tentacle)) {
                 continue;
             }
 

@@ -1053,3 +1053,12 @@ The Build #165 idle root scan uses a UUID-derived phase so separate appendages d
 The phase is now initialized lazily on the first server search tick, when the entity's UUID is already restored, and cached for the instance lifetime. The ±48-degree sector, 180-tick cycle, focus override and capture yaw lock are unchanged.
 
 Exact source and save/reload runtime checklist: `docs/create-kraken/TEST_REPORT_042_RESTORED_UUID_SEARCH_PHASE.md`. Build #167 Actions status is recorded after CI.
+
+
+## 64. Build #168 — holder-specific capture ownership
+
+A final multi-appendage audit found that the capture manager stored the exact holder entity but exposed only a generic `isCaptured(target)` query to the AI. Separate standalone tentacles have separate owner UUIDs and separate KrakenMind groups. Therefore, if one appendage captured a target, another appendage that already had the same target assigned could mistake the generic captured flag for its own capture and repeatedly try to start a capture that must fail.
+
+`TentacleCaptureManager.isCapturedBy(target, holder)` now checks exact holder identity. Candidate discovery rejects a target held by a different appendage, while retaining one held by itself. KrakenMind preserves an active capture only for the exact holder and clears a stale assignment when another tentacle owns it. The unassigned tentacle can then select a different eligible target. The actual capture movement, player passenger path, hand-off, hold timing and throw logic are unchanged.
+
+Exact implementation and runtime matrix: `docs/create-kraken/TEST_REPORT_043_CAPTURE_HOLDER_OWNERSHIP.md`. Build #168 status is recorded after GitHub Actions. This is not yet multi-tentacle cooperative ship restraint.

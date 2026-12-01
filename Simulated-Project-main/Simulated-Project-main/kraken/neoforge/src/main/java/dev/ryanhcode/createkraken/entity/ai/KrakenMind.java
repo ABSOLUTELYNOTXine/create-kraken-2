@@ -79,9 +79,15 @@ public final class KrakenMind {
                 continue;
             }
 
-            if (TentacleCaptureManager.isCaptured(brain.target())) {
+            if (TentacleCaptureManager.isCapturedBy(brain.target(), tentacle)) {
                 reservedTargets.add(currentTargetId);
                 assignedTentacles.add(tentacle);
+                continue;
+            }
+            if (TentacleCaptureManager.isCaptured(brain.target())) {
+                if (brain.assignTarget(null)) {
+                    this.logAssignment(tentacle, null, gameTime);
+                }
                 continue;
             }
 
