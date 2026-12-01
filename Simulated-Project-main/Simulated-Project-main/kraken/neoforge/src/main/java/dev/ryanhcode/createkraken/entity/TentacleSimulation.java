@@ -508,6 +508,19 @@ public final class TentacleSimulation {
         );
     }
 
+    public Vec3 getSegmentMidpointWorldPosition(
+            final TentacleEntity entity,
+            final int segmentIndex
+    ) {
+        final int safeIndex = Mth.clamp(segmentIndex, 0, SEGMENT_COUNT - 1);
+        final Vec3 localMidpoint = this.getNode(safeIndex, 1.0F)
+                .add(this.getNode(safeIndex + 1, 1.0F))
+                .scale(0.5);
+        final Quaternionf worldRotation = new Quaternionf()
+                .rotationY((float) Math.toRadians(-entity.getYRot()));
+        return entity.position().add(rotate(localMidpoint, worldRotation));
+    }
+
     public Vec3 getRestDirection(final int segmentIndex) {
         final int safeIndex = Mth.clamp(segmentIndex, 0, SEGMENT_COUNT - 1);
         return this.restNodes[safeIndex + 1].subtract(this.restNodes[safeIndex]);

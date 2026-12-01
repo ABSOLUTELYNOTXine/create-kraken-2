@@ -852,7 +852,7 @@ During capture, the original captured-entity collision bypass remains. After rel
 
 The base uses a damped angular-velocity controller: target-facing speed is capped at 1.2 degrees per tick, idle sweep is 0.12 degrees per tick, and angular velocity eases with response 0.14. The entity tracking update interval is one tick so the slow yaw updates are not delivered in three-tick jumps. The 42-OBB culling envelope is cached once per client tick rather than rebuilding 84 transformed OBBs every time the renderer asks for a frustum bound.
 
-See `docs/create-kraken/TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`. Build #117 is compile/package-verified; owner Build #154 CI compile/package and artifact bytecode inspection passed; runtime approval remains pending.
+See `docs/create-kraken/TEST_REPORT_023_TARGET_CONTACT_LIFT_AND_MOTION_STABILITY.md`. Build #117 is compile/package-verified; owner Build #154 CI compile/package and artifact bytecode inspection passed; the owner later confirmed the Player release anchor and throw work in-game.
 
 
 ### Build #117 compile/package verification
@@ -936,3 +936,12 @@ Minecraft 1.21.1 invokes the vehicle's dismount-location callback after `LivingE
 The root Entity AABB stays at its registered dimensions and remains a broad-phase/indexing envelope. It is not the tentacle's physical collider: the root entity is `noPhysics`, non-pushable and not ordinarily collidable. Segment interaction remains the 42 model-derived OBB rig. Do not shrink the root dimensions to work around a dismount callback bug.
 
 For the owning `ServerPlayer`, release now sends `ClientboundSetEntityMotionPacket` directly through the player's connection after detachment and server velocity assignment. `hurtMarked`/`hasImpulse` remain set for normal tracking-client synchronization. This avoids relying on the entity tracker to deliver an entity's own motion packet back to its controlling player. See `TEST_REPORT_031_DISMOUNT_ANCHOR_AND_PLAYER_VELOCITY_SYNC.md`; runtime approval remains pending.
+
+
+## 46. Model-pose-derived capture hand-off and whip release
+
+The hand-off uses the existing SegmentPose/XPBD node state rather than a separate keyframe or extra entity. TentacleSimulation.getSegmentMidpointWorldPosition returns the current world-space center of a real model link. While WRAPPING, TentacleBrain builds a cubic path from the initial target feet position through segment 9 and segment 8 midpoint positions to getTerminalAttachmentFeetPosition on segment 7. The existing wrap progress controls both target transfer and the actual triangle spring closure. The Player's synchronized passenger anchor and the Mob's capture-manager destination consume the same world-space path. The controller waits for a small segment-7 proximity tolerance after the nominal 42 ticks; a 16-tick settle timeout releases in place instead of forcing a position snap.
+
+WINDUP now translates the simulation's wrap AABB by the same backward offset used for the target anchor. THROWING translates both forward while wrap progress opens the triangle over ten ticks. Release is synchronized at the seventh forward-stroke tick, when the target's smooth forward path still has substantial velocity and the triangle is already mostly open. recoveryWrapStartProgress preserves the actual remaining opening fraction, so RECOVERING continues uncoiling instead of resetting the triangle to fully closed.
+
+Visible target sensing runs every game tick. observeTarget ignores a duplicate same-tick sample for velocity estimation while still refreshing the latest observed position and dimensions. Position-derived velocity blends with LivingEntity.getDeltaMovement, clamps to the new safe estimate cap and provides a short visible-target lead. Occluded target memory and prediction remain bounded. Build and owner runtime checks must separately verify the curve, Mob response, Player passenger path, throw timing, and collision behavior. The Build #154 segment-7 dismount anchor and direct ServerPlayer velocity packet are unchanged.
