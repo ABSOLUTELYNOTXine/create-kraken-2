@@ -821,3 +821,19 @@ The downloaded ZIP and both JARs were inspected. The Sources JAR contains the co
 The corrected source was rebuilt and rechecked in GitHub Actions Build #141 on commit `84db92c0b9b21d21fd7ac1db980adb6cfda4809d`; run [46595310983](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46595310983), artifact ID `15461346877`. The ZIP SHA-256 is `abf418f45834f621e70c7cfa292326e444d051d8ec857a881d64c3efe797c00c`; its Mod JAR and Sources JAR hashes match Build #139 exactly. The downloaded Build #141 JAR was inspected again and contains the corrected `prepareMobModel` injection, with no old redirect.
 
 This confirms compilation, packaging and artifact contents only. The owner must still launch Minecraft and verify that the Mixin applies without crashing before testing Player lift, upright pose, Shift lock/release and ordinary Mob capture.
+
+## 42. Build #142 — corrected Player upright pose, passenger feet anchor and OBB self-collision exclusion
+
+Owner runtime testing of Build #141 found two remaining Player-capture defects: the Player still appeared in the vanilla seated pose, and after beginning to lift the Player was displaced away from segment 7 toward the tentacle's root/collision area.
+
+The current implementation corrects three related paths:
+
+- Vanilla 1.21.1 sets `EntityModel.riding` from `Player.hasVehicle()` in `LivingEntityRenderer` before invoking the Player model animation. `PlayerCapturePoseMixin` now runs at the head of `PlayerModel.setupAnim` and clears that flag whenever the Player's vehicle is a `TentacleEntity`. This is based on the actual vehicle relationship, not a potentially later synchronized capture-lock update. A Player on a vanilla horse/boat is unaffected.
+- Vanilla passenger positioning computes the final passenger entity position as `vehicle.getPassengerRidingPosition(passenger) - passenger.getVehicleAttachmentPoint(vehicle)`. The capture anchor represents the Player's feet. `TentacleEntity.getPassengerRidingPosition` therefore returns the feet anchor plus the Player's own vehicle-attachment vector, so vanilla's subtraction leaves the Player exactly at the segment-7 anchor.
+- `EntityPlayerCollisionMixin` now excludes a Player currently riding a `TentacleEntity` from that tentacle's virtual OBB collider injection and post-move SAT ejection. The capture manager's active-capture map is server-only; without this explicit passenger check, the client still treated the captured Player as an ordinary entity and could eject them from the support segment. OBB collision remains enabled for all other Players.
+
+The vertical support triangle, segment-7 anchor generation, synchronized anchor data, Shift lock/release, Mob capture path and stationary yaw are otherwise unchanged.
+
+Exact source and verification matrix: `docs/create-kraken/TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md`.
+
+Build #142 GitHub Actions verification: pending. Compile/package success is not runtime acceptance. The owner must first verify that the Player remains upright, stays aligned to segment 7 through lift/hold/wind-up, no longer snaps toward the root AABB, and can still be released normally.
