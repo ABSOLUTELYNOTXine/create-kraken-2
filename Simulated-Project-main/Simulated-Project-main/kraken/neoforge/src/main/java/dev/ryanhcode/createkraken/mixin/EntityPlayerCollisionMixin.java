@@ -8,6 +8,7 @@ import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -104,6 +105,54 @@ public abstract class EntityPlayerCollisionMixin {
                 );
             }
         }
+    }
+
+    @Inject(method = "setShiftKeyDown", at = @At("HEAD"), cancellable = true, remap = false)
+    private void create_kraken$preventCapturedPlayerCrouchInput(
+            final boolean shiftKeyDown,
+            final CallbackInfo ci
+    ) {
+        final Entity entity = (Entity) (Object) this;
+        if (shiftKeyDown && create_kraken$isCaptureLockedPlayer(entity)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "isShiftKeyDown", at = @At("HEAD"), cancellable = true, remap = false)
+    private void create_kraken$hideCapturedPlayerShiftState(final CallbackInfoReturnable<Boolean> cir) {
+        final Entity entity = (Entity) (Object) this;
+        if (create_kraken$isCaptureLockedPlayer(entity)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "isCrouching", at = @At("HEAD"), cancellable = true, remap = false)
+    private void create_kraken$keepCapturedPlayerOutOfCrouchingPose(
+            final CallbackInfoReturnable<Boolean> cir
+    ) {
+        final Entity entity = (Entity) (Object) this;
+        if (create_kraken$isCaptureLockedPlayer(entity)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "setPose", at = @At("HEAD"), cancellable = true, remap = false)
+    private void create_kraken$forceCapturedPlayerStanding(
+            final Pose requestedPose,
+            final CallbackInfo ci
+    ) {
+        final Entity entity = (Entity) (Object) this;
+        if (requestedPose == Pose.CROUCHING && create_kraken$isCaptureLockedPlayer(entity)) {
+            entity.setPose(Pose.STANDING);
+            ci.cancel();
+        }
+    }
+
+    @Unique
+    private static boolean create_kraken$isCaptureLockedPlayer(final Entity entity) {
+        return entity instanceof Player player
+                && player.getVehicle() instanceof TentacleEntity tentacle
+                && tentacle.isCapturePassengerLocked();
     }
 
     @Inject(method = "stopRiding", at = @At("HEAD"), cancellable = true, remap = false)
