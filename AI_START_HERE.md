@@ -791,7 +791,7 @@ The final three model links form a **vertical** support triangle. Segment index 
 
 A captured Player is mounted to the existing `TentacleEntity` only as a synchronized position carrier. Its passenger anchor is a CompoundTag containing exact double-precision world X/Y/Z and is updated from the segment-7 support point. The Player's feet follow that point through the normal passenger tick. This is not a visible saddle, Armor Stand or seated animation.
 
-`PlayerCapturePoseMixin` redirects the `Entity.isPassenger()` call inside `HumanoidModel.setupAnim` and returns false only for a Player mounted to a capture-locked tentacle. It reads the synchronized `isCapturePassengerLocked` value; do not replace this with `TentacleCaptureManager.isCaptured`, which is server-side state and is not populated on the client. `EntityPlayerCollisionMixin` blocks `stopRiding` on client and server while the capture lock is active. The capture lock is cleared before intentional release. No Shift prompt or custom chat hint is added.
+`PlayerCapturePoseMixin` injects at the tail of `HumanoidModel.prepareMobModel` and clears the inherited `EntityModel.riding` flag only for a Player mounted to a capture-locked tentacle. It reads the synchronized `isCapturePassengerLocked` value; do not replace this with `TentacleCaptureManager.isCaptured`, which is server-side state and is not populated on the client. The Build #138 redirect in `setupAnim` was runtime-invalid and is superseded by Test Report 026. `EntityPlayerCollisionMixin` blocks `stopRiding` on client and server while the capture lock is active. The capture lock is cleared before intentional release. No Shift prompt or custom chat hint is added.
 
 `ServerPlayerCaptureMixin` skips Players who are already passengers, avoiding a competing movement bridge. Non-passenger captured LivingEntity targets continue using the existing capture-manager movement substitution.
 
@@ -802,3 +802,16 @@ The root is stationary, so use the Ancient Nature stationary follow factor: wrap
 ### Verification boundary
 
 GitHub Actions run #138 passed on code commit `a908281e7d05376297970d980e51ebcbd6d7c050`, run [46534167089](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46534167089), artifact ID `15433103746`. ZIP SHA-256: `86b8b35cdfd5803652650092bf5226966ab8fbf8452e0bea6decea95f73c0e0e`; Mod JAR SHA-256: `af7d8cbbf91f62cf0692f819833d1d7611c8bfd13a9bd12c5370b587fb0aa4ba`; Sources JAR SHA-256: `87bd295f57dc458121b9f3cf8194e699916e3e42607945a63c511dac46bb36ad`. The artifact was downloaded and inspected. This is compile/package verification only; Minecraft runtime approval remains pending.
+
+
+## 41. Build #139 — Player pose Mixin startup crash correction
+
+This section supersedes only the Player-pose implementation described in section 40. The vertical support triangle, synchronized passenger anchor, Shift dismount lock, Mob movement path and stationary root yaw remain unchanged.
+
+The owner's Build #138 runtime log showed that `PlayerCapturePoseMixin` failed while transforming `HumanoidModel`: its redirect looked for an `Entity.isPassenger()` invocation inside `HumanoidModel.setupAnim`, found 0 of 1 targets, and caused a required-Mixin startup crash. The build had compiled, but that did not prove that the injection target existed at runtime.
+
+The corrected Mixin injects at the tail of `HumanoidModel.prepareMobModel`. It checks that the model entity is a Player, its vehicle is a `TentacleEntity`, and the synchronized capture-passenger lock is active. Only then does it clear the inherited `EntityModel.riding` flag before `setupAnim` consumes the prepared model state. Normal passengers and Players outside capture are untouched.
+
+Implementation and test matrix: `docs/create-kraken/TEST_REPORT_026_PLAYER_POSE_MIXIN_STARTUP_CRASH_FIX.md`.
+
+Build #139 GitHub Actions verification: pending. A successful compile/package is not owner runtime approval; first verify that the client reaches the title screen without a Mixin failure, then test standing pose, Player lift, Shift lock/release and ordinary Mob capture.
