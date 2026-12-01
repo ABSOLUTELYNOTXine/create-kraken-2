@@ -215,6 +215,17 @@ public final class TentacleBrain {
         return this.isInvestigating(gameTime) ? this.investigationPosition : null;
     }
 
+    public Vec3 facingFocusPosition(final TentacleEntity tentacle) {
+        final long gameTime = tentacle.level().getGameTime();
+        if (this.target != null && this.target.isAlive() && !this.target.isRemoved()
+                && this.target.level() == tentacle.level()
+                && this.hasRecentTargetMemory(gameTime)) {
+            final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
+            return this.rememberedTargetAnchor(tipPosition, gameTime, 0.0);
+        }
+        return this.investigationPosition(gameTime);
+    }
+
     public State state() {
         return this.state;
     }

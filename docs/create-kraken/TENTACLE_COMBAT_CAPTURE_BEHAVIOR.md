@@ -314,3 +314,8 @@ Build #165 replaces the old constant one-direction yaw increment during idle sea
 ### Build #165 CI verification
 
 Build #165 GitHub Actions compile/package: **SUCCESS** on commit `4c377717d136a9df9ba2800a3c5886639124c084`; run [46749774435](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749774435), artifact ID `15541478273`, artifact ZIP SHA-256 `c761ea1bda0a2e3a4b61bd270e12524f80f232d5a7fe05201f9bdb98e7b0c15d`, mod JAR SHA-256 `aa366e6f97c48c29b316ba18d2900f96cdeae73a2a223eaeea627906bb8eedcf`. The downloaded artifact was inspected and contains the compiled `TentacleEntity.class`. This is compile/package verification, not Minecraft runtime acceptance.
+
+
+## 26. Root yaw uses last-observed target memory
+
+The root's target-facing turn must not read a LivingEntity's current bounding-box center after it has become occluded. `TentacleBrain.facingFocusPosition()` now reconstructs root focus from the stored last-seen feet position, observed dimensions and bounded velocity estimate for at most the existing 50-tick memory window. After the target assignment is dropped it may use the frozen 60-tick investigation point. With no valid focus, `TentacleEntity.updateBaseRotation()` falls back to the Build #165 bounded sinusoidal sector search. The sector width/period, target-follow gain and capture-phase yaw lock are not changed.
