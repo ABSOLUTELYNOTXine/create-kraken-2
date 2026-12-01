@@ -3,6 +3,7 @@ package dev.ryanhcode.createkraken.mixin;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerCapturePoseMixin {
     @Inject(method = "setupAnim", at = @At("HEAD"), remap = false)
     private void create_kraken$keepCapturedPlayerUpright(
-            final Player player,
+            final LivingEntity entity,
             final float limbSwing,
             final float limbSwingAmount,
             final float ageInTicks,
@@ -21,7 +22,7 @@ public abstract class PlayerCapturePoseMixin {
             final float headPitch,
             final CallbackInfo ci
     ) {
-        if (player.getVehicle() instanceof TentacleEntity) {
+        if (entity instanceof Player player && player.getVehicle() instanceof TentacleEntity) {
             ((EntityModel<?>) (Object) this).riding = false;
         }
     }

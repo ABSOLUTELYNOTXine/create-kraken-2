@@ -201,3 +201,8 @@ The upright pose is applied at the head of `PlayerModel.setupAnim`, after the re
 The three-link vertical wrap continues to use segment 7 as the lower support. The last two bend constraints (indices 7 and 8) are progressively softened to a maximum added compliance of 8.0; the transition bend (index 6) is softened by at most 0.35. Link-distance constraints remain unchanged. Wrap muscle strength is 2.8 and the wrap closure lasts 42 ticks before lifting. This lets the terminal joints fold around the target without making the links stretch.
 
 Build #150 compiles and packages successfully, but runtime acceptance remains pending. See `TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md` for the exact owner matrix. The general approach/target selection algorithm was not broadly rewritten in this pass; target response still needs owner testing.
+
+
+## 18. Player pose injection runtime contract
+
+The Player-only pose branch is attached to `PlayerModel.setupAnim`, whose runtime descriptor expects a `LivingEntity` first parameter. The Mixin handler must therefore accept `LivingEntity`, then test `instanceof Player` and the `TentacleEntity` vehicle before clearing `EntityModel.riding`. A handler that accepts `Player` is rejected during client model-layer/resource reload and prevents startup from completing. This signature correction does not alter capture or passenger behavior; see `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.

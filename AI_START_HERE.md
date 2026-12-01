@@ -858,3 +858,8 @@ The target selection/pathfinding AI was not broadly rewritten in this pass. The 
 ### Build #150 verification
 
 GitHub Actions Build #150 passed on commit `2b936845925a296f23a4334e25c45ba3084f37bc`; run [46654676046](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46654676046), artifact ID `15491008304`. ZIP SHA-256: `e1468aacfae683e55eee9e4fbc7823de66bb085f7ac69de4b67af8d314a6f241`; Mod JAR SHA-256: `96c2481e95dbdb44224d3d4c8456e040f0488fc58d80027e86eedd8f92269e16`; Sources JAR SHA-256: `0213713fa41e07b85dd97912c65ab141710dd309ad7337ae8ad8b252791b04f0`. The downloaded artifact and bytecode were inspected. Minecraft runtime acceptance remains pending.
+
+
+## 44. Runtime correction after Build #150 — Player pose Mixin descriptor
+
+The owner's 2026-12-01 runtime log exposed a startup/resource-reload failure that CI and JAR-content inspection had not caught. Mixin rejected `PlayerCapturePoseMixin` while transforming `PlayerModel`: the runtime target descriptor for `setupAnim` expects `LivingEntity`, but Build #150's handler declared `Player`. The correction is to accept `LivingEntity entity` in the handler and then guard the pose change with `entity instanceof Player player && player.getVehicle() instanceof TentacleEntity`. Keep the HEAD injection and `remap = false`; do not narrow the handler argument back to Player. This fixes only the injection descriptor and does not prove passenger positioning or capture behavior. Exact runtime evidence and verification checklist: `docs/create-kraken/TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`. Build verification and owner runtime approval are pending until a corrected artifact is built and launched.

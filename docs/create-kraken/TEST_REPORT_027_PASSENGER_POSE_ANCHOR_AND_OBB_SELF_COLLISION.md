@@ -136,3 +136,8 @@ This verifies compilation, packaging and exact artifact contents only. Live Mine
 13. Recheck approach/target switching, world-block collisions, Sable/SubLevel interaction, segment OBB alignment, culling, idle movement and root yaw.
 
 Owner runtime approval: **pending**.
+
+
+## 10. Runtime result from the Build #150 owner launch
+
+The owner's 2026-12-01 log found a critical descriptor mismatch before any in-world test could run. `PlayerCapturePoseMixin` declared a `Player` first parameter, while the runtime `PlayerModel.setupAnim` target expects `LivingEntity`. Mixin failed while model layers were being created and the resource reload reported a critical transformer error. Build #150 is therefore **not startup/runtime approved**. The narrow signature correction and follow-up verification are recorded in `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.

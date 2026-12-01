@@ -903,3 +903,8 @@ While the Player is riding a capture-locked tentacle, `EntityPlayerCollisionMixi
 For the terminal chain, bend constraint indices 7 and 8 receive strong progressive compliance up to 8.0 while wrapping; transition constraint index 6 receives a smaller 0.35 maximum. Distance constraints are unchanged. The wrap muscle target strength is 2.8 and the closure phase is 42 ticks. The 3-link target geometry continues to derive from actual rest lengths and uses segment 7 as support.
 
 The target selection/visibility/pathfinding layers were not reworked in Build #150. Owner feedback that capture felt less responsive remains a separate runtime evaluation. Exact implementation and test matrix: `TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md`. Build #150 passed compilation and packaging; Minecraft runtime approval is pending.
+
+
+## 42. PlayerModel.setupAnim Mixin descriptor
+
+A Mixin targeting `PlayerModel.setupAnim` must declare the target method's runtime first-argument descriptor as `LivingEntity`, even though the handler only applies its behavior to a `Player`. Narrow inside the handler with `instanceof Player`. Declaring the handler parameter as `Player` causes a runtime `InvalidInjectionException` because the target descriptor is `(LivingEntity;FFFFF)V`. This is a runtime contract that the standard compile/package task does not establish. Keep the HEAD injection and direct-name `remap = false` convention used by this project. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`.

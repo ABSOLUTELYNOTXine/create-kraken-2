@@ -378,3 +378,8 @@ The client pose Mixin runs at the head of `PlayerModel.setupAnim`, after the van
 The terminal triangle continues to use the three actual final links: segment 7 forms the support bar, segments 8 and 9 form the rising sides. Bend compliance at the two terminal joints (indices 7 and 8) increases to `0.025 + 8.0 × wrapProgress²`; the transition bend (index 6) increases by at most 0.35. Link-distance compliance is unchanged, preserving the three physical link lengths. Wrap muscle strength is 2.8, and the chain gets 42 ticks to close before lift begins.
 
 Build #150 is compile/package-verified, not runtime-approved. Exact artifact hashes and owner test matrix: `TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md`.
+
+
+## 27. Player pose Mixin runtime descriptor correction
+
+The Build #150 owner log showed that the client Mixin handler declared `Player` where the runtime `PlayerModel.setupAnim` descriptor expects `LivingEntity`. The handler now accepts `LivingEntity` and narrows to `Player` inside the body before applying the existing upright-pose change. This is a runtime Mixin compatibility correction only; it does not change the segment-7 passenger anchor, collision behavior, capture sequence or AI. See `TEST_REPORT_028_PLAYER_POSE_MIXIN_DESCRIPTOR_FIX.md`. Build verification and Minecraft runtime approval remain pending.
