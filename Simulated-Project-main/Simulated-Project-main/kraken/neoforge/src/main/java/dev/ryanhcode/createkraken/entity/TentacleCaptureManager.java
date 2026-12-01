@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,6 +34,8 @@ public final class TentacleCaptureManager {
                 CAPTURED.remove(target);
                 return false;
             }
+            player.setShiftKeyDown(false);
+            player.setPose(Pose.STANDING);
         }
         target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
