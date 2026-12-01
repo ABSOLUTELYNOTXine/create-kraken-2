@@ -186,7 +186,6 @@ public final class TentacleBrain {
         this.nextSenseTick = Long.MIN_VALUE;
         this.observedTargetWidth = 0.6;
         this.observedTargetHeight = 1.8;
-        this.clearInvestigation();
         this.state = State.SEARCHING;
         return true;
     }
