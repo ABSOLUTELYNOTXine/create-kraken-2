@@ -1154,6 +1154,6 @@ The owner rejected the free exploratory/search motion after in-game testing show
 - Lift request is based on `maximumReachBeforeTerminalWrap()`, the usable proximal chain length before terminal links 7–9. The desired fraction interpolates from 0.70 at the lower end to 0.25 at the upper end, based on the captured target's initial feet height relative to the tentacle root. The desired delta is capped by the remaining root-relative vertical reach after horizontal distance is accounted for and by the existing 0.95 safety margin. The former fixed 10-block cap is deleted.
 - The capture triangle, 42-tick wrap, 24-tick lift, 36–56-tick hold, wind-up, throw, synchronized release and recovery timings are unchanged.
 
-Implementation: commit `b88c555d0586f7de59dea586560533c57c37b61d`, followed by compile-path correction `51ef1761880d25c37c05aab55016e539c19a7851`. Detailed source and runtime matrix: `docs/create-kraken/TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md`.
+Implementation: commit `b88c555d0586f7de59dea586560533c57c37b61d`, followed by compile-path corrections `51ef1761880d25c37c05aab55016e539c19a7851` and `f5d86258fff962959b51955facd5576d9f4cc703`. Detailed source and runtime matrix: `docs/create-kraken/TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md`.
 
 Build verification and in-game approval are separate. Do not claim that ship/water target acquisition is runtime-fixed until the owner tests it in Minecraft.

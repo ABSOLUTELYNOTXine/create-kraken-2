@@ -4,7 +4,7 @@ Date: 2026-12-02
 Branch: `rebuild/build104-foundation`  
 Baseline: Build #173 quaternion root orientation  
 Implementation commit: `b88c555d0586f7de59dea586560533c57c37b61d`  
-Compile-path correction: `51ef1761880d25c37c05aab55016e539c19a7851`
+Compile-path corrections: `51ef1761880d25c37c05aab55016e539c19a7851` and final stale-state cleanup `f5d86258fff962959b51955facd5576d9f4cc703`
 
 ## Owner feedback
 
@@ -108,5 +108,8 @@ No changes were made to `TentacleSimulation`, `SegmentCollisionRig`, `TentacleCa
 12. Confirm Sable SubLevel physical contact and the quaternion-root interpolation from Build #173 remain unchanged.
 
 ## 6. Verification boundary
+
+The first two compile attempts exposed stale references left by removing investigation state. The intermediate correction restored the game-time sample still required by target visibility checks; the final source commit removes the last obsolete investigation call. The final source state is commit `f5d86258fff962959b51955facd5576d9f4cc703`.
+
 
 The source changes are committed. GitHub Actions compilation/package verification is tracked separately from this report and must pass before distributing a new JAR. Minecraft runtime acceptance is pending the owner's test matrix above. No claim is made that the underwater target-acquisition issue is fixed until that scenario is reproduced and verified in-game.
