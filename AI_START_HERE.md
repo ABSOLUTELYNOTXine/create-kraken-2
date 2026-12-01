@@ -1156,4 +1156,8 @@ The owner rejected the free exploratory/search motion after in-game testing show
 
 Implementation: commit `b88c555d0586f7de59dea586560533c57c37b61d`, followed by compile-path corrections `51ef1761880d25c37c05aab55016e539c19a7851` and `f5d86258fff962959b51955facd5576d9f4cc703`. Detailed source and runtime matrix: `docs/create-kraken/TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md`.
 
-Build verification and in-game approval are separate. Do not claim that ship/water target acquisition is runtime-fixed until the owner tests it in Minecraft.
+GitHub Actions compile/package: **SUCCESS** on final source commit `f5d86258fff962959b51955facd5576d9f4cc703`; run [46768165433](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46768165433), artifact ID `15551466015`, artifact ZIP SHA-256 `cdb15874d02434bf6ec0f857b2f5cbad904c47485f01846429757ebf2f4f656a`. Mod JAR SHA-256: `e4f408cbd6647ffdd8753a60f6da9e2644991b85edb14722337ade1f0592f07e`; Sources JAR SHA-256: `2a1006877d0f55cd073ea9ce5caf3eae3782fd4cd05d403b4699d8d393f12406`.
+
+The downloaded ZIP and both JARs were inspected. The Sources JAR contains the new `calculateLiftHeight()` formula and no investigation or idle search methods. The Mod JAR bytecode confirms zero target steering with no assigned target, a stationary root quaternion without a valid focus, and retained target-facing quaternion tracking.
+
+**Verification boundary:** CI verifies compilation, packaging and inspected bytecode only. It does not establish in-game runtime acceptance. In particular, underwater target acquisition is not claimed fixed by this change; the owner's water scenario remains part of the runtime matrix.

@@ -107,9 +107,20 @@ No changes were made to `TentacleSimulation`, `SegmentCollisionRig`, `TentacleCa
 11. Confirm segment-7 support alignment, triangle closure, 24-tick lift, HOLDING, Player synchronization, release and recovery are unchanged.
 12. Confirm Sable SubLevel physical contact and the quaternion-root interpolation from Build #173 remain unchanged.
 
-## 6. Verification boundary
+## 6. Build verification
 
-The first two compile attempts exposed stale references left by removing investigation state. The intermediate correction restored the game-time sample still required by target visibility checks; the final source commit removes the last obsolete investigation call. The final source state is commit `f5d86258fff962959b51955facd5576d9f4cc703`.
+GitHub Actions compile/package: **SUCCESS** on final source commit `f5d86258fff962959b51955facd5576d9f4cc703`.
 
+- Workflow run: [46768165433](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46768165433)
+- Artifact ID: `15551466015`
+- Artifact ZIP SHA-256: `cdb15874d02434bf6ec0f857b2f5cbad904c47485f01846429757ebf2f4f656a`
+- Mod JAR SHA-256: `e4f408cbd6647ffdd8753a60f6da9e2644991b85edb14722337ade1f0592f07e`
+- Sources JAR SHA-256: `2a1006877d0f55cd073ea9ce5caf3eae3782fd4cd05d403b4699d8d393f12406`
 
-The source changes are committed. GitHub Actions compilation/package verification is tracked separately from this report and must pass before distributing a new JAR. Minecraft runtime acceptance is pending the owner's test matrix above. No claim is made that the underwater target-acquisition issue is fixed until that scenario is reproduced and verified in-game.
+The downloaded ZIP and both JARs were inspected. The Sources JAR contains the new 70%→25% `calculateLiftHeight()` implementation and no investigation or idle search methods. Compiled bytecode confirms that an unassigned tentacle returns zero target steering, the root holds its quaternion without a valid focus, and target-facing quaternion tracking remains.
+
+The first two compile attempts exposed stale investigation references left during removal. The intermediate correction restored the game-time sample required by target visibility checks; final source commit `f5d86258fff962959b51955facd5576d9f4cc703` removes the remaining obsolete investigation call. The final run above passes.
+
+## 7. Verification boundary
+
+CI verifies compilation, packaging and the inspected bytecode paths only. Minecraft runtime acceptance is pending the owner's test matrix above. In particular, the underwater target-acquisition scenario is not claimed fixed by this change and must be tested in-game.
