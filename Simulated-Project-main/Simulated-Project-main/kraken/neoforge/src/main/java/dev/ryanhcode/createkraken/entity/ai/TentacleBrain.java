@@ -23,6 +23,7 @@ import java.util.UUID;
 
 public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 16;
+    private static final int MIN_TARGET_COMMITMENT_TICKS = 30;
     private static final int WRAP_DURATION_TICKS = 42;
     private static final int WRAP_HANDOFF_SETTLE_TICKS = 16;
     private static final int LIFT_DURATION_TICKS = 24;
@@ -54,6 +55,7 @@ public final class TentacleBrain {
     private double observedTargetWidth = 0.6;
     private double observedTargetHeight = 1.8;
     private long lastObservedTick = Long.MIN_VALUE;
+    private long targetAssignedTick = Long.MIN_VALUE;
     private long nextSenseTick = Long.MIN_VALUE;
     private Vec3 lastProgressTipPosition;
     private double lastProgressDistance = Double.POSITIVE_INFINITY;
@@ -144,6 +146,7 @@ public final class TentacleBrain {
         }
 
         this.target = newTarget;
+        this.targetAssignedTick = newTarget == null ? Long.MIN_VALUE : newTarget.level().getGameTime();
         this.resetNavigation();
         this.lastObservedTargetPosition = newTarget == null ? null : newTarget.position();
         this.estimatedTargetVelocity = Vec3.ZERO;
@@ -165,6 +168,12 @@ public final class TentacleBrain {
 
     public LivingEntity target() {
         return this.target;
+    }
+
+    public boolean canSwitchTarget(final long gameTime) {
+        return this.target == null
+                || this.targetAssignedTick == Long.MIN_VALUE
+                || gameTime - this.targetAssignedTick >= MIN_TARGET_COMMITMENT_TICKS;
     }
 
     public State state() {

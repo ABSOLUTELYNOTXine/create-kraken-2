@@ -91,6 +91,7 @@ public final class KrakenMind {
                     .orElse(null);
             final TentacleBrain.TargetCandidate bestCandidate = candidates.isEmpty() ? null : candidates.get(0);
             final boolean nearerAlternative = currentCandidate != null
+                    && brain.canSwitchTarget(gameTime)
                     && bestCandidate != null
                     && !bestCandidate.target().getUUID().equals(currentTargetId)
                     && bestCandidate.score() + TARGET_SWITCH_MARGIN < currentCandidate.score();

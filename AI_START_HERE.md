@@ -932,3 +932,10 @@ The no-target sweep now has a larger, multi-frequency three-dimensional goal (0.
 Capture begins only on OBB contact with the actual tip link (segment index 9); segments 8 and 7 then close the terminal triangle. The readable hold phase is extended to 36–56 ticks (1.8–2.8 seconds). This does not add a central Kraken body, shared multi-tentacle role allocation, ship recognition, sounds, slam or severing.
 
 Exact source changes and owner runtime checklist: docs/create-kraken/TEST_REPORT_034_HUNTING_PERCEPTION_AND_TIP_FIRST_CONTACT.md. Build #158 CI status is recorded below after GitHub Actions completes. Minecraft runtime behavior remains unverified until owner testing.
+
+
+## 51. Build #159 — target selection hysteresis
+
+KrakenMind may replace a still-valid target when another visible candidate scores better, but rapid reassignment can make the appendage look indecisive. Each TentacleBrain now keeps a newly assigned target for a minimum 30 game ticks (1.5 seconds) before a merely better score can trigger a switch. This is only hysteresis: invalid/dead targets and targets whose last-seen memory expires are still released through the existing candidate validation path. Already-captured targets remain reserved by the existing capture manager.
+
+This timer belongs to each TentacleBrain; standalone summoned tendrils remain independent. Exact behavior and runtime checklist: docs/create-kraken/TEST_REPORT_035_TARGET_COMMITMENT_HYSTERESIS.md. Build #159 status is recorded after Actions; no Minecraft runtime approval is implied.
