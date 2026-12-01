@@ -191,3 +191,13 @@ The Player remains visually upright: the client pose Mixin injects at the head o
 The root uses the Ancient Nature stationary follow factor (0.08) with a ±30-degree wrapped error cap; idle sweep remains 0.12 degrees per tick. Yaw stays locked while the target is wrapped, lifted, held or released.
 
 Build #138 compile/package verification passed. Runtime acceptance is still pending. See `TEST_REPORT_025_VERTICAL_SUPPORT_TRIANGLE_PLAYER_ANCHOR_AND_STATIONARY_YAW.md`.
+
+## 17. Build #150 — Player feet anchoring, standing controls and terminal wrap articulation
+
+The Player remains an invisible passenger of the existing `TentacleEntity`, but the position contract now accounts for vanilla's passenger offset. The synchronized anchor stores the desired world-space feet point at segment 7. The carrier returns that point plus the passenger's own vehicle attachment vector; vanilla subtracts the latter during its passenger update, leaving the Player entity's feet at segment 7. The same tentacle's virtual OBB collision insertion and SAT ejection are skipped for that passenger so the collision resolver cannot push it away from the support bar. Other Players still collide with all tentacle OBBs.
+
+The upright pose is applied at the head of `PlayerModel.setupAnim`, after the renderer sets its riding flag and before Humanoid/Biped animation applies seated limbs. During capture, Shift-to-crouch, `isCrouching` and `Pose.CROUCHING` are blocked; the capture manager resets the Player to `Pose.STANDING` on grab. Manual dismount remains blocked by the synchronized capture lock until intentional release. The user sees no seat entity, Armor Stand or Shift/chat prompt.
+
+The three-link vertical wrap continues to use segment 7 as the lower support. The last two bend constraints (indices 7 and 8) are progressively softened to a maximum added compliance of 8.0; the transition bend (index 6) is softened by at most 0.35. Link-distance constraints remain unchanged. Wrap muscle strength is 2.8 and the wrap closure lasts 42 ticks before lifting. This lets the terminal joints fold around the target without making the links stretch.
+
+Build #150 compiles and packages successfully, but runtime acceptance remains pending. See `TEST_REPORT_027_PASSENGER_POSE_ANCHOR_AND_OBB_SELF_COLLISION.md` for the exact owner matrix. The general approach/target selection algorithm was not broadly rewritten in this pass; target response still needs owner testing.
