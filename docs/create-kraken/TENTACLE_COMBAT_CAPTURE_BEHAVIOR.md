@@ -368,3 +368,17 @@ Build #171: **GitHub Actions SUCCESS**; commit `7aeb22b4526518046ad5a0eddf149fbc
 Each artifact was downloaded and inspected. Build #167 bytecode confirms lazy UUID-derived root search phase. Build #168 confirms exact capture-holder identity is used in candidate discovery and KrakenMind. Build #169 confirms a target held by another appendage is cleared without creating an investigation. Build #170 confirms stale detours are dropped when the direct ray clears. Build #171 confirms rejected waypoint memory is reset with navigation context.
 
 These are compile/package and bytecode checks only. Minecraft movement, capture ownership in multiplayer, save/reload behavior and showcase quality remain pending runtime testing.
+
+## 25. Owner correction — no free exploration and model-relative lift
+
+The owner rejected the autonomous exploratory movement because unassigned tentacles drifted into the floor, ship surfaces or water instead of staying available for a useful target. Builds after this correction must not reintroduce tip-probing or idle root scanning.
+
+- With no assigned LivingEntity target, the brain returns the current simulated tip position as its goal and reports zero target steering. The XPBD solver's ordinary baseline idle muscle and physical contacts remain; this change removes only the intentional directed search sweep.
+- Last-known-position investigation is removed. Losing a target no longer creates a 60-tick 3D scan around its former position.
+- The root quaternion holds its current orientation while no target focus exists. The former ±48-degree idle sector sweep is removed.
+- Target perception remains active: KrakenMind still evaluates eligible visible LivingEntity candidates from the existing four distal sensor points, and the existing bounded observation memory, target pursuit, local obstacle detours, capture reservation and terminal links 9–8–7 remain.
+- Sable ship-observation telemetry is not part of this movement behavior. `ShipObservationProbe` only logs nearby physical SubLevel measurements and does not steer or assign a target; it is intentionally unchanged.
+- Capture lift is now requested as a fraction of model-derived usable proximal reach, excluding the final three links reserved for the capture triangle. A target at the lower end of that range requests 70%; the request tapers linearly to 25% as the target's feet approach the upper end. The request is capped by the remaining vertical reach after horizontal displacement and the existing 0.95 safety factor. The previous fixed 10-block/model-scale cap is removed.
+- WRAPPING, the pose-derived segment-7 hand-off, LIFTING timing, HOLDING, wind-up, throw/release and recovery remain unchanged.
+
+See `TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md` for the exact lift formula, changed files and runtime checks. Compilation and gameplay acceptance must be reported separately.

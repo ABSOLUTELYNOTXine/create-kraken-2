@@ -1141,3 +1141,19 @@ Build #173 GitHub Actions compile/package: **SUCCESS** on code commit `ebcfd6c5b
 The packaged bytecode was inspected: `TentacleEntity` contains the quaternion target-rotation and `slerp` paths; `TentacleSimulation` uses the root quaternion and its inverse for world/local conversion; `SegmentCollisionRig` uses the interpolated quaternion for render/culling and the current quaternion for physical contacts. The source files no longer contain root `getYRot()`, `setYRot()`, `rotationY()` or `yRotO` transforms.
 
 **Verification boundary:** Build #173 proves compilation, packaging and the inspected bytecode paths. It does not prove in-game camera smoothness, absence of the reported two-tick model/hitbox displacement, collision stability under full pitch/roll, or Sable SubLevel contact behavior. Those remain Minecraft runtime checks.
+
+## 70. Owner correction — disable unassigned exploration and use model-relative capture lift
+
+The owner rejected the free exploratory/search motion after in-game testing showed unassigned tentacles drifting into floors, ship surfaces and water rather than remaining available to pursue players.
+
+- No assigned target: `TentacleBrain.desiredTipPosition()` returns the current simulated tip position, and `steeringStrength()` returns `0.0`. There is no autonomous 3D tip sweep.
+- Lost target: the frozen last-known-position investigation and its 60-tick local sweep are removed.
+- Root: when there is no valid target focus, the current quaternion is held. The former ±48-degree idle root sector sweep is removed.
+- Preserved: visible target candidate discovery from the existing four distal sensor points, target observation memory while assigned, target-facing quaternion alignment, local obstacle detours during pursuit, tip-first OBB contact, terminal triangle wrapping, segment-7 support hand-off, Player/Mob capture, throw and Sable physical contact resolution.
+- `ShipObservationProbe` remains because it is diagnostic logging only; it does not move tendrils, choose prey or affect collision response.
+- Lift request is based on `maximumReachBeforeTerminalWrap()`, the usable proximal chain length before terminal links 7–9. The desired fraction interpolates from 0.70 at the lower end to 0.25 at the upper end, based on the captured target's initial feet height relative to the tentacle root. The desired delta is capped by the remaining root-relative vertical reach after horizontal distance is accounted for and by the existing 0.95 safety margin. The former fixed 10-block cap is deleted.
+- The capture triangle, 42-tick wrap, 24-tick lift, 36–56-tick hold, wind-up, throw, synchronized release and recovery timings are unchanged.
+
+Implementation: commit `b88c555d0586f7de59dea586560533c57c37b61d`, followed by compile-path correction `51ef1761880d25c37c05aab55016e539c19a7851`. Detailed source and runtime matrix: `docs/create-kraken/TEST_REPORT_048_EXPLORATION_REMOVAL_AND_MODEL_RELATIVE_LIFT.md`.
+
+Build verification and in-game approval are separate. Do not claim that ship/water target acquisition is runtime-fixed until the owner tests it in Minecraft.
