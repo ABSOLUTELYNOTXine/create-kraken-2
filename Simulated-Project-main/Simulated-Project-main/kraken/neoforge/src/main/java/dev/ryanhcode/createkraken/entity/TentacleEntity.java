@@ -104,6 +104,7 @@ public final class TentacleEntity extends Entity {
 
         final Vec3 focusPosition = this.brain.facingFocusPosition(this);
         if (focusPosition == null) {
+            this.rotateTowards(new Quaternionf(), MAX_TARGET_TURN_RADIANS_PER_TICK);
             return;
         }
         final Vec3 direction = focusPosition.subtract(this.position());
@@ -123,7 +124,12 @@ public final class TentacleEntity extends Entity {
             return;
         }
 
-        final Vector3f currentForward = new Vector3f(0.0F, 0.0F, 1.0F).rotate(this.currentRot);
+        final Vec3 restDirection = this.simulation.getRestDirection(0);
+        final Vector3f currentForward = new Vector3f(
+                (float) restDirection.x,
+                (float) restDirection.y,
+                (float) restDirection.z
+        ).normalize().rotate(this.currentRot);
         final Vector3f desiredForward = new Vector3f(targetDir).normalize();
         final Quaternionf delta = new Quaternionf().rotationTo(currentForward, desiredForward);
         final Quaternionf targetRotation = new Quaternionf(delta).mul(this.currentRot).normalize();

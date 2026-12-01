@@ -33,8 +33,7 @@ public final class TentacleBrain {
     private static final int RECOVERY_DURATION_TICKS = 16;
     private static final int TIP_FOLLOW_THROUGH_TICKS = 4;
     private static final double TIP_FOLLOW_THROUGH_DISTANCE = 1.5;
-    private static final double LOW_TARGET_LIFT_FRACTION = 0.70;
-    private static final double HIGH_TARGET_LIFT_FRACTION = 0.25;
+    private static final double TARGET_HEIGHT_FROM_HITBOX_BASE_FRACTION = 0.70;
     private static final double PRE_WRAP_REACH_SAFETY_FACTOR = 0.95;
     private static final int SENSE_INTERVAL_TICKS = 1;
     private static final int MAX_TARGET_MEMORY_TICKS = 50;
@@ -384,31 +383,29 @@ public final class TentacleBrain {
     }
 
     private static double calculateLiftHeight(final TentacleEntity tentacle, final AABB targetBounds) {
+        final AABB tentacleHitbox = tentacle.getBoundingBox();
+        final double hitboxHeight = tentacleHitbox.getYsize();
         final double usableReach = tentacle.simulation().maximumReachBeforeTerminalWrap();
-        if (usableReach <= 1.0E-6) {
+        if (hitboxHeight <= 1.0E-6 || usableReach <= 1.0E-6) {
             return 0.0;
         }
 
+        final double desiredTargetFeetY = tentacleHitbox.minY
+                + hitboxHeight * TARGET_HEIGHT_FROM_HITBOX_BASE_FRACTION;
+        final double requestedLift = Math.max(0.0, desiredTargetFeetY - targetBounds.minY);
+
         final Vec3 targetCenter = targetBounds.getCenter();
         final double horizontalDistance = Math.hypot(
-                targetCenter.x - tentacle.getX(),
-                targetCenter.z - tentacle.getZ()
+                targetCenter.x - tentacleHitbox.getCenter().x,
+                targetCenter.z - tentacleHitbox.getCenter().z
         );
         final double safeReach = usableReach * PRE_WRAP_REACH_SAFETY_FACTOR;
-        final double maximumCenterHeight = Math.sqrt(Math.max(
+        final double maximumSupportHeight = Math.sqrt(Math.max(
                 0.0,
                 safeReach * safeReach - horizontalDistance * horizontalDistance
         ));
-        final double currentCenterHeight = targetCenter.y - tentacle.getY();
-        final double heightProgress = Mth.clamp(
-                (targetBounds.minY - tentacle.getY()) / usableReach,
-                0.0,
-                1.0
-        );
-        final double liftFraction = LOW_TARGET_LIFT_FRACTION
-                + (HIGH_TARGET_LIFT_FRACTION - LOW_TARGET_LIFT_FRACTION) * heightProgress;
-        final double requestedLift = usableReach * liftFraction;
-        final double remainingReach = Math.max(0.0, maximumCenterHeight - currentCenterHeight);
+        final double currentSupportHeight = targetBounds.minY - tentacleHitbox.minY;
+        final double remainingReach = Math.max(0.0, maximumSupportHeight - currentSupportHeight);
         return Math.min(requestedLift, remainingReach);
     }
 
