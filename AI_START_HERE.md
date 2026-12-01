@@ -1019,3 +1019,10 @@ The no-target base rotation no longer accumulates a constant yaw increment forev
 When a visible target or a last-known investigation point exists, the base continues to turn toward that point using the existing target-follow behavior. Returning to ordinary search starts a new sector centered on the current heading. Capture-phase yaw lock is unchanged.
 
 Build #165 compile/package status is recorded after Actions. Runtime review should check that the bounded scan reads as searching rather than oscillating mechanically, and that target acquisition immediately overrides the sweep.
+
+
+## 60. Build #165 — bounded root search CI verification
+
+Build #165 GitHub Actions compile/package: **SUCCESS** on commit `4c377717d136a9df9ba2800a3c5886639124c084`; run [46749774435](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749774435), artifact ID `15541478273`, artifact ZIP SHA-256 `c761ea1bda0a2e3a4b61bd270e12524f80f232d5a7fe05201f9bdb98e7b0c15d`, mod JAR SHA-256 `aa366e6f97c48c29b316ba18d2900f96cdeae73a2a223eaeea627906bb8eedcf`. The downloaded artifact was inspected and contains the compiled `TentacleEntity.class`. This is compile/package verification, not Minecraft runtime acceptance.
+
+The sector sweep remains a first-pass search behavior change. Judge its movement quality in Minecraft before treating its parameters as final.

@@ -15,3 +15,8 @@ Replace the indefinite constant-rate root rotation during idle search with a bou
 ## Verification boundary
 
 Build #165 must pass GitHub Actions compile/package. Runtime review should compare idle search with the previous one-direction rotation, check transitions to/from target focus, and confirm that two independently spawned tendrils are not perfectly synchronized. No Minecraft runtime claim is made by this report.
+
+
+## GitHub Actions and artifact verification
+
+Build #165 GitHub Actions compile/package: **SUCCESS** on commit `4c377717d136a9df9ba2800a3c5886639124c084`; run [46749774435](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46749774435), artifact ID `15541478273`, artifact ZIP SHA-256 `c761ea1bda0a2e3a4b61bd270e12524f80f232d5a7fe05201f9bdb98e7b0c15d`, mod JAR SHA-256 `aa366e6f97c48c29b316ba18d2900f96cdeae73a2a223eaeea627906bb8eedcf`. The downloaded artifact was inspected and contains the compiled `TentacleEntity.class`. This is compile/package verification, not Minecraft runtime acceptance.
