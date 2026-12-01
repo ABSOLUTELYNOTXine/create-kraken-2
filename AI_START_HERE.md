@@ -1035,3 +1035,12 @@ Build #165 added a bounded 96-degree sinusoidal root search sector when no focus
 The brain now exposes `facingFocusPosition()`: while a valid target assignment has recent observation memory, it reconstructs the focus from the latest observed position, observed dimensions and bounded velocity prediction. After assignment ends it may return the frozen investigation point; after both sources expire it returns null and Build #165's bounded search sector resumes. No current target AABB coordinate is read by root yaw. The 96-degree sector, 180-tick period, UUID phase and capture yaw lock are unchanged.
 
 Exact code and runtime checklist: `docs/create-kraken/TEST_REPORT_041_ROOT_YAW_OBSERVATION_MEMORY.md`. Build #166 CI status is recorded after Actions; compile/package does not imply Minecraft runtime approval.
+
+
+## 62. Build #166 — root target focus and artifact verification
+
+Build #166 GitHub Actions compile/package: **SUCCESS** on commit `6f8698ba517cd5d6afe533a5b45aa3bdd59ed917`; run [46750564789](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46750564789), artifact ID `15542950174`, artifact ZIP SHA-256 `a9bfa4404ecc345bf506edc660d37763db121467e8c839e3b618ff4aad5ba6e1`, mod JAR SHA-256 `153672826dc6c4bd7db2113fe78308fb7d06aa6f4e8546fce60c579465b2efe5`, Sources JAR SHA-256 `7119b99e4c7d9aace72b729be894e4f332c7ade1fd413f59d4bdb40944731a6d`.
+
+The downloaded artifact ZIP was extracted and inspected. The mod JAR contains the compiled `TentacleBrain`, `TentacleEntity`, `KrakenMind`, `ShipObservationProbe`, `SegmentCollisionRig` and mixin configuration. `javap` inspection confirms that `TentacleBrain.facingFocusPosition()` uses the last-observed position, bounded velocity prediction and memory validity, and that `TentacleEntity.updateBaseRotation()` calls that method rather than reading the current target AABB center. The existing 96-degree bounded root search remains in the compiled class.
+
+This verifies compilation, packaging and the relevant bytecode call path only. It does not verify actual in-game motion, the sensory ray behavior, or the visual quality of the resulting turn.
