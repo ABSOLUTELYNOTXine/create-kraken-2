@@ -72,12 +72,15 @@ public final class TentacleCaptureManager {
         return getCaptureData(target) != null;
     }
 
-    public static boolean isPlayerMovingAwayFromTentacle(
+    public static boolean shouldSkipTentaclePlayerCollision(
             final Player player,
             final TentacleEntity tentacle
     ) {
         if (player == null || tentacle == null || player.isRemoved() || tentacle.isRemoved()) {
             return false;
+        }
+        if (tentacle.isPlayerInReleaseCollisionGrace(player)) {
+            return true;
         }
 
         final Vec3 velocity = player.getDeltaMovement();
@@ -105,6 +108,7 @@ public final class TentacleCaptureManager {
         }
         CAPTURED.remove(target);
         if (target instanceof Player player && player.getVehicle() == holder) {
+            holder.beginReleasedPlayerCollisionGrace(player);
             holder.setCapturePassengerLocked(false);
             player.stopRiding();
         }

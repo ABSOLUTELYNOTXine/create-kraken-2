@@ -30,6 +30,9 @@ public final class TentacleEntity extends Entity {
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<CompoundTag> CAPTURE_PASSENGER_ANCHOR =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> RELEASED_PLAYER_COLLISION_GRACE =
+            SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final int RELEASE_COLLISION_GRACE_TICKS = 12;
     private static final float SEARCH_BASE_TURN_SPEED = 0.12F;
     private static final EntityDataAccessor<CompoundTag> CHAIN_STATE =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.COMPOUND_TAG);
@@ -59,6 +62,7 @@ public final class TentacleEntity extends Entity {
         builder.define(CHAIN_STATE, new TentacleSimulation(TentacleModelScale.BIG_SCALE).writeSyncState());
         builder.define(CAPTURE_PASSENGER_LOCK, false);
         builder.define(CAPTURE_PASSENGER_ANCHOR, new CompoundTag());
+        builder.define(RELEASED_PLAYER_COLLISION_GRACE, new CompoundTag());
     }
 
     @Override
@@ -249,6 +253,26 @@ public final class TentacleEntity extends Entity {
                 anchor.getDouble("Y"),
                 anchor.getDouble("Z")
         );
+    }
+
+    public void beginReleasedPlayerCollisionGrace(final Player player) {
+        if (player == null) {
+            return;
+        }
+        final CompoundTag grace = new CompoundTag();
+        grace.putUUID("Player", player.getUUID());
+        grace.putLong("Until", this.level().getGameTime() + RELEASE_COLLISION_GRACE_TICKS);
+        this.entityData.set(RELEASED_PLAYER_COLLISION_GRACE, grace);
+    }
+
+    public boolean isPlayerInReleaseCollisionGrace(final Player player) {
+        if (player == null || player.isRemoved()) {
+            return false;
+        }
+        final CompoundTag grace = this.entityData.get(RELEASED_PLAYER_COLLISION_GRACE);
+        return grace.hasUUID("Player")
+                && grace.getUUID("Player").equals(player.getUUID())
+                && this.level().getGameTime() <= grace.getLong("Until");
     }
 
     public float getModelScale() { return this.modelScale; }

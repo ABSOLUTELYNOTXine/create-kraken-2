@@ -65,3 +65,8 @@ Build #152 verification: **SUCCESS**. GitHub Actions Build #152: **SUCCESS** on 
 7. Repeat once with a Mob to ensure its original movement-based capture/release path is unchanged.
 
 Owner runtime approval: **pending**. The next test must verify that the Player is detached on both client and server after the throw, immediately regains movement, and still receives the intended impulse and gravity.
+
+
+## 8. Follow-up release-position snap
+
+The owner confirmed that Build #152 resolves the permanently attached Player, but reports that the Player is snapped to the top of a releasing tentacle segment's AABB before the throw motion carries them away. Source inspection found that the virtual segment colliders become active again immediately after passenger removal. Build #153 adds a short synchronized exclusion for that exact Player/holder pair, also armed locally on the client's `stopRiding` path. Details: `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`. The dismount anchor and throw velocity are unchanged; owner runtime approval remains pending.

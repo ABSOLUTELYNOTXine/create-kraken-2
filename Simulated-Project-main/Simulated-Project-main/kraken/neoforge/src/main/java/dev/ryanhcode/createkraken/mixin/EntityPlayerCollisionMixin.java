@@ -76,7 +76,7 @@ public abstract class EntityPlayerCollisionMixin {
 
         for (final TentacleEntity tentacle : tentacles) {
             if (tentacle.isRemoved() || !tentacle.isAlive()
-                    || TentacleCaptureManager.isPlayerMovingAwayFromTentacle(player, tentacle)) {
+                    || TentacleCaptureManager.shouldSkipTentaclePlayerCollision(player, tentacle)) {
                 continue;
             }
 
@@ -161,7 +161,13 @@ public abstract class EntityPlayerCollisionMixin {
     @Inject(method = "stopRiding", at = @At("HEAD"), cancellable = true, remap = false)
     private void create_kraken$preventCapturedPlayerDismount(final CallbackInfo ci) {
         final Entity entity = (Entity) (Object) this;
-        if (!entity.level().isClientSide && create_kraken$isCaptureLockedPlayer(entity)) {
+        if (!(entity instanceof Player player)
+                || !(player.getVehicle() instanceof TentacleEntity tentacle)) {
+            return;
+        }
+        if (entity.level().isClientSide) {
+            tentacle.beginReleasedPlayerCollisionGrace(player);
+        } else if (tentacle.isCapturePassengerLocked()) {
             ci.cancel();
         }
     }
@@ -215,7 +221,7 @@ public abstract class EntityPlayerCollisionMixin {
 
             for (final TentacleEntity tentacle : tentacles) {
                 if (tentacle.isRemoved() || !tentacle.isAlive()
-                        || TentacleCaptureManager.isPlayerMovingAwayFromTentacle(player, tentacle)) {
+                        || TentacleCaptureManager.shouldSkipTentaclePlayerCollision(player, tentacle)) {
                     continue;
                 }
 
@@ -320,7 +326,7 @@ public abstract class EntityPlayerCollisionMixin {
 
         for (final TentacleEntity tentacle : tentacles) {
             if (tentacle.isRemoved() || !tentacle.isAlive()
-                    || TentacleCaptureManager.isPlayerMovingAwayFromTentacle(player, tentacle)) {
+                    || TentacleCaptureManager.shouldSkipTentaclePlayerCollision(player, tentacle)) {
                 continue;
             }
             for (final SegmentCollisionRig.WorldHitbox hitbox : rig.transform(tentacle, 1.0F)) {

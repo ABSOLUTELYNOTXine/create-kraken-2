@@ -217,3 +217,8 @@ The server removes the Player from the capture claim, clears the capture lock, s
 
 
 Build #152 compiled and packaged the server-authoritative dismount guard. The uploaded artifact and bytecode were inspected, confirming that only the logical server cancels `stopRiding` while capture-locked; the client accepts the server passenger removal. Minecraft runtime approval remains pending. See `TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`.
+
+
+## 20. Keep the throw release point clear of the releasing tentacle
+
+The current passenger anchor and release velocity remain unchanged. Immediately after detaching a Player, the releasing tentacle's virtual segment collision shapes must not lift or displace that Player to the top of an AABB before the throw impulse takes effect. A short 12-tick grace excludes only that Player from the releasing tentacle's virtual OBB/AABB insertion and SAT correction. World blocks and other tentacles continue to collide normally. Build #153 adds this correction; runtime approval is pending. No new backward wind-up or forward strike phase is included in this pass. See `TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.

@@ -874,3 +874,8 @@ The owner reports that Build #151 successfully captures and lifts the Player, bu
 
 
 Build #152 verification: **SUCCESS** on code commit `87d96401322ac2dae3a41b4e69f446dbf6858f16`; Actions run [46680096815](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46680096815), artifact ID `15504338365`. The downloaded artifact and bytecode were inspected: the captured-player stopRiding guard now runs only on the logical server, while Shift/crouch restrictions remain active on both sides. This allows the client to accept the server-authoritative passenger removal after a throw. Artifact hashes and owner runtime checklist: `docs/create-kraken/TEST_REPORT_029_CLIENT_PASSENGER_RELEASE_FIX.md`. Runtime approval remains pending.
+
+
+## 46. Build #153 — release AABB snap grace, no wind-up changes
+
+The owner reports that Build #152 now releases the Player, but the Player is snapped to the top of the releasing tentacle's AABB/segment collider before the throw carries them away. The collision pipeline re-enables the holder's 42 virtual segment colliders as soon as the passenger relation ends. Build #153 adds a synchronized 12-tick release-collision grace for the exact Player and exact holder. The server arms it before clearing the lock and dismounting; the client `stopRiding` hook arms a local copy before the passenger relation is removed. Both the virtual `collectColliders` shapes and SAT ejection skip that pair during the grace. World blocks and all other tentacles remain active. The existing anchor and throw velocity are unchanged. The owner explicitly wants this snap fixed before any new backward wind-up/forward strike behavior; no wind-up redesign is included. See `docs/create-kraken/TEST_REPORT_030_RELEASE_AABB_SNAP_GRACE.md`.
