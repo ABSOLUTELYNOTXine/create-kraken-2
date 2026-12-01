@@ -814,4 +814,8 @@ The corrected Mixin injects at the tail of `HumanoidModel.prepareMobModel`. It c
 
 Implementation and test matrix: `docs/create-kraken/TEST_REPORT_026_PLAYER_POSE_MIXIN_STARTUP_CRASH_FIX.md`.
 
-Build #139 GitHub Actions verification: pending. A successful compile/package is not owner runtime approval; first verify that the client reaches the title screen without a Mixin failure, then test standing pose, Player lift, Shift lock/release and ordinary Mob capture.
+Build #139 GitHub Actions verification: **SUCCESS** on code commit `1557ee5590f87a7f85c1f11695065415cbb9b7fa`; run [46594680385](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46594680385), artifact ID `15459509809`.
+
+The downloaded ZIP and both JARs were inspected. The Sources JAR contains the corrected `prepareMobModel` injection; bytecode inspection confirms it clears `EntityModel.riding` only after the synchronized captured-Player checks. The mod JAR contains the Mixin class and lists it in the client section of `create_kraken.mixins.json`; the old `Entity.isPassenger()` redirect is absent. ZIP SHA-256: `e3c9717193052e4ccf0647f4286df57c09c67a92c6e00e964b38e0aeae92848d`; Mod JAR SHA-256: `1486bd01c8df04503eab205f8a8ea47f59b81ec1f8f29682f9bead127ea5feb3`; Sources JAR SHA-256: `d1548b41e248d3761ad6e4544dc983c0cb30de6b4702c06cf49e1894e9e5e65c`.
+
+This confirms compilation, packaging and artifact contents only. The owner must still launch Minecraft and verify that the Mixin applies without crashing before testing Player lift, upright pose, Shift lock/release and ordinary Mob capture.

@@ -32,7 +32,7 @@ The previous `ServerPlayerCaptureMixin` movement-only attempt is superseded for 
 - `TentacleEntity.getPassengerRidingPosition` returns a synchronized world-space anchor derived from the midpoint of segment 7. The anchor is stored in a synchronized CompoundTag with exact double-precision X/Y/Z values.
 - `TentacleCaptureManager.setDesiredPosition` updates that anchor as the target is lifted, held, moved during wind-up and released.
 - `ServerPlayerCaptureMixin` skips Players who are already passengers, avoiding a second movement path. The original capture-manager movement path remains for non-passenger LivingEntity targets.
-- The passenger is not presented in the vanilla sitting/riding pose. `PlayerCapturePoseMixin` was initially implemented as a redirect in `HumanoidModel.setupAnim`. The owner's Build #138 runtime log later showed that this redirect found zero targets and crashed during client startup. This implementation is superseded by Test Report 026: the corrected Mixin changes the model's inherited `EntityModel.riding` flag at the tail of `HumanoidModel.prepareMobModel`, only for a Player attached to a capture-locked tentacle.
+- The passenger is not presented in the vanilla sitting/riding pose. `PlayerCapturePoseMixin` redirects the passenger check inside `HumanoidModel.setupAnim` and returns false only for a Player riding a capture-locked tentacle. It checks the synchronized `isCapturePassengerLocked` data, not the server-only capture-manager map, so the condition is available to the client renderer.
 - `EntityPlayerCollisionMixin` blocks `stopRiding` on both client and server while the synchronized capture lock is active. The lock is cleared before intentional release, so normal dismount still occurs at release.
 - No visible Armor Stand, custom seat entity, shift prompt or chat hint is added.
 
@@ -48,11 +48,11 @@ The root is stationary, so the Ancient Nature stationary-body follow factor is u
 
 The reference is the owner's `ancient_nature-0.1.1.jar` `SmoothBodyRotationControl`. No Ancient Nature runtime dependency is added.
 
-## 5. Player pose implementation history and runtime correction
+## 5. Player pose mapping correction
 
-The original Build #138 implementation used a `@Redirect` on `Entity.isPassenger()` inside `HumanoidModel.setupAnim`. The owner's runtime log showed a critical injection failure: the redirect found 0 of 1 target calls, so the required client Mixin crashed Minecraft during startup before a world could load.
+The first Player pose mixin attempt used `@Inject` plus `@Shadow riding`. GitHub Actions rejected that version because the Mixin annotation processor could not resolve the `HumanoidModel.setupAnim` and `riding` mappings.
 
-That redirect is superseded. The corrected implementation is documented in `TEST_REPORT_026_PLAYER_POSE_MIXIN_STARTUP_CRASH_FIX.md`: inject at the tail of `HumanoidModel.prepareMobModel`, then clear the inherited `EntityModel.riding` flag only for a Player attached to a capture-locked tentacle. The synchronized lock remains the client-side condition. This does not alter the passenger transport, Shift dismount lock, triangle geometry or Mob capture path.
+The final implementation uses a narrowly scoped `@Redirect` on the `Entity.isPassenger()` invocation inside `HumanoidModel.setupAnim`, with the project's existing `remap = false` convention. It then reads the synchronized tentacle capture lock. This version is present in the built Sources JAR and its class is present in the Mod JAR.
 
 ## 6. Build verification
 

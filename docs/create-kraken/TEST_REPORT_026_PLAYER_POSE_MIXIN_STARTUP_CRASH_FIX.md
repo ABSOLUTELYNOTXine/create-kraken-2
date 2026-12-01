@@ -49,9 +49,19 @@ There is still no visible Armor Stand, custom seat model, Shift prompt or chat h
 
 ## 4. Build verification
 
-GitHub Actions Build #139: **pending**.
+GitHub Actions Build #139: **SUCCESS**.
 
-The previous Build #138 artifact is not runtime-approved because it crashes during client startup. This correction must pass the GitHub Actions build and then be tested by the owner in a live Minecraft client. CI compilation alone cannot confirm that the target Mixin applies.
+- Run ID: `46594680385`
+- Run URL: https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46594680385
+- Code commit: `1557ee5590f87a7f85c1f11695065415cbb9b7fa`
+- Artifact ID: `15459509809`
+- Artifact ZIP SHA-256: `e3c9717193052e4ccf0647f4286df57c09c67a92c6e00e964b38e0aeae92848d`
+- Mod JAR SHA-256: `1486bd01c8df04503eab205f8a8ea47f59b81ec1f8f29682f9bead127ea5feb3`
+- Sources JAR SHA-256: `d1548b41e248d3761ad6e4544dc983c0cb30de6b4702c06cf49e1894e9e5e65c`
+
+The downloaded artifact ZIP was extracted and both JARs inspected. The Mod JAR contains `PlayerCapturePoseMixin.class` and the client Mixin configuration entry. The Sources JAR contains the new `prepareMobModel` TAIL injection; bytecode inspection confirms that the handler writes `EntityModel.riding = false` after checking Player, TentacleEntity vehicle and synchronized capture lock. The previous `@Redirect` targeting `Entity.isPassenger()` is absent.
+
+Build #139 verifies compilation, packaging and the exact archive contents. It does **not** prove that Minecraft runtime Mixin application succeeds. The previous Build #138 artifact crashed at client startup, so runtime acceptance still requires a fresh launch with Build #139 and completion of the owner test matrix below.
 
 ## 5. Owner runtime test matrix
 
