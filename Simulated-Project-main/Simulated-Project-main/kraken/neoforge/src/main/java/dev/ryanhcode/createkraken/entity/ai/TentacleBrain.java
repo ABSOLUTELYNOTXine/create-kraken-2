@@ -133,8 +133,31 @@ public final class TentacleBrain {
         final double maxReachSqr = maxReach * maxReach;
         final long gameTime = level.getGameTime();
         final List<TargetCandidate> candidates = new ArrayList<>();
-
+        final List<LivingEntity> orderedEntities = new ArrayList<>();
         for (final LivingEntity living : nearbyEntities) {
+            if (living.isRemoved() || !living.isAlive() || living.level() != level
+                    || living instanceof Player player && player.isSpectator()
+                    || TentacleCaptureManager.isCaptured(living)
+                    && !TentacleCaptureManager.isCapturedBy(living, tentacle)) {
+                continue;
+            }
+            final AABB bounds = living.getBoundingBox();
+            if (basePosition.distanceToSqr(closestPoint(bounds, basePosition)) <= maxReachSqr) {
+                orderedEntities.add(living);
+            }
+        }
+        orderedEntities.sort(Comparator.comparingDouble(living ->
+                basePosition.distanceToSqr(closestPoint(living.getBoundingBox(), basePosition))));
+        if (orderedEntities.size() > MAX_CANDIDATES) {
+            final List<LivingEntity> bounded = new ArrayList<>(orderedEntities.subList(0, MAX_CANDIDATES));
+            if (this.target != null && orderedEntities.contains(this.target) && !bounded.contains(this.target)) {
+                bounded.set(MAX_CANDIDATES - 1, this.target);
+            }
+            orderedEntities.clear();
+            orderedEntities.addAll(bounded);
+        }
+
+        for (final LivingEntity living : orderedEntities) {
             if (living.isRemoved() || !living.isAlive() || living.level() != level
                     || living instanceof Player player && player.isSpectator()
                     || TentacleCaptureManager.isCaptured(living)
@@ -682,18 +705,10 @@ public final class TentacleBrain {
 
         final double requestedFeetY = tentacleHitbox.minY
                 + hitboxHeight * TARGET_HEIGHT_FROM_HITBOX_BASE_FRACTION;
-        final Vec3 targetCenter = targetBounds.getCenter();
-        final double horizontalDistance = Math.hypot(
-                targetCenter.x - tentacleHitbox.getCenter().x,
-                targetCenter.z - tentacleHitbox.getCenter().z
-        );
-        final double safeReach = usableReach * PRE_WRAP_REACH_SAFETY_FACTOR;
-        final double maximumSupportHeight = Math.sqrt(Math.max(
-                0.0,
-                safeReach * safeReach - horizontalDistance * horizontalDistance
-        ));
-        final double maximumFeetY = tentacleHitbox.minY + maximumSupportHeight;
-        return Math.max(targetBounds.minY, Math.min(requestedFeetY, maximumFeetY));
+        // Keep the specified 75% lift as the actual target. Reach and support
+        // stability are checked against the live chain during LIFTING; silently
+        // lowering the target here made ordinary captures fail the height test.
+        return Math.max(targetBounds.minY, requestedFeetY);
     }
     private void beginAfterWrap(final TentacleEntity tentacle, final long gameTime) {
         final AABB candidateBounds = this.captureBounds(tentacle);
@@ -897,12 +912,14 @@ public final class TentacleBrain {
                 final Vec3 lifted = this.liftedTargetPosition == null
                         ? this.target.position()
                         : this.liftedTargetPosition;
-                TentacleCaptureManager.setDesiredPosition(
-                        this.target,
-                        tentacle,
-                        lifted.subtract(this.throwDirection.scale(this.backSwingDistance * progress)),
-                        1.0
+                final Vec3 windupFeet = lifted.subtract(
+                        this.throwDirection.scale(this.backSwingDistance * progress)
                 );
+                if (!this.isCapturedMoveClear(tentacle, windupFeet)) {
+                    this.abortExtraction(tentacle, gameTime, "WINDUP_CORRIDOR_BLOCKED");
+                    return tip;
+                }
+                TentacleCaptureManager.setDesiredPosition(this.target, tentacle, windupFeet, 1.0);
                 if (this.windupTipStartPosition != null) {
                     desiredTip = this.windupTipStartPosition
                             .subtract(this.throwDirection.scale(this.backSwingDistance * progress));
@@ -923,12 +940,12 @@ public final class TentacleBrain {
                         : this.liftedTargetPosition;
                 final double forwardTravel = -this.backSwingDistance
                         + (this.backSwingDistance + 0.65) * progress;
-                TentacleCaptureManager.setDesiredPosition(
-                        this.target,
-                        tentacle,
-                        lifted.add(this.throwDirection.scale(forwardTravel)),
-                        1.0
-                );
+                final Vec3 throwFeet = lifted.add(this.throwDirection.scale(forwardTravel));
+                if (!this.isCapturedMoveClear(tentacle, throwFeet)) {
+                    this.abortExtraction(tentacle, gameTime, "THROW_CORRIDOR_BLOCKED");
+                    return tip;
+                }
+                TentacleCaptureManager.setDesiredPosition(this.target, tentacle, throwFeet, 1.0);
                 if (this.windupTipStartPosition != null) {
                     final double tipForwardTravel = -this.backSwingDistance
                             + (this.backSwingDistance + TIP_FOLLOW_THROUGH_DISTANCE) * progress;
@@ -1111,6 +1128,12 @@ public final class TentacleBrain {
         if (this.extractionPathIndex < this.extractionPath.size()) {
             final Vec3 waypointCenter = this.extractionPath.get(this.extractionPathIndex);
             final Vec3 waypointFeet = waypointCenter.add(0.0, -halfHeight, 0.0);
+            if (!TentaclePathfinder.hasEntityClearSegment(
+                    tentacle, actualCenter, waypointCenter, currentBounds
+            )) {
+                this.retryExtraction(tentacle, gameTime, "LIVE_SEGMENT_BLOCKED", EXTRACTION_RETRY_TICKS);
+                return currentTip;
+            }
             TentacleCaptureManager.setDesiredPosition(this.target, tentacle, waypointFeet);
             return currentTip;
         }
@@ -1193,6 +1216,21 @@ public final class TentacleBrain {
                 anchorBounds == null ? this.target.getBoundingBox() : anchorBounds
         );
         return attachmentCenter.add(0.0, -this.target.getBbHeight() * 0.5, 0.0);
+    }
+
+    private boolean isCapturedMoveClear(final TentacleEntity tentacle, final Vec3 desiredFeet) {
+        if (!this.isValidCaptureTarget(tentacle)) {
+            return false;
+        }
+        final AABB currentBounds = this.captureBounds(tentacle);
+        if (currentBounds == null) {
+            return false;
+        }
+        final Vec3 currentCenter = this.target.getBoundingBox().getCenter();
+        final Vec3 desiredCenter = desiredFeet.add(0.0, this.target.getBbHeight() * 0.5, 0.0);
+        return TentaclePathfinder.hasEntityClearSegment(
+                tentacle, currentCenter, desiredCenter, currentBounds
+        );
     }
 
     private boolean isValidCaptureTarget(final TentacleEntity tentacle) {
