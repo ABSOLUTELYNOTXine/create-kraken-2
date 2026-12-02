@@ -1416,3 +1416,21 @@ Passage pathfinding:
 Build #181 final source commit: ef364e0d4cedae0ecfa83639ce0511b9b2015851. GitHub Actions compile/package: SUCCESS, run [46923211947](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46923211947), artifact ID 15631056106. Artifact ZIP SHA-256: 98f0b7fa78b429365d0ba4139b6c5b5b8590d3fa94b017bbe3b52d9228bd5f68; Mod JAR SHA-256: c10525936a4d9e30a587976af5290d5e68fecf9b8dd21318520daae33f29e9c6; Sources JAR SHA-256: 73bbfa1727a286c62cb05a87345ace5b95cc027d1696db976863893263fb3cf1. Downloaded ZIP digest matches GitHub artifact digest. Mod JAR, Sources JAR and bytecode were inspected. Bytecode confirms the primary target memory gate and full tracked peer-arm OBB enumeration. CI/package/bytecode verification does not establish Minecraft runtime behavior.
 
 Build #181 is compile/package and artifact verified. Runtime acceptance remains separate. Test occlusion-memory retention, one-aperture yielding, two-aperture parallel movement, and tick cost with the intended arm count.
+
+
+## 79. Build #182 — contextual extraction, passage right-of-way and shared collision snapshots
+
+Build #182 is a source candidate based on Build #181. The supplied Build #178 logs showed repeated `NO_SAFE_ROUTE` extraction rejection followed by `RELEASE_WITHOUT_THROW` and immediate reacquisition. They did not exercise a live Sable SubLevel: the recorded probes had `uniqueSubLevels=0`.
+
+Source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`.
+
+- The complete captured target AABB still drives passage and exit checks. Only the additional clear-space margin at the exit destination changed from 1.5 blocks to 0.20 horizontal / 0.15 vertical; this avoids demanding an unnecessarily huge room beyond the target while preserving body-sized clearance.
+- The existing 75%-of-main-tentacle-AABB lift and reach clamp remain. Lifting now requests movement cap `1.0` rather than the default `0.65`, still subject to triangle closure and the bounded lift deadline.
+- Open-space probes now log horizontal-clear count, upward clearance and collision-snapshot availability.
+- Extraction candidate destinations share one local collision snapshot. At most four full-body A* searches reuse it; existing expansion, shape and chunk-safety limits remain in place.
+- The final four waypoints of a route can be reserved by an arm for 12 ticks within its owner group. An overlapping second approach waits with its cached route rather than repeatedly rebuilding A*. Actual tracked peer BODY OBBs remain the physical occupancy check.
+- A FLANK helper drops its target assignment when the primary captures the target and begins retreating along its recorded ingress trail.
+
+See `docs/create-kraken/TEST_REPORT_056_BUILD182_CAPTURE_FLOW_PASSAGE_LEASES_AND_SHARED_QUERIES.md`.
+
+**Verification status:** source commit only. The GitHub connector did not expose a workflow-dispatch action, and no Actions run exists for this source commit. Do not treat the previous Build #181 success as a Build #182 compile result. Build #182 is not runtime-approved or YouTube-ready.
