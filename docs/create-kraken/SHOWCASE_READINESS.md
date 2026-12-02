@@ -1,42 +1,53 @@
 # Create: Kraken — presentation readiness
 
-**Status: NOT READY**
+**Status: NOT READY — Build #179 is a test candidate, not a presentation build.**
 
 Current branch: rebuild/build104-foundation  
-Current source candidate: Build #178, commit aa91917a2e6f98ef3d741f4c558d0fd53a69ee5c  
-Build verification: GitHub Actions run 46908143905 passed compile/package.
+Current code base before this change: Build #178, commit aa91917a2e6f98ef3d741f4c558d0fd53a69ee5c  
+Build #179 source changes: context-aware capture/lift state machine, dynamic peer-arm path obstacles, orientation-aware tip clearance and route revalidation. CI/artifact status is recorded after the commit in this section.
 
-## Runtime status
+## Why Build #178 was rejected
 
-Build #175 was rejected by the owner. Build #177 improved coordination and introduced whole-target extraction, but the owner then reported that a Player could remain held indefinitely and that task assignments could return to IDLE too quickly.
+Owner runtime testing reported that targets were held too long, extraction did not reliably reach open space, and the computed lift height was not actually applied during LIFTING. The previous state flow always waited in HOLDING and always ran EXTRACTING, even when the target was already outdoors. The lift phase followed the live support point without applying the 70% height calculation.
 
-The supplied latest(5).log confirms repeated NO_SAFE_ROUTE action=KEEP_HOLDING entries at one-second intervals, as well as extraction plans that did not log completion. It also records FLANK and IDLE assignment transitions. No Create: Kraken exception explains the behavior; this is a state-machine / retry-policy defect.
+The team also lacked dynamic passage occupancy: two arms could plan a route through the same opening without treating the other arm's physical links as an obstacle.
 
-Build #178 is the current compile-verified candidate. It bounds extraction failures and time, retries stalled routes, then releases the target without throwing if extraction cannot succeed. KrakenMind now preserves active capture/recovery assignments and recent FLANK memory. Target memory is 100 ticks and minimum target commitment is 80 ticks.
+## Build #179 intended behavior
 
-## What Build #178 changes
+Capture flow:
 
-- Six failed extraction attempts or 200 total extraction ticks cause a safe abort, not a permanent hold.
-- No 0.18-block target progress for 50 ticks triggers a replan.
-- When aborted, the target is released with zero throw velocity, the capture claim is cleared, and the tentacle retreats along its ingress route when available.
-- KrakenMind reserves the capture target and preserves the primary arm throughout WRAPPING, LIFTING, HOLDING, EXTRACTING, WINDUP, THROWING and RECOVERING.
-- FLANK remains assigned while the target is captured, in recent target memory or still a current candidate.
-- Recent target memory is 100 ticks; minimum target commitment is 80 ticks.
+1. **WRAPPING** closes the terminal triangle and transfers the target to segment 7.
+2. **Space assessment** sweeps the full target AABB through eight horizontal directions and upward.
+3. If already open, skip extraction. If enclosed, **EXTRACTING** moves the full target AABB through a body-sized route to an open destination.
+4. **LIFTING** actively raises the target to 75% of the main tentacle entity AABB height measured from its bottom, capped by remaining proximal-link reach.
+5. **WINDUP → THROWING → RECOVERING** only begins after height and triangle checks pass and a safe swing sector is found.
+6. If the exit or swing is impossible, bounded failure handling releases safely without throwing. No permanent hold is allowed.
 
-Full runtime evidence and test matrix: TEST_REPORT_052_BUILD178_BOUNDED_EXTRACTION_RELEASE_AND_CAPTURE_TASK_STABILITY.md.
+Team/pathfinding changes:
+
+- A* uses segment-9's quaternion-oriented cross-section for tip clearance.
+- Live peer tentacle BODY OBBs from distal segments are indexed as dynamic route obstacles.
+- Active routes are checked against moving peer OBBs every two ticks. If a single aperture is occupied, another arm should wait and retry; if another route is genuinely clear, it may use that route instead.
+- Local collision snapshots are used for short line checks and the open-space probe. Existing A* budgets remain bounded; unloaded chunks are treated as blocked and never force-loaded.
+
+Detailed implementation and acceptance cases: TEST_REPORT_053_CONTEXTUAL_CAPTURE_LIFT_AND_DYNAMIC_PASSAGE_COORDINATION.md.
 
 ## Required runtime gate before showing
 
-1. Open exit: target is extracted, reaches open space, then enters wind-up and is released normally.
-2. No body-sized exit: target is not thrown into the hull; after bounded failures it is released without throw and the tentacle retreats.
-3. Blocked final waypoint / triangle settle: the target cannot remain mounted forever; retry and timeout paths are logged.
-4. Player dismount: correct position, no collision trap, no lingering passenger lock.
-5. Mob release: no stale capture claim or zero-motion lock.
-6. RECOVERING: coordinator does not clear the active tentacle or return it to IDLE before recovery/retreat completes.
-7. FLANK role: short occlusion does not drop the assignment immediately; it resumes if the Player becomes visible again.
-8. Distinct teams and explicit owner UUIDs remain isolated.
-9. Retest openings in ordinary blocks and rotated/moving Sable SubLevels.
-10. Profile two, four and the intended final arm count.
+1. Open ground: after triangle closure, no extraction detour occurs; target is lifted to the 75%-of-main-AABB goal and thrown.
+2. Enclosed cabin: target is extracted through a body-sized opening, fully clears the enclosure, then receives the same 75% lift and throw sequence.
+3. Rotated/moving Sable SubLevel openings: entry and extraction use world-space transformed hull collision, not only block coordinates.
+4. Vertical and offset openings: test a ceiling hatch, side port and diagonal passage.
+5. Player and Mob: confirm both target types reach the lift goal, retain the triangle and release correctly.
+6. One narrow opening / two arms: first arm claims the passage by physically occupying it; second arm detects peer OBBs, waits and proceeds after the first clears.
+7. Two genuinely separate openings: arms may work simultaneously without being needlessly serialized.
+8. Moving obstacle: a cached path is invalidated within the two-tick validation interval when a peer moves into it.
+9. Throw-sector selection: no hull/floor/peer-arm strike during back-swing or forward release; if all sectors are blocked, release without throw rather than trapping the target.
+10. Regression: no random HOLDING delay, no premature IDLE during RECOVERING, no indefinite passenger lock, and no stale capture claim.
+11. Performance: profile 2, 4 and intended final arm count in an occupied scene; record average and worst tick cost during path replanning and capture.
+12. Confirm no idle wandering or last-known-target 3D search has returned.
+
+**Runtime status:** pending owner testing. CI compile/package and bytecode verification do not prove the game behavior.
 
 The central Kraken body entity/model, final mounts, authored tentacle clips, dedicated sounds, autonomous ship hunting/restraint and other presentation assets remain separate unfinished work.
 

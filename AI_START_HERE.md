@@ -1349,3 +1349,28 @@ The sampled ship-collision probes for both arms report uniqueSubLevels=0, queryR
 The log also records IDLE one second after extraction COMPLETE, followed by CAPTURE_TARGET reassignment a few seconds later. Build #178's isCaptureSequenceActive() guard is intended to retain assignment throughout RECOVERING. The repeated NO_SAFE_ROUTE warnings are from Build #177 and do not test Build #178's retry/abort implementation.
 
 See Report 052 for the complete distinction between Build #177 runtime evidence and Build #178 compile-only verification.
+
+
+## 76. Build #179 — context-aware capture, 75% AABB lift and dynamic passage yielding
+
+Build #178 was rejected in owner runtime testing: capture still took too long, targets were not reliably extracted into open space, and the lift phase did not move the target to its calculated height. The root defect was in the state sequence, not just in timer values: HOLDING inserted a random 36–56 tick delay, every capture entered EXTRACTING even outdoors, and LIFTING followed the segment-7 attachment point without applying the previously calculated model-relative lift height.
+
+Build #179 changes the sequence:
+
+- WRAPPING is shortened from 42 to 30 ticks, still gated by actual segment-7 hand-off distance and measured terminal-triangle closure. A failed closure has an 84-tick upper bound and aborts safely rather than holding forever.
+- After closure, the AI performs a single whole-target spatial assessment using eight horizontal clearance probes and one upward probe, each swept with the target's full AABB. A clear outdoor/open area skips EXTRACTING. A confined space enters EXTRACTING first.
+- Confined-space extraction tests the actual recorded ingress direction, the base-facing direction and two lateral alternatives. It checks the full captured entity bounds against world collision and transformed Sable SubLevel geometry. It searches the whole body through a passage instead of routing only the tentacle tip.
+- After a successful extraction, both paths enter LIFTING. The feet-height goal is 75% of the main TentacleEntity AABB measured from its bottom. The goal is clamped by the remaining proximal-chain reach and the 0.95 safety factor. LIFTING now actively moves the captured entity toward that absolute goal; it is no longer a dead calculated field or just a request to follow the current support point.
+- LIFTING settles after at least 20 ticks when target height and triangle closure are both within tolerance. It has a 48-tick maximum, after which capture is safely aborted if the target cannot reach the height.
+- There is no random HOLDING pause. HOLDING remains only as a bounded retry-wait state after an extraction route failure; six failures or 200 total extraction ticks cause a zero-velocity release and retreat, never a permanent passenger lock.
+- After lift, the AI evaluates a set of horizontal throw sectors against one shared collision snapshot and chooses the clearest usable back-swing / release stroke. It tries up to 3.0, 2.25 and 1.5 average link lengths. If no safe stroke exists, it releases without throwing rather than launching the target into nearby geometry.
+
+Path navigation and teamwork:
+
+- Tip path clearance is orientation-aware. The segment-9 BODY cross-section is transformed using the root quaternion and the planned movement direction; path-edge clearance is no longer an isotropic radius based only on the largest model dimension. Full segment OBB collision remains authoritative in the physical simulation.
+- A* indexes the live BODY OBBs of peer tentacles (segment indices 3–9) into a spatial grid, with a 512-shape safety cap. A peer occupying a narrow opening becomes a real route obstacle.
+- A cached route is revalidated against current blocks, Sable SubLevel geometry and moving peer-tentacle OBBs every two ticks. A blocked route is discarded; normal navigation retries after the existing 10-tick blocked delay. An alternate physically clear passage may still be used, so this is geometric right-of-way/yielding rather than a hard FIFO reservation table.
+- Direct segment and throw checks use local collision snapshots rather than the A* search-margin volume. Open-space assessment reuses one snapshot for its eight horizontal and one vertical probes. Unloaded chunks remain blocked; no path query force-loads chunks.
+- AABB obstacle shapes are retained unexpanded and expanded by the per-edge clearance at query time. Tangential contact with a collision-shape face is treated as touching, not as penetration, so a target standing on a floor is not classified as blocked in every horizontal direction.
+
+Build #179 is a source candidate pending CI compile/package and artifact inspection. Even after CI passes, Minecraft runtime acceptance is separate. Do not label the feature showcase-ready until the report 053 acceptance matrix passes, including ordinary blocks and rotated/moving Sable SubLevels, Player and Mob capture, two-arm single-aperture yielding, and performance with the intended arm count.
