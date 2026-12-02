@@ -91,3 +91,21 @@ Changes: full-target exit clearance with a smaller post-exit margin; faster move
 Build #182 final source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`. GitHub Actions compile/package: **SUCCESS**, run [46924718580](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46924718580), artifact ID `15630918075`. Artifact ZIP SHA-256: `37ed852353dd6c4e319b2ca18273bd3963a7a6e1493f09d624a9e83da7ebcb11` (matches GitHub digest). Mod JAR SHA-256: `ce7e5d64d9dff70a1d09d1ee455fd9a5538f42751f534f2df6d70c196e2f7884`. Sources JAR SHA-256: `4e4583329f039a6408a74e00aba7245cf438a55296539b3289de997c7c867498`. ZIP integrity test passed. All 11 critical source files in Sources JAR were compared against the GitHub tree blob SHA and matched. Build/artifact verification does not establish runtime acceptance.
 
 Build #182 is **compile/artifact verified but not runtime-approved**. The static audit found that the current 0.95 proximal-reach safety factor makes the requested 75% main-AABB lift unreachable even at zero horizontal offset for both registered scale variants. Live extraction/throw revalidation, whole-chain route feasibility and bounded perception work also remain open. Keep the demo gate closed. See [TEST_REPORT_057](TEST_REPORT_057_BUILD182_DEEP_STATIC_AUDIT.md).
+
+
+## Build #183 capture reliability hardening
+
+Source commit: `183bd593c474dfe67e4458c8dd6964e66c7e8d20`. Validation: [GitHub Actions run #191](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46928728258).
+
+Implemented: exact 75% lift target with horizontal centering over the tentacle root; live full-AABB validation during lift, extraction, windup and throw; pre-LOS candidate filtering and hard candidate cap; sliding four-segment passage leases also applied to extraction; conservative rotation-independent clearance derived from the widest collision-rig part.
+
+Known limitations requiring runtime verification:
+- The conservative chain cross-section sphere may reject passages that the articulated chain could negotiate. Test both safe rejection and ordinary doorway/hatch access.
+- The planner still does not solve a full time-dependent articulated-chain trajectory; collision resolution remains the final physical constraint.
+- Passage leases are a rolling right-of-way window, not a strict FIFO manager or a semantic aperture detector. Verify two-arm yielding in one opening and parallel travel through separate openings.
+- The FLANK helper still retreats after primary capture rather than assisting the lift/throw. Observation-memory aging also needs an in-game test under occlusion.
+- No moving/rotating Sable SubLevel runtime log has yet established the dynamic collision cases.
+
+Do not label this build showcase-approved until the exact Actions artifact is inspected and the runtime gate below passes with Player and Mob targets, open ground, enclosed cabin, side/hatch/diagonal apertures, moving ship geometry, one/two-arm coordination, failed-route recovery and tick-cost profiling.
+
+See [TEST_REPORT_058](TEST_REPORT_058_BUILD183_CAPTURE_RELIABILITY_HARDENING.md).
