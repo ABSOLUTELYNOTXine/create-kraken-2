@@ -111,6 +111,13 @@ public final class KrakenMind {
                 continue;
             }
 
+            if (this.isTargetCoolingDown(tentacles, currentTargetId, gameTime)) {
+                if (brain.assignTarget(null)) {
+                    this.logAssignment(tentacle, null, gameTime);
+                }
+                continue;
+            }
+
             if (brain.taskRole() == TentacleBrain.TaskRole.FLANK) {
                 if (TentacleCaptureManager.isCaptured(currentTarget)
                         || brain.hasTargetMemory(gameTime)
@@ -167,7 +174,8 @@ public final class KrakenMind {
             }
 
             for (final TentacleBrain.TargetCandidate candidate : candidateMap.getOrDefault(tentacle, List.of())) {
-                if (!reservedTargets.contains(candidate.target().getUUID())) {
+                if (!reservedTargets.contains(candidate.target().getUUID())
+                        && !this.isTargetCoolingDown(tentacles, candidate.target().getUUID(), gameTime)) {
                     assignmentCandidates.add(new AssignmentCandidate(
                             tentacle,
                             candidate.target(),
@@ -267,6 +275,19 @@ public final class KrakenMind {
                 }
             }
         }
+    }
+
+    private boolean isTargetCoolingDown(
+            final List<TentacleEntity> tentacles,
+            final UUID targetId,
+            final long gameTime
+    ) {
+        for (final TentacleEntity tentacle : tentacles) {
+            if (tentacle.brain().isExtractionCoolingDown(targetId, gameTime)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void logAssignment(final TentacleEntity tentacle, final LivingEntity target, final long gameTime) {

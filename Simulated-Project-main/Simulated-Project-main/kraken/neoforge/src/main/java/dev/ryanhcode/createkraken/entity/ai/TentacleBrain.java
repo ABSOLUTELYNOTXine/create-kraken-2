@@ -22,10 +22,11 @@ import java.util.UUID;
 
 public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 16;
-    private static final int EXTRACTION_RETRY_TICKS = 20;
-    private static final int MAX_EXTRACTION_FAILURES = 6;
-    private static final int EXTRACTION_STALL_TIMEOUT_TICKS = 50;
-    private static final int MAX_EXTRACTION_DURATION_TICKS = 200;
+    private static final int EXTRACTION_RETRY_TICKS = 10;
+    private static final int MAX_EXTRACTION_FAILURES = 4;
+    private static final int EXTRACTION_STALL_TIMEOUT_TICKS = 35;
+    private static final int MAX_EXTRACTION_DURATION_TICKS = 120;
+    private static final int EXTRACTION_TARGET_COOLDOWN_TICKS = 60;
     private static final double EXTRACTION_PROGRESS_DISTANCE = 0.18;
     private static final double EXTRACTION_ARRIVAL_DISTANCE = 0.45;
     private static final double EXTRACTION_OPEN_HORIZONTAL_ROOM = 1.5;
@@ -79,6 +80,8 @@ public final class TentacleBrain {
     private long extractionLastProgressTick = Long.MIN_VALUE;
     private Vec3 extractionLastProgressCenter;
     private int extractionFailureCount;
+    private UUID extractionRejectedTargetId;
+    private long extractionRetryAfterTick = Long.MIN_VALUE;
     private Vec3 lastPlannedTargetPosition;
     private Vec3 lastObservedTargetPosition;
     private Vec3 estimatedTargetVelocity = Vec3.ZERO;
@@ -280,6 +283,12 @@ public final class TentacleBrain {
 
     public boolean hasTargetMemory(final long gameTime) {
         return this.target != null && this.hasRecentTargetMemory(gameTime);
+    }
+
+    public boolean isExtractionCoolingDown(final UUID targetId, final long gameTime) {
+        return targetId != null
+                && targetId.equals(this.extractionRejectedTargetId)
+                && gameTime < this.extractionRetryAfterTick;
     }
 
     public boolean isCaptureSequenceActive() {
@@ -995,6 +1004,8 @@ public final class TentacleBrain {
         List<Vec3> bestPath = null;
         Vec3 bestGoal = null;
         double bestScore = Double.NEGATIVE_INFINITY;
+        int pathSearches = 0;
+        search:
         for (final Vec3 direction : directions) {
             for (final double distance : distances) {
                 final Vec3 candidateCenter = currentCenter.add(direction.scale(distance));
@@ -1008,6 +1019,10 @@ public final class TentacleBrain {
                     continue;
                 }
 
+                if (pathSearches >= 4) {
+                    break search;
+                }
+                pathSearches++;
                 final List<Vec3> candidatePath = TentaclePathfinder.findEntityPath(
                         tentacle,
                         currentCenter,
@@ -1091,7 +1106,7 @@ public final class TentacleBrain {
             this.extractionFailureCount = 0;
         } else if (this.extractionLastProgressTick != Long.MIN_VALUE
                 && gameTime - this.extractionLastProgressTick >= EXTRACTION_STALL_TIMEOUT_TICKS) {
-            this.retryExtraction(tentacle, gameTime, "NO_TARGET_PROGRESS", 1);
+            this.retryExtraction(tentacle, gameTime, "NO_TARGET_PROGRESS", EXTRACTION_RETRY_TICKS);
             return currentTip;
         }
 
@@ -1231,6 +1246,10 @@ public final class TentacleBrain {
             final long gameTime,
             final String reason
     ) {
+        if (this.target != null) {
+            this.extractionRejectedTargetId = this.target.getUUID();
+            this.extractionRetryAfterTick = gameTime + EXTRACTION_TARGET_COOLDOWN_TICKS;
+        }
         CreateKraken.LOGGER.warn(
                 "[Create Kraken extraction] tentacle={} target={} result=ABORTED action=RELEASE_WITHOUT_THROW reason={} elapsedTicks={}",
                 tentacle.getUUID(),

@@ -52,3 +52,15 @@ Detailed implementation and acceptance cases: TEST_REPORT_053_CONTEXTUAL_CAPTURE
 The central Kraken body entity/model, final mounts, authored tentacle clips, dedicated sounds, autonomous ship hunting/restraint and other presentation assets remain separate unfinished work.
 
 **Current decision: keep developing. Not YouTube-ready.**
+
+
+## Build #180 incremental safeguards
+
+Build #180 tightens the Build #179 extraction behavior:
+
+- Replans after 10 ticks rather than 20; four failures rather than six; no-progress timeout 35 rather than 50 ticks; total extraction time 120 rather than 200 ticks.
+- A failed target is suppressed for 60 ticks across its KrakenMind owner group so a helper does not immediately take over and repeat the same failed extraction.
+- One extraction planning call is capped at four full-body A* searches. Cached paths are still validated every two ticks, without rebuilding A* every tick.
+- Dynamic peer-tentacle BODY OBBs remain route obstacles. A tentacle blocked by another arm retries after the bounded navigation delay; an independent clear opening can still be used in parallel.
+
+**Build #180 status: test candidate only.** The runtime acceptance matrix remains mandatory before recording or presenting the mod. See [TEST_REPORT_054](TEST_REPORT_054_BUILD180_EXTRACTION_RETRY_BUDGET_AND_TARGET_COOLDOWN.md).

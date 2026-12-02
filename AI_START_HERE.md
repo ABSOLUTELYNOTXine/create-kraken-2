@@ -1374,3 +1374,23 @@ Path navigation and teamwork:
 - AABB obstacle shapes are retained unexpanded and expanded by the per-edge clearance at query time. Tangential contact with a collision-shape face is treated as touching, not as penetration, so a target standing on a floor is not classified as blocked in every horizontal direction.
 
 Build #179 final source commit: b579995acb8d2d74176dbf059a989d67f00c6736. GitHub Actions compile/package: SUCCESS, run [46922269631](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922269631), artifact ID 15630300000. Artifact ZIP SHA-256: 2026f7c193a702f438d1a90d64705a192336c995e9cf95d99b1be25005b45f96; mod JAR SHA-256: 7c40f304c1bacf9fe6230c936c70d1fe46b81ea7235a24b6be155ae0e03bcee5; Sources JAR SHA-256: cc25d979ad44dcf3155b8e2d4e9768a3a6eda67d023cc5c5be2f0525249ce350. The downloaded ZIP and both JARs were inspected. Compiled bytecode contains the space-assessment branch, active lift target, selected throw stroke, peer-arm OBB indexing and path revalidation. This is compile/package, artifact and bytecode verification only. Minecraft runtime acceptance remains pending. Do not label the feature showcase-ready until the report 053 acceptance matrix passes, including ordinary blocks and rotated/moving Sable SubLevels, Player and Mob capture, two-arm single-aperture yielding, and performance with the intended arm count.
+
+
+## 77. Build #180 — faster bounded extraction retries and group cooldown
+
+The owner supplied Build #178 latest.log and debug.log. In latest.log, one capture repeatedly failed with NO_SAFE_ROUTE (retry numbers 1/6 through 5/6) and aborted without a throw after 100 ticks. Other captures in the same session did find and complete routes. The logs contain no Create: Kraken exception explaining the failed route. Sampled ship probes show uniqueSubLevels=0, so the supplied session does not verify a route through a live Sable SubLevel hull. Full findings are in TEST_REPORT_054.
+
+Build #179's state flow is retained: the full target AABB is assessed for open space; outdoor targets skip extraction; enclosed targets use body-sized 3D pathfinding; after extraction the target is lifted to 75% of the main TentacleEntity AABB height from its bottom, subject to safe proximal reach; the throw stroke is checked before windup.
+
+Build #180 tightens the failure and CPU budgets:
+
+- Extraction retry delay: 20 → 10 ticks.
+- Failed attempts: 6 → 4.
+- No-progress timeout: 50 → 35 ticks; a no-progress retry is rate-limited to 10 ticks instead of 1.
+- Total extraction time: 200 → 120 ticks.
+- An extraction-aborted target is placed on a 60-tick cooldown shared across the KrakenMind owner group. The primary arm and helper arm cannot immediately reselect the same failed target during that cooldown.
+- One extraction planning attempt performs at most four full-body A* route searches. Existing A* expansion, block and obstacle limits are unchanged. Cached paths continue to be checked at the existing two-tick interval rather than rebuilding A* each tick.
+
+Dynamic peer-arm OBB path obstacles from Build #179 remain in place. An arm whose route becomes blocked by another arm enters BLOCKED and retries after the bounded delay; a separate clear opening remains available for parallel movement. This is physical right-of-way based on current geometry, not an omniscient hole-reservation system.
+
+Compile/runtime status and required acceptance tests are recorded in TEST_REPORT_054. Build #180 must remain a test candidate, not a presentation build, until open-ground capture, enclosed extraction, Player/Mob lift, two-arm passage yielding, moving Sable SubLevels and performance tests pass.
