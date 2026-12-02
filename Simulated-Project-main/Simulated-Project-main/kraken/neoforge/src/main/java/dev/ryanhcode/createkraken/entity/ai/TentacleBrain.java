@@ -23,6 +23,10 @@ import java.util.UUID;
 public final class TentacleBrain {
     private static final int MAX_CANDIDATES = 16;
     private static final int EXTRACTION_RETRY_TICKS = 20;
+    private static final int MAX_EXTRACTION_FAILURES = 6;
+    private static final int EXTRACTION_STALL_TIMEOUT_TICKS = 50;
+    private static final int MAX_EXTRACTION_DURATION_TICKS = 200;
+    private static final double EXTRACTION_PROGRESS_DISTANCE = 0.18;
     private static final double EXTRACTION_ARRIVAL_DISTANCE = 0.45;
     private static final double EXTRACTION_OPEN_HORIZONTAL_ROOM = 1.5;
     private static final double EXTRACTION_OPEN_VERTICAL_ROOM = 0.0;
@@ -32,7 +36,7 @@ public final class TentacleBrain {
     private static final int MAX_INGRESS_POINTS = 32;
     private static final double ROUTE_POINT_MIN_DISTANCE = 0.45;
     private static final double ROUTE_ARRIVAL_DISTANCE_LINKS = 0.18;
-    private static final int MIN_TARGET_COMMITMENT_TICKS = 30;
+    private static final int MIN_TARGET_COMMITMENT_TICKS = 80;
     private static final int WRAP_DURATION_TICKS = 42;
     private static final int LIFT_DURATION_TICKS = 24;
     private static final int WINDUP_DURATION_TICKS = 8;
@@ -44,7 +48,7 @@ public final class TentacleBrain {
     private static final double TARGET_HEIGHT_FROM_HITBOX_BASE_FRACTION = 0.70;
     private static final double PRE_WRAP_REACH_SAFETY_FACTOR = 0.95;
     private static final int SENSE_INTERVAL_TICKS = 1;
-    private static final int MAX_TARGET_MEMORY_TICKS = 50;
+    private static final int MAX_TARGET_MEMORY_TICKS = 100;
     private static final int BLOCKED_RETRY_TICKS = 10;
     private static final int STALL_CHECK_TICKS = 16;
     private static final double TARGET_REPLAN_DISTANCE_SCALE = 0.35;
@@ -68,6 +72,10 @@ public final class TentacleBrain {
     private int extractionPathIndex;
     private Vec3 extractionGoalCenter;
     private long nextExtractionRetryTick;
+    private long extractionStartedTick = Long.MIN_VALUE;
+    private long extractionLastProgressTick = Long.MIN_VALUE;
+    private Vec3 extractionLastProgressCenter;
+    private int extractionFailureCount;
     private Vec3 lastPlannedTargetPosition;
     private Vec3 lastObservedTargetPosition;
     private Vec3 estimatedTargetVelocity = Vec3.ZERO;
@@ -266,6 +274,14 @@ public final class TentacleBrain {
         return this.target == null
                 || this.targetAssignedTick == Long.MIN_VALUE
                 || gameTime - this.targetAssignedTick >= MIN_TARGET_COMMITMENT_TICKS;
+    }
+
+    public boolean hasTargetMemory(final long gameTime) {
+        return this.target != null && this.hasRecentTargetMemory(gameTime);
+    }
+
+    public boolean isCaptureSequenceActive() {
+        return this.isCaptureSequence();
     }
 
     public Vec3 facingFocusPosition(final TentacleEntity tentacle) {
@@ -615,6 +631,10 @@ public final class TentacleBrain {
         this.extractionPathIndex = 0;
         this.extractionGoalCenter = null;
         this.nextExtractionRetryTick = 0L;
+        this.extractionStartedTick = Long.MIN_VALUE;
+        this.extractionLastProgressTick = Long.MIN_VALUE;
+        this.extractionLastProgressCenter = null;
+        this.extractionFailureCount = 0;
         Vec3 outward = this.target.getBoundingBox().getCenter().subtract(tentacle.position());
         outward = new Vec3(outward.x, 0.0, outward.z);
         if (outward.lengthSqr() < 1.0E-6) {
@@ -831,6 +851,11 @@ public final class TentacleBrain {
             this.finishCaptureSequence(tentacle, false);
             return;
         }
+        if (this.extractionStartedTick == Long.MIN_VALUE) {
+            this.extractionStartedTick = gameTime;
+            this.extractionLastProgressTick = gameTime;
+            this.extractionLastProgressCenter = this.target.getBoundingBox().getCenter();
+        }
 
         final AABB currentBounds = this.captureBounds(tentacle);
         if (currentBounds == null) {
@@ -935,14 +960,10 @@ public final class TentacleBrain {
         }
 
         if (bestPath == null || bestGoal == null) {
-            this.extractionPath = List.of();
-            this.extractionPathIndex = 0;
-            this.extractionGoalCenter = null;
-            this.nextExtractionRetryTick = gameTime + EXTRACTION_RETRY_TICKS;
-            CreateKraken.LOGGER.warn(
-                    "[Create Kraken extraction] tentacle={} target={} result=NO_SAFE_ROUTE action=KEEP_HOLDING retryTicks={}",
-                    tentacle.getUUID(),
-                    this.target.getUUID(),
+            this.retryExtraction(
+                    tentacle,
+                    gameTime,
+                    "NO_SAFE_ROUTE",
                     EXTRACTION_RETRY_TICKS
             );
             return;
@@ -955,6 +976,8 @@ public final class TentacleBrain {
         this.filteredNavigationGoal = null;
         this.state = State.EXTRACTING;
         this.capturePhaseStartTick = gameTime;
+        this.extractionLastProgressTick = gameTime;
+        this.extractionLastProgressCenter = this.target.getBoundingBox().getCenter();
         CreateKraken.LOGGER.info(
                 "[Create Kraken extraction] tentacle={} target={} result=ROUTE_FOUND waypoints={} destination={} routeLength={}",
                 tentacle.getUUID(),
@@ -984,6 +1007,23 @@ public final class TentacleBrain {
         final double halfHeight = this.target.getBbHeight() * 0.5;
         final double arrivalSqr = EXTRACTION_ARRIVAL_DISTANCE * EXTRACTION_ARRIVAL_DISTANCE;
         final Vec3 actualCenter = this.target.getBoundingBox().getCenter();
+        if (this.extractionStartedTick == Long.MIN_VALUE) {
+            this.extractionStartedTick = gameTime;
+        }
+        if (gameTime - this.extractionStartedTick >= MAX_EXTRACTION_DURATION_TICKS) {
+            this.abortExtraction(tentacle, gameTime, "MAX_DURATION");
+            return currentTip;
+        }
+        if (this.extractionLastProgressCenter == null
+                || actualCenter.distanceTo(this.extractionLastProgressCenter) >= EXTRACTION_PROGRESS_DISTANCE) {
+            this.extractionLastProgressCenter = actualCenter;
+            this.extractionLastProgressTick = gameTime;
+            this.extractionFailureCount = 0;
+        } else if (this.extractionLastProgressTick != Long.MIN_VALUE
+                && gameTime - this.extractionLastProgressTick >= EXTRACTION_STALL_TIMEOUT_TICKS) {
+            this.retryExtraction(tentacle, gameTime, "NO_TARGET_PROGRESS", 1);
+            return currentTip;
+        }
 
         while (this.extractionPathIndex < this.extractionPath.size()
                 && actualCenter.distanceToSqr(this.extractionPath.get(this.extractionPathIndex)) <= arrivalSqr) {
@@ -1005,11 +1045,7 @@ public final class TentacleBrain {
                 EXTRACTION_OPEN_VERTICAL_ROOM
         );
         if (!openDestination) {
-            this.extractionPath = List.of();
-            this.extractionPathIndex = 0;
-            this.extractionGoalCenter = null;
-            this.state = State.HOLDING;
-            this.nextExtractionRetryTick = gameTime + EXTRACTION_RETRY_TICKS;
+            this.retryExtraction(tentacle, gameTime, "DESTINATION_BLOCKED", EXTRACTION_RETRY_TICKS);
             return currentTip;
         }
 
@@ -1045,14 +1081,11 @@ public final class TentacleBrain {
                 || !TentaclePathfinder.hasEntityClearSegment(
                         tentacle, this.extractionGoalCenter, forwardReleaseCenter, currentBounds
                 )) {
-            this.extractionPath = List.of();
-            this.extractionPathIndex = 0;
-            this.extractionGoalCenter = null;
-            this.state = State.HOLDING;
-            this.nextExtractionRetryTick = gameTime + EXTRACTION_RETRY_TICKS;
+            this.retryExtraction(tentacle, gameTime, "THROW_STROKE_BLOCKED", EXTRACTION_RETRY_TICKS);
             return currentTip;
         }
 
+        final Vec3 completedDestination = this.extractionGoalCenter;
         this.liftedTargetPosition = extractedFeet;
         this.throwDirection = outward;
         this.windupTipStartPosition = currentTip;
@@ -1066,7 +1099,7 @@ public final class TentacleBrain {
                 "[Create Kraken extraction] tentacle={} target={} result=COMPLETE destination={} triangleError={} backSwingDistance={}",
                 tentacle.getUUID(),
                 this.target.getUUID(),
-                this.extractionGoalCenter == null ? extractedFeet : this.extractionGoalCenter,
+                completedDestination,
                 triangleError,
                 backSwingDistance
         );
@@ -1119,6 +1152,55 @@ public final class TentacleBrain {
                 && this.target.level() == tentacle.level();
     }
 
+    private void retryExtraction(
+            final TentacleEntity tentacle,
+            final long gameTime,
+            final String reason,
+            final int retryDelayTicks
+    ) {
+        this.extractionFailureCount++;
+        if (this.extractionFailureCount >= MAX_EXTRACTION_FAILURES
+                || this.extractionStartedTick != Long.MIN_VALUE
+                && gameTime - this.extractionStartedTick >= MAX_EXTRACTION_DURATION_TICKS) {
+            this.abortExtraction(tentacle, gameTime, reason);
+            return;
+        }
+
+        this.extractionPath = List.of();
+        this.extractionPathIndex = 0;
+        this.extractionGoalCenter = null;
+        this.extractionLastProgressCenter = this.isValidCaptureTarget(tentacle)
+                ? this.target.getBoundingBox().getCenter()
+                : null;
+        this.extractionLastProgressTick = gameTime;
+        this.state = State.HOLDING;
+        this.nextExtractionRetryTick = gameTime + retryDelayTicks;
+        CreateKraken.LOGGER.warn(
+                "[Create Kraken extraction] tentacle={} target={} result=REPLAN reason={} failures={}/{} retryTicks={}",
+                tentacle.getUUID(),
+                this.target == null ? "none" : this.target.getUUID(),
+                reason,
+                this.extractionFailureCount,
+                MAX_EXTRACTION_FAILURES,
+                retryDelayTicks
+        );
+    }
+
+    private void abortExtraction(
+            final TentacleEntity tentacle,
+            final long gameTime,
+            final String reason
+    ) {
+        CreateKraken.LOGGER.warn(
+                "[Create Kraken extraction] tentacle={} target={} result=ABORTED action=RELEASE_WITHOUT_THROW reason={} elapsedTicks={}",
+                tentacle.getUUID(),
+                this.target == null ? "none" : this.target.getUUID(),
+                reason,
+                this.extractionStartedTick == Long.MIN_VALUE ? 0L : gameTime - this.extractionStartedTick
+        );
+        this.finishCaptureSequence(tentacle, true);
+    }
+
     private void finishCaptureSequence(final TentacleEntity tentacle, final boolean clearTarget) {
         if (this.captureClaimed && this.target != null) {
             TentacleCaptureManager.release(this.target, tentacle, Vec3.ZERO);
@@ -1132,6 +1214,10 @@ public final class TentacleBrain {
         this.extractionPathIndex = 0;
         this.extractionGoalCenter = null;
         this.nextExtractionRetryTick = 0L;
+        this.extractionStartedTick = Long.MIN_VALUE;
+        this.extractionLastProgressTick = Long.MIN_VALUE;
+        this.extractionLastProgressCenter = null;
+        this.extractionFailureCount = 0;
         this.throwDirection = new Vec3(1.0, 0.0, 0.0);
         this.liftHeight = 0.0;
         this.backSwingDistance = 0.0;

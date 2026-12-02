@@ -105,8 +105,15 @@ public final class KrakenMind {
                 continue;
             }
 
+            if (brain.isCaptureSequenceActive()) {
+                assignedTentacles.add(tentacle);
+                reservedTargets.add(currentTargetId);
+                continue;
+            }
+
             if (brain.taskRole() == TentacleBrain.TaskRole.FLANK) {
                 if (TentacleCaptureManager.isCaptured(currentTarget)
+                        || brain.hasTargetMemory(gameTime)
                         || candidateMap.getOrDefault(tentacle, List.of()).stream()
                         .anyMatch(candidate -> candidate.target().getUUID().equals(currentTargetId))) {
                     assignedTentacles.add(tentacle);
