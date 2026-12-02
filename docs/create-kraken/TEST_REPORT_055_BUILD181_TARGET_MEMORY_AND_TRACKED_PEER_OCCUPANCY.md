@@ -1,6 +1,6 @@
 # TEST_REPORT_055 — Build #181 target memory retention and tracked peer-chain path occupancy
 
-**Status:** source change committed; GitHub Actions compile/package and artifact verification pending; Minecraft runtime acceptance pending.  
+**Status:** GitHub Actions compile/package SUCCESS; downloaded artifact and bytecode verified; Minecraft runtime acceptance pending.  
 **Branch:** `rebuild/build104-foundation`  
 **Base:** Build #180 commit `e9a7dac537e4b5f901d27a0a045c26700fbc1e74`.
 
@@ -46,3 +46,20 @@ The scan iterates the tracked set, but expensive OBB tests remain spatially cull
 ## What this does not prove
 
 CI compile/package and bytecode inspection do not establish in-game navigation quality. The geometric right-of-way model depends on up-to-date physics snapshots; it is not a centralized aperture reservation queue. Runtime tests remain mandatory, especially for long chains whose root is far from the opening.
+
+
+## Build #181 CI and artifact verification
+
+Source commit: `ef364e0d4cedae0ecfa83639ce0511b9b2015851`.
+
+GitHub Actions compile/package: **SUCCESS**, run [46923211947](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46923211947), artifact ID `15631056106`.
+
+Artifact ZIP SHA-256: `98f0b7fa78b429365d0ba4139b6c5b5b8590d3fa94b017bbe3b52d9228bd5f68` (matches the GitHub artifact digest).
+
+Mod JAR SHA-256: `c10525936a4d9e30a587976af5290d5e68fecf9b8dd21318520daae33f29e9c6`.
+
+Sources JAR SHA-256: `73bbfa1727a286c62cb05a87345ace5b95cc027d1696db976863893263fb3cf1`.
+
+Artifact ZIP contains both Mod and Sources JARs. The source archive contains the primary-target recent-memory retention condition and `TentaclePhysicsHandler.getTracked(level)` peer enumeration. Compiled bytecode confirms calls to `TentacleBrain.hasTargetMemory` on the primary-retention branch and `TentaclePhysicsHandler.getTracked` during PathQuery peer indexing. Build #180 retry/cooldown limits and Build #179 75% AABB lift constants also remain in the Build #181 bytecode.
+
+This verifies compilation, packaging and the expected code in the delivered artifact. It does not prove the in-game choreography. Runtime acceptance remains pending.

@@ -1395,6 +1395,8 @@ Dynamic peer-arm OBB path obstacles from Build #179 remain in place. An arm whos
 
 Compile/runtime status and required acceptance tests are recorded in TEST_REPORT_054. Build #180 must remain a test candidate, not a presentation build, until open-ground capture, enclosed extraction, Player/Mob lift, two-arm passage yielding, moving Sable SubLevels and performance tests pass.
 
+Build #180 final source commit: e9a7dac537e4b5f901d27a0a045c26700fbc1e74. GitHub Actions compile/package: SUCCESS, run [46922789840](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922789840), artifact ID 15630670653. Artifact ZIP SHA-256: f65d80c1138944a1d3f50d2e4459aab5a2ee6efaa0a0262215cfd9414e40a8fe; mod JAR SHA-256: 4bae29c9cdaa1957fc8a0d16c66421fe3ffac8be1a09feeb1ef3f43490230e49; Sources JAR SHA-256: 440c7bf50c9a662ce28fc04dadb6f7a045889d755cd25ae9701329e20d95ab07. Downloaded artifact, Mod JAR and Sources JAR were inspected. Build #180 is compile/artifact verified only; runtime acceptance remains pending.
+
 
 ## 78. Build #181 — memory-retained primary target and tracked peer-chain occupancy
 
@@ -1411,4 +1413,6 @@ Passage pathfinding:
 - The pathfinder now tests the actual current BODY OBB hitboxes of distal peer segments (indices 3–9) and spatially indexes only those whose expanded bounds intersect the local search bounds. The existing 512-shape cap remains.
 - Existing cached-path validation at two-tick intervals now sees these tracked peer-chain OBBs. An occupied passage becomes blocked; another arm may wait/retry or take a separate clear route. This is geometric right-of-way, not an all-knowing global reservation table.
 
-The changes are source-level only until Build #181 CI and artifact verification complete. Runtime acceptance remains separate. Test occlusion-memory retention, one-aperture yielding, two-aperture parallel movement, and tick cost with the intended arm count.
+Build #181 final source commit: ef364e0d4cedae0ecfa83639ce0511b9b2015851. GitHub Actions compile/package: SUCCESS, run [46923211947](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46923211947), artifact ID 15631056106. Artifact ZIP SHA-256: 98f0b7fa78b429365d0ba4139b6c5b5b8590d3fa94b017bbe3b52d9228bd5f68; Mod JAR SHA-256: c10525936a4d9e30a587976af5290d5e68fecf9b8dd21318520daae33f29e9c6; Sources JAR SHA-256: 73bbfa1727a286c62cb05a87345ace5b95cc027d1696db976863893263fb3cf1. Downloaded ZIP digest matches GitHub artifact digest. Mod JAR, Sources JAR and bytecode were inspected. Bytecode confirms the primary target memory gate and full tracked peer-arm OBB enumeration. CI/package/bytecode verification does not establish Minecraft runtime behavior.
+
+Build #181 is compile/package and artifact verified. Runtime acceptance remains separate. Test occlusion-memory retention, one-aperture yielding, two-aperture parallel movement, and tick cost with the intended arm count.

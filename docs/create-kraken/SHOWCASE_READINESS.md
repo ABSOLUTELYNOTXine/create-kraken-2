@@ -1,6 +1,6 @@
 # Create: Kraken — presentation readiness
 
-**Status: NOT READY — Build #179 is compile-verified but not runtime-approved.**
+**Status: NOT READY — Build #181 is compile-verified but not runtime-approved.**
 
 Current branch: rebuild/build104-foundation  
 Current source baseline before Build #181: Build #180, commit e9a7dac537e4b5f901d27a0a045c26700fbc1e74  
@@ -64,3 +64,14 @@ Build #180 tightens the Build #179 extraction behavior:
 - Dynamic peer-tentacle BODY OBBs remain route obstacles. A tentacle blocked by another arm retries after the bounded navigation delay; an independent clear opening can still be used in parallel.
 
 **Build #180 status: test candidate only.** The runtime acceptance matrix remains mandatory before recording or presenting the mod. See [TEST_REPORT_054](TEST_REPORT_054_BUILD180_EXTRACTION_RETRY_BUDGET_AND_TARGET_COOLDOWN.md).
+
+
+## Build #180 verification
+
+Build #180 source commit: `e9a7dac537e4b5f901d27a0a045c26700fbc1e74`. GitHub Actions run [46922789840](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922789840): **SUCCESS**, artifact ID `15630670653`. ZIP, Mod JAR and Sources JAR checksums are preserved in TEST_REPORT_054. This is build/artifact verification, not runtime acceptance.
+
+## Build #181 verification
+
+Build #181 source commit: `ef364e0d4cedae0ecfa83639ce0511b9b2015851`. GitHub Actions run [46923211947](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46923211947): **SUCCESS**, artifact ID `15631056106`. Artifact ZIP and both JARs were downloaded and inspected; hashes are in TEST_REPORT_055. Runtime acceptance remains pending.
+
+Build #181 additionally stabilizes primary target assignment through short visibility gaps using the finite 100-tick observation memory, and includes the full loaded/tracked tentacle set in peer OBB path occupancy checks. It remains a test candidate. Do not mark YouTube-ready until the runtime gate above passes.
