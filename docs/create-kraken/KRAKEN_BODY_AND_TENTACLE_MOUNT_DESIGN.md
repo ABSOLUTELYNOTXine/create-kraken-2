@@ -130,3 +130,19 @@ Separate `/summon` instances remain independent by default. For a controlled sho
 ~~~
 
 The explicit persisted `KrakenOwner` UUID set by `attachToKraken(ownerUUID, mountIndex)` always takes precedence over a scoreboard tag. This is not proximity-based grouping and does not merge unrelated nearby Kraken instances. The tag is a temporary integration bridge for manually spawned showcase arms; the eventual body/mount entity remains the production source of owner identity and socket index.
+ 
+## 11. Current manual test-team ownership rule (Build #177)
+
+The earlier section describing separate untagged /summon instances as separate coordination groups is superseded for the current standalone prototype test stage.
+
+- If a tentacle has attachToKraken(ownerUUID,mountIndex), that explicit owner and socket index take precedence.
+- Otherwise, the first kraken-team:<id> scoreboard tag supplies a deterministic team UUID.
+- Otherwise, an unmounted and untagged test tentacle resolves to one deterministic default test owner per dimension. This lets two nearby manual summons share one KrakenMind without proximity heuristics.
+
+Thus, for two appended test arms in one dimension, no tag is required. To keep separate manually summoned prototype teams apart, apply different tags to the intended members:
+
+~~~mcfunction
+/tag @e[type=create_kraken:tentacle,limit=2,sort=nearest] add kraken-team:showcase_a
+~~~
+
+Use a different suffix such as showcase_b for another team. Do not rely on the dimension-wide default grouping to represent multiple independent Kraken bodies; the real production solution remains one body entity assigning explicit owner UUID and mount indices.

@@ -1287,3 +1287,19 @@ GitHub Actions compile/package: **SUCCESS** on final source commit §4e636578460
 The downloaded artifact ZIP, Sources JAR and Mod JAR were inspected. Source and bytecode contain the bounded 3D A* pathfinder, reverse ingress history/RETREATING state, CAPTURE/FLANK task roles, shared group candidate broadphase, scoreboard-tag team identity and Sable SubLevel line-of-sight checks. The final trail-compaction source revision is included in this artifact.
 
 **Runtime verification boundary:** CI and artifact inspection establish compile/package and the presence of these code paths only. They do not prove every hole width, orientation, Sable ship transform, reverse traversal, or multiplayer pincer case works in Minecraft. The owner runtime matrix in Report 050 remains required before calling this a YouTube-ready final build.
+ 
+## 73. Build #175 runtime rejection and Build #177 correction
+
+The owner rejected Build #175 after an in-game test. The uploaded screenshot showed a loose/overlapping segment-OBB arrangement around the ship deck rather than a clean triangle, and the owner reported that multiple tentacles interfered, failed to reach the Player and could not reliably navigate openings. The supplied latest(4).log contains 82 [Create Kraken mind] entries. At lines 2425–2426 two test tentacles assign the same Player UUID as CAPTURE_TARGET, but they report different owner UUIDs and mount=-1. There are no FLANK_PLAYER entries. The log therefore confirms that those manual summons were split into independent KrakenMind groups. At a sampled two-tentacle Player SAT resolver entry (line 2318), the resolver reports zero correction passes and zero remaining contacts; this is diagnostic for that sample only, not a complete causal explanation.
+
+Build #177 corrects several independent issues:
+
+- Manual, unmounted, untagged tentacles now share a deterministic default test owner UUID per dimension. This is a temporary demo grouping only. A shared scoreboard tag kraken-team:<id> explicitly creates another test group; different IDs keep groups separate. Explicit attachToKraken(ownerUUID,mountIndex) ownership has priority over both.
+- Root focus now follows the active navigation/retreat/extraction waypoint. Route-following and retreat receive stronger root turning and tip steering, so root and tip no longer intentionally pull toward different directions.
+- The local A* search margin/expansion budget are increased. Clearance-expanded normal-block geometry is indexed in every cell it overlaps, fixing neighboring-cell misses.
+- The capture AABB follows the target's effective next position during the procedural support hand-off and later capture phases. The solver reports closure error for actual world nodes 7–10. LIFTING is gated by both the segment-7 hand-off and measured triangle closure; the old hand-off timeout release was removed.
+- EXTRACTING is mandatory after HOLDING. It searches for a body-sized route along the reverse ingress direction (or a root-direction fallback), checks the complete captured AABB through the opening, stays within 95% of proximal reach available before the terminal capture links, verifies the destination and the back-swing/release swept volume, then and only then enters WINDUP. If no safe route/stroke exists, the entity remains held and the search retries.
+
+Build #177 compile/package and artifact inspection passed on commit 0a61f337ca569e092d8e83d021542ce916363137; run [46899337221](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46899337221), artifact ID 15615741457. Artifact and JAR hashes, code paths and runtime matrix are in TEST_REPORT_051_RUNTIME_REJECTION_AND_BUILD177_PATH_COORDINATION_CAPTURE_EXTRACTION.md.
+
+**Verification boundary:** Build #177 is compiled and packaged; it has not been accepted in Minecraft. Build #175's visual/runtime defects are considered real until the owner re-tests the new candidate. Showcase readiness remains NO.

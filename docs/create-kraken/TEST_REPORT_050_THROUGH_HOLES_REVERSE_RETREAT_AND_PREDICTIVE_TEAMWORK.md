@@ -90,3 +90,7 @@ Final artifact hashes:
 The final archive was downloaded and inspected. The Sources JAR includes the bounded 3D A* pathfinder, SubLevel path snapshot, final 32-point ingress compaction, reverse retreat, flank support role, multi-point body sensing and bounded prediction. The compiled Mod JAR contains §TentaclePathfinder§, §PathCollisionSnapshot§, §RETREATING§, §FLANK§ and §SUPPORTING§; bytecode inspection confirms the brain invokes A* for both approach and stalled retreat, the visibility path checks Sable SubLevel geometry, KrakenMind uses the shared candidate-list overload and emits the CAPTURE/FLANK task labels, and TentacleEntity resolves the scoreboard owner tag.
 
 Compile/package and artifact inspection do not prove in-game opening selection, reverse movement stability, SubLevel geometry correctness or pincer quality. Owner Minecraft runtime acceptance remains pending the matrix above. Do not describe the feature as YouTube-ready until those scenarios are observed in game.
+ 
+## Runtime rejection and superseding correction
+
+The owner later tested Build #175 and rejected its coordination, navigation, terminal triangle and capture presentation. The actual runtime diagnosis and the Build #177 fixes superseding this report are recorded in TEST_REPORT_051_RUNTIME_REJECTION_AND_BUILD177_PATH_COORDINATION_CAPTURE_EXTRACTION.md. Report 050 remains a record of the earlier implementation, not evidence that those behaviors were accepted.

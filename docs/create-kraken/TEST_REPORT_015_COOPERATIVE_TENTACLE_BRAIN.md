@@ -81,3 +81,9 @@ The one-tentacle approach behavior can be tested now. Multi-tentacle assignment 
 - ship detection/classification and ship-specific roles;
 - multi-role reservations for a shared ship target;
 - attacks, block destruction, severing, or combat behavior.
+ 
+## Runtime correction — manual summon grouping (Build #177)
+
+The original report correctly described the early coordinator: separate /summon instances were independent until a parent body attached them to a shared owner UUID. That statement is historical and is superseded for the current standalone testing stage.
+
+Build #177 adds a deterministic default test owner per dimension for unmounted, untagged tentacles. This lets ordinary manually summoned test arms cooperate in one prototype group. An explicit kraken-team:<id> scoreboard tag selects a distinct test team, while attachToKraken(ownerUUID,mountIndex) remains authoritative. This is only a test bridge; it is not a substitute for the production body/mount entity.

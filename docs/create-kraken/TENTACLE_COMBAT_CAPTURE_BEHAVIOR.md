@@ -391,3 +391,29 @@ For a Player, KrakenMind may assign one arm as the primary CAPTURE arm and one a
 Perception uses discrete distal sensors and several candidate body-surface points. Ordinary block and Sable SubLevel occlusion are both respected. Visible samples update bounded velocity/acceleration and Player-facing estimates; hidden movement is only extrapolated briefly with declining confidence. No hidden live target coordinates are used as a steering goal after observation memory expires.
 
 For manually summoned showcase arms, apply the same scoreboard tag `kraken-team:<id>` to put them in one coordination group. The explicit body-owner UUID/mount-index attachment remains the production authority and overrides this test grouping. See `TEST_REPORT_050_THROUGH_HOLES_REVERSE_RETREAT_AND_PREDICTIVE_TEAMWORK.md` for limits and runtime cases. Compilation/package success is not a substitute for in-game opening, retreat, pincer and Sable SubLevel tests.
+ 
+## 27. Build #177 — route-driven root control, closure-gated capture and mandatory open-space extraction
+
+Build #175 was rejected by the owner in runtime testing. The supplied log showed two manual tentacles with mount=-1 under different owner UUIDs, both selecting the same Player as CAPTURE_TARGET, with no FLANK_PLAYER assignments. The root also continued to focus the Player while the tip followed route waypoints, creating conflicting control targets. The screenshot showed a loose terminal wrap rather than a convincing triangle.
+
+Build #177 applies these corrections:
+
+- Manual standalone tentacles without an explicit owner or team tag share a deterministic default test owner per dimension. kraken-team:<id> creates an explicit test group; distinct IDs separate groups. attachToKraken(ownerUUID,mountIndex) remains the production authority and takes precedence.
+- facingFocusPosition() prefers the active path waypoint while navigating, retreating or extracting. Root turn speed and XPBD tip steering are stronger during navigation, blocked recovery and retreat.
+- The A* search is wider and has a higher bounded expansion budget. Expanded world-block collision shapes are spatially indexed into all cells they actually overlap.
+- captureBounds(tentacle) follows the target's effective next position during the procedural support hand-off. The solver exposes actual world-space closure error for the nodes that form the final triangle. LIFTING requires segment-7 support and closure within tolerance; the failed-handoff timeout no longer releases a target into a throw with an open triangle.
+
+### Mandatory EXTRACTING phase
+
+The sequence is now WRAPPING → LIFTING → HOLDING → EXTRACTING → WINDUP → THROWING → RECOVERING.
+
+EXTRACTING:
+1. Prefers the reverse of the actual ingress trail; root direction is a fallback.
+2. Uses findEntityPath() with the full captured entity AABB, not the tip-clearance radius.
+3. Rejects passages the Player/Mob body cannot fit through.
+4. Caps the extraction path at 95% of maximumReachBeforeTerminalWrap(), reserving links 7–9 for the capture triangle.
+5. Requires a clear destination with horizontal room, validates the entire body-sized path and checks the complete back-swing and release stroke.
+6. Keeps the entity held if no safe route or throw stroke is available. It retries rather than throwing into the wall.
+7. Allows vertical exits when an overhead opening is the viable reverse route.
+
+Build #177 passed compile/package and artifact inspection; Minecraft runtime acceptance remains pending. See TEST_REPORT_051_RUNTIME_REJECTION_AND_BUILD177_PATH_COORDINATION_CAPTURE_EXTRACTION.md. Do not mark this feature presentation-ready until its acceptance matrix passes.
