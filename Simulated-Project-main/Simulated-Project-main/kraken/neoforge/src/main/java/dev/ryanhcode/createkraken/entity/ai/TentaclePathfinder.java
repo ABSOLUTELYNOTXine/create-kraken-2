@@ -63,6 +63,64 @@ public final class TentaclePathfinder {
         return findPath(tentacle, startCenter, goalCenter, halfExtents, proximalReach, false);
     }
 
+    public static EntityPathResult findBestEntityPath(
+            final TentacleEntity tentacle,
+            final Vec3 startCenter,
+            final List<Vec3> goalCenters,
+            final AABB movingBounds,
+            final double horizontalRoom,
+            final double verticalRoom,
+            final int maximumSearches
+    ) {
+        if (goalCenters.isEmpty() || maximumSearches <= 0) {
+            return null;
+        }
+        final Vec3 halfExtents = new Vec3(
+                movingBounds.getXsize() * 0.5,
+                movingBounds.getYsize() * 0.5,
+                movingBounds.getZsize() * 0.5
+        );
+        final Vec3 destinationClearance = new Vec3(
+                halfExtents.x + horizontalRoom,
+                halfExtents.y + verticalRoom,
+                halfExtents.z + horizontalRoom
+        );
+        AABB snapshotBounds = null;
+        for (final Vec3 goal : goalCenters) {
+            final AABB candidateBounds = searchBounds(startCenter, goal, destinationClearance);
+            snapshotBounds = snapshotBounds == null ? candidateBounds : snapshotBounds.minmax(candidateBounds);
+        }
+        final PathQuery query = PathQuery.create(tentacle, snapshotBounds, destinationClearance);
+        if (query == null) {
+            return null;
+        }
+
+        EntityPathResult best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        int pathSearches = 0;
+        final double maximumReach = tentacle.simulation().maximumReachBeforeTerminalWrap() * 0.95;
+        for (final Vec3 goal : goalCenters) {
+            if (!query.isClear(goal, goal, destinationClearance) || pathSearches >= maximumSearches) {
+                continue;
+            }
+            pathSearches++;
+            final List<Vec3> path = findPath(
+                    tentacle, startCenter, goal, halfExtents, maximumReach, false, query
+            );
+            if (path == null || path.isEmpty()) {
+                continue;
+            }
+            final double routeLength = pathLength(startCenter, path);
+            final double score = startCenter.distanceTo(goal) - routeLength * 0.15;
+            if (score > bestScore) {
+                bestScore = score;
+                best = new EntityPathResult(goal, path, routeLength, pathSearches);
+            }
+        }
+        return best == null ? null
+                : new EntityPathResult(best.destination(), best.path(), best.routeLength(), pathSearches);
+    }
+
     public static boolean hasEntityClearSegment(
             final TentacleEntity tentacle,
             final Vec3 startCenter,
@@ -107,6 +165,14 @@ public final class TentaclePathfinder {
             final Vec3 center,
             final AABB movingBounds
     ) {
+        return assessEntityOpenSpace(tentacle, center, movingBounds).open();
+    }
+
+    public static OpenSpaceAssessment assessEntityOpenSpace(
+            final TentacleEntity tentacle,
+            final Vec3 center,
+            final AABB movingBounds
+    ) {
         final Vec3 halfExtents = new Vec3(
                 movingBounds.getXsize() * 0.5,
                 movingBounds.getYsize() * 0.5,
@@ -123,7 +189,7 @@ public final class TentaclePathfinder {
         );
         final PathQuery query = PathQuery.create(tentacle, probeBounds, halfExtents, false);
         if (query == null) {
-            return false;
+            return new OpenSpaceAssessment(false, 0, false, false);
         }
 
         final double diagonal = Math.sqrt(0.5);
@@ -143,12 +209,17 @@ public final class TentaclePathfinder {
                 clearHorizontal++;
             }
         }
-        final boolean clearAbove = query.isClear(
-                center,
-                center.add(0.0, probeDistance, 0.0),
-                halfExtents
-        );
-        return clearHorizontal >= 7 || clearHorizontal >= 5 && clearAbove;
+        final boolean clearAbove = query.isClear(center, center.add(0.0, probeDistance, 0.0), halfExtents);
+        final boolean open = clearHorizontal >= 7 || clearHorizontal >= 5 && clearAbove;
+        return new OpenSpaceAssessment(open, clearHorizontal, clearAbove, true);
+    }
+
+    public record OpenSpaceAssessment(
+            boolean open,
+            int clearHorizontal,
+            boolean clearAbove,
+            boolean queryAvailable
+    ) {
     }
 
     public static ThrowStroke findClearThrowStroke(
@@ -246,6 +317,22 @@ public final class TentaclePathfinder {
             final double maximumReach,
             final boolean orientTipAlongPath
     ) {
+        final PathQuery query = PathQuery.create(
+                tentacle, searchBounds(start, goal, clearance), clearance
+        );
+        return query == null ? null
+                : findPath(tentacle, start, goal, clearance, maximumReach, orientTipAlongPath, query);
+    }
+
+    private static List<Vec3> findPath(
+            final TentacleEntity tentacle,
+            final Vec3 start,
+            final Vec3 goal,
+            final Vec3 clearance,
+            final double maximumReach,
+            final boolean orientTipAlongPath,
+            final PathQuery query
+    ) {
         final Vec3 base = tentacle.position();
         if (base.distanceToSqr(goal) > maximumReach * maximumReach) {
             return null;
@@ -253,22 +340,11 @@ public final class TentaclePathfinder {
 
         final PathNode startNode = toNode(start);
         final PathNode goalNode = toNode(goal);
+        final Vec3 directClearance = orientTipAlongPath
+                ? tipSweepClearance(tentacle, start, goal)
+                : clearance;
         if (startNode.equals(goalNode)) {
-            final PathQuery query = PathQuery.create(
-                    tentacle,
-                    searchBounds(start, goal, clearance),
-                    clearance
-            );
-            final Vec3 directClearance = orientTipAlongPath
-                    ? tipSweepClearance(tentacle, start, goal)
-                    : clearance;
-            return query != null && query.isClear(start, goal, directClearance) ? List.of(goal) : null;
-        }
-
-        final AABB searchBounds = searchBounds(start, goal, clearance);
-        final PathQuery query = PathQuery.create(tentacle, searchBounds, clearance);
-        if (query == null) {
-            return null;
+            return query.isClear(start, goal, directClearance) ? List.of(goal) : null;
         }
         if (query.isClear(
                 start,
@@ -395,6 +471,16 @@ public final class TentaclePathfinder {
                 Math.max(start.y, end.y) + clearance.y + margin,
                 Math.max(start.z, end.z) + clearance.z + margin
         );
+    }
+
+    private static double pathLength(final Vec3 start, final List<Vec3> path) {
+        Vec3 previous = start;
+        double length = 0.0;
+        for (final Vec3 point : path) {
+            length += previous.distanceTo(point);
+            previous = point;
+        }
+        return length;
     }
 
     private static AABB searchBounds(final Vec3 start, final Vec3 goal, final Vec3 clearance) {
@@ -594,6 +680,14 @@ public final class TentaclePathfinder {
     }
 
     public record ThrowStroke(Vec3 direction, double backSwingDistance) {
+    }
+
+    public record EntityPathResult(
+            Vec3 destination,
+            List<Vec3> path,
+            double routeLength,
+            int pathSearches
+    ) {
     }
 
     private static final class PathQuery {

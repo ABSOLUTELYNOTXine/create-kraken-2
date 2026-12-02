@@ -23,9 +23,13 @@ import java.util.WeakHashMap;
 public final class KrakenMind {
     private static final long THINK_INTERVAL = 2L;
     private static final double TARGET_SWITCH_MARGIN = 0.80;
+    private static final long PASSAGE_LEASE_TICKS = 12L;
+    private static final int PASSAGE_RESERVED_WAYPOINTS = 4;
+    private static final double PASSAGE_CORRIDOR_RADIUS = 0.65;
     private static final Map<Level, Map<UUID, KrakenMind>> MINDS = new WeakHashMap<>();
 
     private final UUID ownerId;
+    private final Map<UUID, PassageLease> passageLeases = new HashMap<>();
     private long lastThinkTick = Long.MIN_VALUE;
 
     private KrakenMind(final UUID ownerId) {
@@ -57,11 +61,90 @@ public final class KrakenMind {
         }
     }
 
+    public static boolean tryReservePassage(
+            final TentacleEntity tentacle,
+            final Vec3 start,
+            final List<Vec3> remainingPath
+    ) {
+        if (tentacle == null) {
+            return true;
+        }
+        if (start == null || remainingPath == null || remainingPath.size() <= 1) {
+            releasePassage(tentacle);
+            return true;
+        }
+        final Map<UUID, KrakenMind> levelMinds = MINDS.get(tentacle.level());
+        if (levelMinds == null) {
+            return true;
+        }
+        final KrakenMind mind = levelMinds.get(tentacle.getKrakenOwnerId());
+        return mind == null || mind.reservePassage(tentacle, start, remainingPath);
+    }
+
+    public static void releasePassage(final TentacleEntity tentacle) {
+        if (tentacle == null) {
+            return;
+        }
+        final Map<UUID, KrakenMind> levelMinds = MINDS.get(tentacle.level());
+        if (levelMinds == null) {
+            return;
+        }
+        final KrakenMind mind = levelMinds.get(tentacle.getKrakenOwnerId());
+        if (mind != null) {
+            mind.passageLeases.remove(tentacle.getUUID());
+        }
+    }
+
+    private boolean reservePassage(
+            final TentacleEntity tentacle,
+            final Vec3 start,
+            final List<Vec3> remainingPath
+    ) {
+        final long gameTime = tentacle.level().getGameTime();
+        this.passageLeases.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= gameTime);
+        final List<AABB> corridors = new ArrayList<>(PASSAGE_RESERVED_WAYPOINTS);
+        final int first = Math.max(0, remainingPath.size() - PASSAGE_RESERVED_WAYPOINTS);
+        Vec3 previous = first == 0 ? start : remainingPath.get(first - 1);
+        for (int i = first; i < remainingPath.size(); i++) {
+            final Vec3 next = remainingPath.get(i);
+            if (previous.distanceToSqr(next) > 1.0E-6) {
+                corridors.add(new AABB(
+                        Math.min(previous.x, next.x),
+                        Math.min(previous.y, next.y),
+                        Math.min(previous.z, next.z),
+                        Math.max(previous.x, next.x),
+                        Math.max(previous.y, next.y),
+                        Math.max(previous.z, next.z)
+                ).inflate(PASSAGE_CORRIDOR_RADIUS));
+            }
+            previous = next;
+        }
+        this.passageLeases.remove(tentacle.getUUID());
+        if (corridors.isEmpty()) {
+            return true;
+        }
+        for (final Map.Entry<UUID, PassageLease> entry : this.passageLeases.entrySet()) {
+            for (final AABB corridor : corridors) {
+                for (final AABB reserved : entry.getValue().corridors()) {
+                    if (corridor.intersects(reserved)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        this.passageLeases.put(
+                tentacle.getUUID(),
+                new PassageLease(List.copyOf(corridors), gameTime + PASSAGE_LEASE_TICKS)
+        );
+        return true;
+    }
+
     private void think(final List<TentacleEntity> tentacles, final long gameTime) {
         if (this.lastThinkTick != Long.MIN_VALUE && gameTime - this.lastThinkTick < THINK_INTERVAL) {
             return;
         }
         this.lastThinkTick = gameTime;
+        this.passageLeases.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= gameTime);
 
         tentacles.sort(Comparator
                 .comparingInt(TentacleEntity::getMountIndex)
@@ -119,8 +202,11 @@ public final class KrakenMind {
             }
 
             if (brain.taskRole() == TentacleBrain.TaskRole.FLANK) {
-                if (TentacleCaptureManager.isCaptured(currentTarget)
-                        || brain.hasTargetMemory(gameTime)
+                if (TentacleCaptureManager.isCaptured(currentTarget)) {
+                    if (brain.assignTarget(null)) {
+                        this.logAssignment(tentacle, null, gameTime);
+                    }
+                } else if (brain.hasTargetMemory(gameTime)
                         || candidateMap.getOrDefault(tentacle, List.of()).stream()
                         .anyMatch(candidate -> candidate.target().getUUID().equals(currentTargetId))) {
                     assignedTentacles.add(tentacle);
@@ -310,5 +396,8 @@ public final class KrakenMind {
     }
 
     private record AssignmentCandidate(TentacleEntity tentacle, LivingEntity target, double score) {
+    }
+
+    private record PassageLease(List<AABB> corridors, long expiresAt) {
     }
 }
