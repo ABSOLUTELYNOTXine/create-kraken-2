@@ -1394,3 +1394,10 @@ Build #180 tightens the failure and CPU budgets:
 Dynamic peer-arm OBB path obstacles from Build #179 remain in place. An arm whose route becomes blocked by another arm enters BLOCKED and retries after the bounded delay; a separate clear opening remains available for parallel movement. This is physical right-of-way based on current geometry, not an omniscient hole-reservation system.
 
 Compile/runtime status and required acceptance tests are recorded in TEST_REPORT_054. Build #180 must remain a test candidate, not a presentation build, until open-ground capture, enclosed extraction, Player/Mob lift, two-arm passage yielding, moving Sable SubLevels and performance tests pass.
+
+
+## 78. Build #180 — CI, artifact and bytecode verification
+
+Build #180 source commit `e9a7dac537e4b5f901d27a0a045c26700fbc1e74` completed GitHub Actions run [46922789840](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922789840), artifact ID `15630670653`, with SUCCESS. Artifact ZIP SHA-256: `f65d80c1138944a1d3f50d2e4459aab5a2ee6efaa0a0262215cfd9414e40a8fe`. Mod JAR SHA-256: `4bae29c9cdaa1957fc8a0d16c66421fe3ffac8be1a09feeb1ef3f43490230e49`. Sources JAR SHA-256: `440c7bf50c9a662ce28fc04dadb6f7a045889d755cd25ae9701329e20d95ab07`.
+
+The downloaded ZIP checksum matches GitHub's artifact digest. Both JARs and the bytecode were inspected. `javap` confirms 10-tick retry, four failures, 35-tick stall timeout, 120-tick extraction cap, 60-tick failed-target cooldown, 75% main-AABB lift fraction, and group-level cooldown checks. The source JAR confirms the four-A* search cap. CI/package/bytecode do not validate runtime choreography; keep Build #180 as a test candidate pending the Report 054 acceptance matrix.

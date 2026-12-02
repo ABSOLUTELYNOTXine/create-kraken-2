@@ -1,6 +1,6 @@
 # TEST_REPORT_054 — Build #180 extraction retry budget and group target cooldown
 
-**Status:** source changes committed; compile/package verification pending CI; in-game acceptance pending.  
+**Status:** Build #180 compile/package and artifact/bytecode verification passed; in-game acceptance pending.  
 **Branch:** `rebuild/build104-foundation`  
 **Base:** Build #179 source commit `b579995acb8d2d74176dbf059a989d67f00c6736` plus the subsequent documentation record `c40d206448f0ec90a4d7c2f54d0ba8a0bfc48422`.
 
@@ -82,3 +82,16 @@ CI compilation and bytecode checks establish that these changes are packaged, no
 9. Performance: profile normal open-ground captures (which should skip A*), enclosed extractions and worst-case retries with 2, 4 and the intended final arm count.
 
 **Decision:** Build #180 is a test candidate only after CI passes. It remains **NOT YouTube-ready** until the runtime tests above pass.
+
+
+Build #180 final source commit: `e9a7dac537e4b5f901d27a0a045c26700fbc1e74`. GitHub Actions compile/package: **SUCCESS**, run [46922789840](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922789840), artifact ID `15630670653`.
+
+Artifact ZIP SHA-256: `f65d80c1138944a1d3f50d2e4459aab5a2ee6efaa0a0262215cfd9414e40a8fe`.
+
+Mod JAR SHA-256: `4bae29c9cdaa1957fc8a0d16c66421fe3ffac8be1a09feeb1ef3f43490230e49`.
+
+Sources JAR SHA-256: `440c7bf50c9a662ce28fc04dadb6f7a045889d755cd25ae9701329e20d95ab07`.
+
+The downloaded artifact ZIP digest matches GitHub's reported SHA-256. Both JARs were extracted and inspected. `javap -constants` confirms retry/failure/stall/duration limits 10/4/35/120, cooldown 60, 75% target-height fraction, 30/84 wrap bounds and 20/48 lift bounds. Bytecode includes the group cooldown checks in KrakenMind and the bounded A* call in beginExtraction; the Sources JAR confirms its four-search loop guard. This proves source packaging and compilation, not in-game behavior.
+
+Runtime status remains **pending owner testing**. Build #180 is not yet YouTube-ready.
