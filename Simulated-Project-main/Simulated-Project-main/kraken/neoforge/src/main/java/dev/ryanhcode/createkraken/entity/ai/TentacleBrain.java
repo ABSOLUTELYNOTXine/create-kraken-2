@@ -1126,6 +1126,12 @@ public final class TentacleBrain {
         }
 
         if (this.extractionPathIndex < this.extractionPath.size()) {
+            final List<Vec3> remainingPath = this.extractionPath.subList(
+                    this.extractionPathIndex, this.extractionPath.size()
+            );
+            if (!KrakenMind.tryReservePassage(tentacle, actualCenter, remainingPath)) {
+                return currentTip;
+            }
             final Vec3 waypointCenter = this.extractionPath.get(this.extractionPathIndex);
             final Vec3 waypointFeet = waypointCenter.add(0.0, -halfHeight, 0.0);
             if (!TentaclePathfinder.hasEntityClearSegment(
