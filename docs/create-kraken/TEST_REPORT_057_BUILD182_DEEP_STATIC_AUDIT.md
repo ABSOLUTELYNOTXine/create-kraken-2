@@ -51,9 +51,9 @@ If a Sable SubLevel moves or rotates after planning, or a block changes, the sto
 
 `beginWindup` selects a clear stroke from the current collision snapshot. WINDUP then lasts eight ticks, followed by THROWING. During that interval, no fresh hull/peer-arm check confirms the back-swing and release corridor remain clear. A moving or rotating ship, or another arm entering the swing sector, can invalidate the chosen stroke. Recheck before each windup/throw movement step and abort/reselect if the sector closes.
 
-### P1 — direction-specific tip clearance is cached under an undirected A* edge key
+### P2 — terminal orientation clearance does not bound the complete turning sweep
 
-A* computes `tipSweepClearance(current, next)`, which depends on the direction of travel and quaternion alignment. The result is stored under `EdgeKey.of(current, next)`, which canonicalizes the two endpoints and therefore uses the same cache key for the reverse edge. The reverse traversal can have a different oriented cross-section, yet can reuse the first direction's clear/blocked result. Use a directed edge key, or a conservative direction-independent clearance envelope.
+`tipSweepClearance` predicts the terminal segment orientation from the root quaternion and the current route-edge direction. It checks the resulting oriented cross-section along that edge, but it does not conservatively include the rotational volume between the segment's actual current orientation and the predicted travel orientation. When the tip turns sharply at an aperture, its body can sweep into the frame even when the straight edge test is clear. Use a swept rotational envelope or subdivide turns into bounded orientation steps and validate each against live geometry.
 
 ### P1 — the arm's own route is planned for the terminal tip, not the whole chain
 
@@ -95,7 +95,7 @@ These are real source improvements, but they do not close the P0 lift mismatch o
 
 1. Redesign the 75% lift geometry so the target can reach the exact requested feet height with realistic horizontal offsets; test both scale variants with the current model pivots before changing the threshold.
 2. Add live full-AABB segment validation to EXTRACTING and live throw-corridor validation through WINDUP/THROWING, including moving/rotated Sable SubLevels.
-3. Correct the directed edge clearance cache and add whole-chain route feasibility for narrow passages.
+3. Add a swept rotational clearance envelope for terminal turns and whole-chain route feasibility for narrow passages.
 4. Reserve actual choke points, not an arbitrary tail of four waypoints; decide whether extraction routes also participate in team right-of-way.
 5. Bound perception probes before the 16-candidate output cap and profile 2, 4 and intended final arm counts with many nearby entities.
 6. Run the full Minecraft runtime matrix: ground/inside spaces; Player and several Mob AABBs; side/hatch/diagonal openings; one aperture/two arms; two apertures; moving/rotated Sable ship; failed path release; performance logs.
