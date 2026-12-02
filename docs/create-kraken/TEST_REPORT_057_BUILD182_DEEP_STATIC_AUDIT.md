@@ -25,15 +25,15 @@ The requested feet height is `rootAabb.minY + rootAabb.height * 0.75`. But `calc
 
 For the registered large tentacle:
 - Entity AABB height: 20.0 blocks; requested lift: 15.0 blocks.
-- The first seven rest links are each 54 model pixels; at scale 0.634 their total length is approximately 14.978 blocks.
-- The 0.95 safety factor reduces maximum vertical reach to approximately 14.229 blocks, even with zero horizontal offset.
-- The shortfall is approximately 0.771 blocks, larger than the `heightReached` tolerance of 0.45 blocks.
+- The first seven rest links total 378.3515 model pixels after accounting for their small X offsets; at scale 0.634 their total rest length is approximately 14.9922 blocks.
+- The 0.95 safety factor reduces maximum vertical reach to approximately 14.2426 blocks, even with zero horizontal offset.
+- The shortfall is approximately 0.7574 blocks, larger than the `heightReached` tolerance of 0.45 blocks.
 
 For the small tentacle:
 - Entity AABB height: 15.8 blocks; requested lift: 11.85 blocks.
-- The first seven links total approximately 11.8125 blocks.
-- The same 0.95 factor reduces maximum vertical reach to approximately 11.222 blocks.
-- The shortfall is approximately 0.628 blocks, again larger than the 0.45 tolerance.
+- The first seven rest links total approximately 11.8235 blocks.
+- The same 0.95 factor reduces maximum vertical reach to approximately 11.2323 blocks.
+- The shortfall is approximately 0.6177 blocks, again larger than the 0.45 tolerance.
 
 Horizontal distance makes the cap lower still because the formula uses `sqrt(safeReach² - horizontalDistance²)`. Consequently, a ground-level target directly below the tentacle cannot satisfy the 75% threshold under this formula. The LIFTING state waits up to 48 ticks and then aborts with `LIFT_HEIGHT_NOT_REACHED`, releasing without a throw.
 
