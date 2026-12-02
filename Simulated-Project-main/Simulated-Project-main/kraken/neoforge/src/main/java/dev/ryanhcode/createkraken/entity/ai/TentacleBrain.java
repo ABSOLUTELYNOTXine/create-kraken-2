@@ -882,7 +882,14 @@ public final class TentacleBrain {
                 }
 
                 Vec3 candidateThrowDirection = candidateCenter.subtract(tentacle.position());
-                candidateThrowDirection = new Vec3(candidateThrowDirection.x, 0.0, candidateThrowDirection.z);
+                final Vec3 horizontalThrowDirection = new Vec3(
+                        candidateThrowDirection.x,
+                        0.0,
+                        candidateThrowDirection.z
+                );
+                candidateThrowDirection = horizontalThrowDirection.lengthSqr() > 1.0E-5
+                        ? horizontalThrowDirection
+                        : candidateThrowDirection;
                 if (candidateThrowDirection.lengthSqr() < 1.0E-5) {
                     continue;
                 }
