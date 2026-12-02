@@ -1335,3 +1335,17 @@ Artifact hashes:
 The downloaded ZIP, Sources JAR and Mod JAR were inspected. Compiled bytecode contains retryExtraction, abortExtraction, the RELEASE_WITHOUT_THROW branch, isCaptureSequenceActive() and hasTargetMemory(long). This establishes compile/package and the presence of the safeguards, not in-game behavior.
 
 Runtime gate: test both a successful open-space extraction and a deliberately blocked extraction. The blocked case must release the Player without throwing after bounded retries, then retract the arm. Also verify no IDLE reset during RECOVERING, stable FLANK retention during brief occlusion, Player dismount/collision grace, Mob release and multiplayer ownership. Build #178 remains a compile-verified candidate until those checks pass.
+
+## 75. Build #177 debug.log corroboration and Build #178 verification boundary
+
+The owner supplied debug(1).log from the same session as latest(5).log. It confirms that the installed mod was create-kraken-mod-177.jar; do not use this log as a runtime test of Build #178.
+
+The debug trace confirms EntityPlayerCollisionMixin was mixed into net.minecraft.world.entity.Entity and lists the Create: Kraken injections, including addTentacleColliders, preventCapturedPlayerDismount, the captured-player crouch/pose guards and resolveTentacleCornerPenetration. There is no Mixin apply failure or InvalidInjectionException. The unused CallbackInfo diagnostic for the penetration injection is not a failure. This means the dismount guard was active in Build #177; a Player that remained in the capture manager's CAPTURED state was intentionally prevented from manually dismounting.
+
+The Player SAT resolver reports one sampled unresolved contact at 17:41:31.180 (addedVoxelShapes=1, blockedCandidates=1, remainingContacts=1); surrounding samples generally report zero. Treat this as an isolated collision sample, not proof of the permanent capture lock's cause.
+
+The sampled ship-collision probes for both arms report uniqueSubLevels=0, queryResults=0, arbitraryPhysicsObjects=0. The session therefore does not verify navigation through live Sable SubLevel hull geometry.
+
+The log also records IDLE one second after extraction COMPLETE, followed by CAPTURE_TARGET reassignment a few seconds later. Build #178's isCaptureSequenceActive() guard is intended to retain assignment throughout RECOVERING. The repeated NO_SAFE_ROUTE warnings are from Build #177 and do not test Build #178's retry/abort implementation.
+
+See Report 052 for the complete distinction between Build #177 runtime evidence and Build #178 compile-only verification.

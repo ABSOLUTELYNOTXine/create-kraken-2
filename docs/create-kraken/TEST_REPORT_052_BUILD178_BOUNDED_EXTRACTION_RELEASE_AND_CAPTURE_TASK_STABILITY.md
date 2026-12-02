@@ -66,3 +66,16 @@ This proves compile/package and inclusion of the inspected logic only. It does n
 ## 5. Acceptance status
 
 **Build #178 is compile/package-verified, not yet runtime-accepted.** The permanent-hold path is bounded in code, and the coordinator's premature assignment clearing is corrected in code. The owner must verify the actual dismount, release and retreat behavior in Minecraft before this build can be accepted. Showcase readiness remains NO.
+
+## 6. Additional debug.log corroboration
+
+The owner also supplied debug(1).log from the same session. It confirms the tested file was create-kraken-mod-177.jar, not Build #178. The file contains 10,191 lines and spans 17:26:48–17:47:23.
+
+- EntityPlayerCollisionMixin is mixed into net.minecraft.world.entity.Entity. The debug trace enumerates the Create: Kraken injections, including addTentacleColliders, preventCapturedPlayerDismount, the captured-player pose/input guards and the corner-penetration resolver. No Mixin apply failure or InvalidInjectionException is present. The corner-penetration injection's unused CallbackInfo notices are normal Mixin diagnostics, not an injection failure.
+- This confirms the deliberate dismount guard was loaded in Build #177. While TentacleCaptureManager still marks the Player captured and mounted, that guard prevents a manual dismount. The permanent lock therefore follows the capture state not being released, rather than a missing mixin.
+- One Player SAT resolver sample at 17:41:31.180 reports addedVoxelShapes=1, blockedCandidates=1, remainingContacts=1; the surrounding periodic samples generally report zero. This is a single unresolved collision sample, worth tracking, but it does not explain the later repeated extraction lock on its own.
+- The periodic ship-collision probes for the two tentacles report uniqueSubLevels=0, queryResults=0, arbitraryPhysicsObjects=0 in the sampled ticks. Therefore this session does not demonstrate the tentacles negotiating actual Sable SubLevel ship collision geometry; the tested scene's probe did not find a Sable SubLevel candidate.
+- The timeline independently confirms the state issue: after extraction COMPLETE at 17:43:01.088, KrakenMind logs IDLE at 17:43:02.076, then assigns CAPTURE_TARGET again at 17:43:05.876. The same pattern recurs after COMPLETE at 17:47:02.284 and IDLE at 17:47:03.326. This supports preserving the arm through RECOVERING in Build #178.
+- The final no-route sequence is unchanged from latest(5).log: nine consecutive NO_SAFE_ROUTE action=KEEP_HOLDING warnings from 17:47:12.697 to 17:47:21.698. Because the installed JAR is Build #177, this log cannot verify Build #178's new retry cap.
+
+No new Create: Kraken exception or Mixin failure was found. The debug log strengthens the diagnosis but does not add a separate crash/root cause.
