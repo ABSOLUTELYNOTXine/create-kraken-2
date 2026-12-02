@@ -814,8 +814,8 @@ public final class TentaclePathfinder {
                     if (!this.testedTentacles.add(obstacle) || !expandedObstacle.intersects(queryBounds)) {
                         continue;
                     }
-                    final boolean startsInside = expandedObstacle.contains(start);
-                    final boolean endsInside = expandedObstacle.contains(end);
+                    final boolean startsInside = obstacleBounds.inflate(0.05, 0.05, 0.05).contains(start);
+                    final boolean endsInside = obstacleBounds.inflate(0.05, 0.05, 0.05).contains(end);
                     if (startsInside && !endsInside) {
                         continue;
                     }
