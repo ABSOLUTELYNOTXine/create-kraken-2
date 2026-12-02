@@ -102,9 +102,12 @@ public final class KrakenMind {
     ) {
         final long gameTime = tentacle.level().getGameTime();
         this.passageLeases.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= gameTime);
-        final List<AABB> corridors = new ArrayList<>(PASSAGE_RESERVED_WAYPOINTS);
-        final int first = Math.max(0, remainingPath.size() - PASSAGE_RESERVED_WAYPOINTS);
-        Vec3 previous = first == 0 ? start : remainingPath.get(first - 1);
+        // Reserve the complete planned corridor. Reserving only the final waypoints
+        // leaves the actual approach/choke point unprotected when the aperture is
+        // near the start of the path.
+        final List<AABB> corridors = new ArrayList<>(remainingPath.size());
+        final int first = 0;
+        Vec3 previous = start;
         for (int i = first; i < remainingPath.size(); i++) {
             final Vec3 next = remainingPath.get(i);
             if (previous.distanceToSqr(next) > 1.0E-6) {

@@ -49,7 +49,6 @@ public final class TentacleBrain {
     private static final int TIP_FOLLOW_THROUGH_TICKS = 4;
     private static final double TIP_FOLLOW_THROUGH_DISTANCE = 1.5;
     private static final double TARGET_HEIGHT_FROM_HITBOX_BASE_FRACTION = 0.75;
-    private static final double PRE_WRAP_REACH_SAFETY_FACTOR = 0.95;
     private static final int SENSE_INTERVAL_TICKS = 1;
     private static final int MAX_TARGET_MEMORY_TICKS = 100;
     private static final int BLOCKED_RETRY_TICKS = 6;
@@ -1037,6 +1036,10 @@ public final class TentacleBrain {
         }
         final List<Vec3> bestPath = bestPathResult.path();
         final Vec3 bestGoal = bestPathResult.destination();
+        if (!KrakenMind.tryReservePassage(tentacle, currentCenter, bestPath)) {
+            this.retryExtraction(tentacle, gameTime, "PASSAGE_RESERVED_BY_PEER", EXTRACTION_RETRY_TICKS);
+            return;
+        }
 
         this.extractionPath = bestPath;
         this.extractionPathIndex = 0;
@@ -1251,6 +1254,7 @@ public final class TentacleBrain {
     }
 
     private void finishCaptureSequence(final TentacleEntity tentacle, final boolean clearTarget) {
+        KrakenMind.releasePassage(tentacle);
         if (this.captureClaimed && this.target != null) {
             TentacleCaptureManager.release(this.target, tentacle, Vec3.ZERO);
         }

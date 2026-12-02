@@ -594,32 +594,13 @@ public final class TentaclePathfinder {
             final Vec3 end
     ) {
         final Vec3 half = terminalHalfExtents(tentacle);
-        Vec3 movement = end.subtract(start);
-        if (movement.lengthSqr() < 1.0E-8) {
-            movement = tentacle.simulation().getRestDirection(9);
-            final Vector3f worldMovement = new Vector3f(
-                    (float) movement.x, (float) movement.y, (float) movement.z
-            ).rotate(tentacle.getSimulationRotation());
-            movement = new Vec3(worldMovement.x, worldMovement.y, worldMovement.z);
-        }
-        final Quaternionf rootRotation = tentacle.getSimulationRotation();
-        final Vector3f localRest = new Vector3f(
-                (float) tentacle.simulation().getRestDirection(9).x,
-                (float) tentacle.simulation().getRestDirection(9).y,
-                (float) tentacle.simulation().getRestDirection(9).z
-        ).normalize();
-        final Vector3f localMovement = new Vector3f(
-                (float) movement.x, (float) movement.y, (float) movement.z
-        ).rotate(new Quaternionf(rootRotation).invert()).normalize();
-        final Quaternionf segmentRotation = new Quaternionf().rotationTo(localRest, localMovement);
-        final Quaternionf worldRotation = new Quaternionf(rootRotation).mul(segmentRotation).normalize();
-        final Vector3f axisX = new Vector3f(1.0F, 0.0F, 0.0F).rotate(worldRotation);
-        final Vector3f axisZ = new Vector3f(0.0F, 0.0F, 1.0F).rotate(worldRotation);
-        return new Vec3(
-                Math.abs(axisX.x) * half.x + Math.abs(axisZ.x) * half.z + 0.035,
-                Math.abs(axisX.y) * half.x + Math.abs(axisZ.y) * half.z + 0.035,
-                Math.abs(axisX.z) * half.x + Math.abs(axisZ.z) * half.z + 0.035
-        );
+        // A bounding sphere is conservative for every intermediate orientation.
+        // The previous edge test only checked the predicted orientation at the
+        // end of the edge and could miss the rotational sweep at an aperture.
+        final double rotationalEnvelope = Math.sqrt(
+                half.x * half.x + half.y * half.y + half.z * half.z
+        ) + 0.035;
+        return new Vec3(rotationalEnvelope, rotationalEnvelope, rotationalEnvelope);
     }
 
     private static int[][] createNeighbors() {
