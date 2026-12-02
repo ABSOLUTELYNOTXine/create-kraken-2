@@ -1,6 +1,6 @@
 # Create: Kraken — presentation readiness
 
-**Status: NOT READY — Build #182 is compile/artifact verified but not runtime-approved.**
+**Status: BUILD #183 COMPILE/ARTIFACT VERIFIED — runtime acceptance pending. Candidate for owner testing, not yet approved for final recording.**
 
 Current branch: rebuild/build104-foundation  
 Current source baseline before Build #182: Build #181, commit ef364e0d4cedae0ecfa83639ce0511b9b2015851  

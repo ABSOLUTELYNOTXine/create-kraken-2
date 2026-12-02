@@ -1433,7 +1433,7 @@ Source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`.
 
 See `docs/create-kraken/TEST_REPORT_056_BUILD182_CAPTURE_FLOW_PASSAGE_LEASES_AND_SHARED_QUERIES.md`.
 
-**Verification status:** source commit only. The GitHub connector did not expose a workflow-dispatch action, and no Actions run exists for this source commit. Do not treat the previous Build #181 success as a Build #182 compile result. Build #182 is not runtime-approved or YouTube-ready.
+**Verification status:** GitHub Actions compile/package SUCCESS, run [46924718580](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46924718580), artifact ID `15630918075`; ZIP and JAR integrity/source parity were verified. Minecraft runtime acceptance remains pending; Build #182 was not YouTube-ready.
 
 
 ## 80. Build #182 deep static audit — runtime gate remains closed
