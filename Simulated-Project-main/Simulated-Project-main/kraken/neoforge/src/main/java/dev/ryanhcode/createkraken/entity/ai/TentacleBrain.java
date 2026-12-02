@@ -859,22 +859,29 @@ public final class TentacleBrain {
                 this.finishCaptureSequence(tentacle, false);
             } else {
                 final long liftAge = gameTime - this.capturePhaseStartTick;
-                final Vec3 attachmentPosition = this.getTerminalAttachmentFeetPosition(tentacle);
-                final double liftStartY = this.liftedTargetPosition == null
-                        ? this.target.getY()
-                        : this.liftedTargetPosition.y;
+                final Vec3 liftStart = this.liftedTargetPosition == null
+                        ? this.target.position()
+                        : this.liftedTargetPosition;
                 final double liftProgress = smoothStep(liftAge / (double) LIFT_DURATION_TICKS);
                 final double requestedFeetY = Mth.lerp(
                         liftProgress,
-                        liftStartY,
+                        liftStart.y,
                         this.liftTargetFeetY
                 );
-                TentacleCaptureManager.setDesiredPosition(
-                        this.target,
-                        tentacle,
-                        new Vec3(attachmentPosition.x, requestedFeetY, attachmentPosition.z),
-                        1.0
+                // Bring the captured body over the tentacle root while lifting.
+                // This removes the horizontal reach penalty that made the 75%
+                // vertical target geometrically unreachable for offset captures.
+                final Vec3 rootCenter = tentacle.getBoundingBox().getCenter();
+                final Vec3 liftFeet = new Vec3(
+                        Mth.lerp(liftProgress, liftStart.x, rootCenter.x),
+                        requestedFeetY,
+                        Mth.lerp(liftProgress, liftStart.z, rootCenter.z)
                 );
+                if (!this.isCapturedMoveClear(tentacle, liftFeet)) {
+                    this.abortExtraction(tentacle, gameTime, "LIFT_CORRIDOR_BLOCKED");
+                    return tip;
+                }
+                TentacleCaptureManager.setDesiredPosition(this.target, tentacle, liftFeet, 1.0);
 
                 final double triangleError = tentacle.simulation().getTerminalWrapClosureError(
                         tentacle,
