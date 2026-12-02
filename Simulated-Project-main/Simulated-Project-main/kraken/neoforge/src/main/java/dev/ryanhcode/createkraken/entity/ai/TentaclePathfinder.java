@@ -53,7 +53,8 @@ public final class TentaclePathfinder {
                 movingBounds.getYsize() * 0.5,
                 movingBounds.getZsize() * 0.5
         );
-        return findPath(tentacle, startCenter, goalCenter, halfExtents);
+        final double proximalReach = tentacle.simulation().maximumReachBeforeTerminalWrap() * 0.95;
+        return findPath(tentacle, startCenter, goalCenter, halfExtents, proximalReach);
     }
 
     public static boolean hasEntityClearSegment(
@@ -101,8 +102,23 @@ public final class TentaclePathfinder {
             final Vec3 goal,
             final Vec3 clearance
     ) {
+        return findPath(
+                tentacle,
+                start,
+                goal,
+                clearance,
+                tentacle.simulation().maximumReach() * REACH_SAFETY
+        );
+    }
+
+    private static List<Vec3> findPath(
+            final TentacleEntity tentacle,
+            final Vec3 start,
+            final Vec3 goal,
+            final Vec3 clearance,
+            final double maximumReach
+    ) {
         final Vec3 base = tentacle.position();
-        final double maximumReach = tentacle.simulation().maximumReach() * REACH_SAFETY;
         if (base.distanceToSqr(goal) > maximumReach * maximumReach) {
             return null;
         }
