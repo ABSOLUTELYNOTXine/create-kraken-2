@@ -420,6 +420,178 @@ public final class SegmentCollisionRig {
         }
     }
 
+    public PathCollisionSnapshot createPathCollisionSnapshot(
+            final TentacleEntity entity,
+            final AABB searchBounds,
+            final double clearance
+    ) {
+        final Map<BlockPos, List<WorldHitbox>> obstacles = new HashMap<>();
+        int shapeCount = 0;
+        for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, searchBounds)) {
+            final AABB localBounds = toLocalBounds(subLevel, searchBounds.inflate(clearance));
+            final int minX = Mth.floor(localBounds.minX);
+            final int minY = Mth.floor(localBounds.minY);
+            final int minZ = Mth.floor(localBounds.minZ);
+            final int maxX = Mth.floor(localBounds.maxX);
+            final int maxY = Mth.floor(localBounds.maxY);
+            final int maxZ = Mth.floor(localBounds.maxZ);
+
+            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                final BlockPos blockPos = mutablePos.immutable();
+                final VoxelShape shape = subLevel.getLevel().getBlockState(blockPos).getCollisionShape(
+                        subLevel.getLevel(),
+                        blockPos,
+                        CollisionContext.empty()
+                );
+                if (shape.isEmpty()) {
+                    continue;
+                }
+
+                for (final AABB localShape : shape.toAabbs()) {
+                    final AABB positionedShape = localShape.move(
+                            blockPos.getX(),
+                            blockPos.getY(),
+                            blockPos.getZ()
+                    );
+                    final WorldHitbox worldShape = transformSubLevelShape(subLevel, positionedShape);
+                    final AABB indexedBounds = worldShape.bounds().inflate(clearance);
+                    if (!indexedBounds.intersects(searchBounds)) {
+                        continue;
+                    }
+                    shapeCount++;
+                    if (shapeCount > 8192) {
+                        return null;
+                    }
+
+                    final int worldMinX = Mth.floor(indexedBounds.minX);
+                    final int worldMinY = Mth.floor(indexedBounds.minY);
+                    final int worldMinZ = Mth.floor(indexedBounds.minZ);
+                    final int worldMaxX = Mth.floor(indexedBounds.maxX - 1.0E-6);
+                    final int worldMaxY = Mth.floor(indexedBounds.maxY - 1.0E-6);
+                    final int worldMaxZ = Mth.floor(indexedBounds.maxZ - 1.0E-6);
+                    for (final BlockPos worldCell : BlockPos.betweenClosed(
+                            worldMinX, worldMinY, worldMinZ, worldMaxX, worldMaxY, worldMaxZ
+                    )) {
+                        obstacles.computeIfAbsent(worldCell.immutable(), ignored -> new ArrayList<>())
+                                .add(worldShape);
+                    }
+                }
+            }
+        }
+
+        final Map<BlockPos, List<WorldHitbox>> immutable = new HashMap<>(obstacles.size());
+        for (final Map.Entry<BlockPos, List<WorldHitbox>> entry : obstacles.entrySet()) {
+            immutable.put(entry.getKey(), List.copyOf(entry.getValue()));
+        }
+        return new PathCollisionSnapshot(searchBounds, Map.copyOf(immutable));
+    }
+
+    public static final class PathCollisionSnapshot {
+        private final AABB bounds;
+        private final Map<BlockPos, List<WorldHitbox>> obstacles;
+        private final Set<WorldHitbox> tested = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        private PathCollisionSnapshot(
+                final AABB bounds,
+                final Map<BlockPos, List<WorldHitbox>> obstacles
+        ) {
+            this.bounds = bounds;
+            this.obstacles = obstacles;
+        }
+
+        public boolean isSegmentClear(final Vec3 start, final Vec3 end, final double clearance) {
+            final AABB queryBounds = new AABB(
+                    Math.min(start.x, end.x) - clearance,
+                    Math.min(start.y, end.y) - clearance,
+                    Math.min(start.z, end.z) - clearance,
+                    Math.max(start.x, end.x) + clearance,
+                    Math.max(start.y, end.y) + clearance,
+                    Math.max(start.z, end.z) + clearance
+            );
+            if (!this.bounds.intersects(queryBounds)) {
+                return true;
+            }
+
+            final int minX = Mth.floor(queryBounds.minX);
+            final int minY = Mth.floor(queryBounds.minY);
+            final int minZ = Mth.floor(queryBounds.minZ);
+            final int maxX = Mth.floor(queryBounds.maxX - 1.0E-6);
+            final int maxY = Mth.floor(queryBounds.maxY - 1.0E-6);
+            final int maxZ = Mth.floor(queryBounds.maxZ - 1.0E-6);
+            this.tested.clear();
+            for (final BlockPos worldCell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                final List<WorldHitbox> candidates = this.obstacles.get(worldCell);
+                if (candidates == null) {
+                    continue;
+                }
+                for (final WorldHitbox obstacle : candidates) {
+                    if (this.tested.add(obstacle) && obstacle.bounds().inflate(clearance).intersects(queryBounds)
+                            && obstacle.intersectsSegment(start, end, clearance)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        public int obstacleCount() {
+            return this.obstacles.values().stream().mapToInt(List::size).sum();
+        }
+    }
+
+    public boolean isSegmentClearThroughSubLevels(
+            final TentacleEntity entity,
+            final Vec3 start,
+            final Vec3 end,
+            final double clearance
+    ) {
+        final AABB queryBounds = new AABB(
+                Math.min(start.x, end.x) - clearance,
+                Math.min(start.y, end.y) - clearance,
+                Math.min(start.z, end.z) - clearance,
+                Math.max(start.x, end.x) + clearance,
+                Math.max(start.y, end.y) + clearance,
+                Math.max(start.z, end.z) + clearance
+        );
+
+        for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, queryBounds)) {
+            final AABB localBounds = toLocalBounds(subLevel, queryBounds);
+            final int minX = Mth.floor(localBounds.minX);
+            final int minY = Mth.floor(localBounds.minY);
+            final int minZ = Mth.floor(localBounds.minZ);
+            final int maxX = Mth.floor(localBounds.maxX);
+            final int maxY = Mth.floor(localBounds.maxY);
+            final int maxZ = Mth.floor(localBounds.maxZ);
+
+            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                final BlockPos blockPos = mutablePos.immutable();
+                final BlockState state = subLevel.getLevel().getBlockState(blockPos);
+                final VoxelShape shape = state.getCollisionShape(
+                        subLevel.getLevel(),
+                        blockPos,
+                        CollisionContext.empty()
+                );
+                if (shape.isEmpty()) {
+                    continue;
+                }
+
+                for (final AABB localShape : shape.toAabbs()) {
+                    final AABB positionedShape = localShape.move(
+                            blockPos.getX(),
+                            blockPos.getY(),
+                            blockPos.getZ()
+                    );
+                    final WorldHitbox obstacle = transformSubLevelShape(subLevel, positionedShape);
+                    if (obstacle.bounds().inflate(clearance).intersects(queryBounds)
+                            && obstacle.intersectsSegment(start, end, clearance)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
     public boolean touchesTipSegment(final TentacleEntity entity, final AABB targetBounds) {
         final AABB contactBounds = targetBounds.inflate(0.035);
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
@@ -1119,6 +1291,57 @@ public final class SegmentCollisionRig {
                 }
             }
             return true;
+        }
+
+        public boolean intersectsSegment(final Vec3 start, final Vec3 end, final double padding) {
+            final Vec3 relativeStart = start.subtract(this.center);
+            final Vec3 direction = end.subtract(start);
+            final double extentX = this.halfExtents.x + padding;
+            final double extentY = this.halfExtents.y + padding;
+            final double extentZ = this.halfExtents.z + padding;
+            final double originX = relativeStart.dot(this.axes[0]);
+            final double originY = relativeStart.dot(this.axes[1]);
+            final double originZ = relativeStart.dot(this.axes[2]);
+            final double directionX = direction.dot(this.axes[0]);
+            final double directionY = direction.dot(this.axes[1]);
+            final double directionZ = direction.dot(this.axes[2]);
+
+            double minimum = 0.0;
+            double maximum = 1.0;
+
+            if (Math.abs(directionX) < 1.0E-12) {
+                if (originX < -extentX || originX > extentX) return false;
+            } else {
+                double first = (-extentX - originX) / directionX;
+                double second = (extentX - originX) / directionX;
+                if (first > second) { final double swap = first; first = second; second = swap; }
+                minimum = Math.max(minimum, first);
+                maximum = Math.min(maximum, second);
+                if (minimum > maximum) return false;
+            }
+
+            if (Math.abs(directionY) < 1.0E-12) {
+                if (originY < -extentY || originY > extentY) return false;
+            } else {
+                double first = (-extentY - originY) / directionY;
+                double second = (extentY - originY) / directionY;
+                if (first > second) { final double swap = first; first = second; second = swap; }
+                minimum = Math.max(minimum, first);
+                maximum = Math.min(maximum, second);
+                if (minimum > maximum) return false;
+            }
+
+            if (Math.abs(directionZ) < 1.0E-12) {
+                if (originZ < -extentZ || originZ > extentZ) return false;
+            } else {
+                double first = (-extentZ - originZ) / directionZ;
+                double second = (extentZ - originZ) / directionZ;
+                if (first > second) { final double swap = first; first = second; second = swap; }
+                minimum = Math.max(minimum, first);
+                maximum = Math.min(maximum, second);
+                if (minimum > maximum) return false;
+            }
+            return maximum >= 0.0 && minimum <= 1.0;
         }
 
         public Optional<Vec3> clip(final Vec3 start, final Vec3 end) {

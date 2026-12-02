@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -395,7 +396,18 @@ public final class TentacleEntity extends Entity {
     }
 
     public UUID getKrakenOwnerId() {
-        return this.krakenOwnerId == null ? this.getUUID() : this.krakenOwnerId;
+        if (this.krakenOwnerId != null) {
+            return this.krakenOwnerId;
+        }
+        return this.getTags().stream()
+                .filter(tag -> tag.startsWith("kraken-team:") && tag.length() > "kraken-team:".length())
+                .sorted()
+                .findFirst()
+                .map(tag -> UUID.nameUUIDFromBytes(
+                        ("create_kraken/team/" + tag.substring("kraken-team:".length()))
+                                .getBytes(StandardCharsets.UTF_8)
+                ))
+                .orElseGet(this::getUUID);
     }
 
     public int getMountIndex() {

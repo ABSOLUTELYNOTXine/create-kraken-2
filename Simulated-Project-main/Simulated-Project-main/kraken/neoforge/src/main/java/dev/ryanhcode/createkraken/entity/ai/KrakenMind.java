@@ -5,6 +5,8 @@ import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -65,32 +67,72 @@ public final class KrakenMind {
                 .comparingInt(TentacleEntity::getMountIndex)
                 .thenComparing(tentacle -> tentacle.getUUID().toString()));
 
+        final Level level = tentacles.getFirst().level();
+        AABB sharedSearchBounds = null;
+        for (final TentacleEntity tentacle : tentacles) {
+            final AABB bounds = tentacle.getBoundingBox().inflate(tentacle.simulation().maximumReach() * 0.90);
+            sharedSearchBounds = sharedSearchBounds == null ? bounds : sharedSearchBounds.minmax(bounds);
+        }
+        final List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(
+                LivingEntity.class,
+                sharedSearchBounds,
+                LivingEntity::isAlive
+        );
+
         final Map<TentacleEntity, List<TentacleBrain.TargetCandidate>> candidateMap = new IdentityHashMap<>();
+        for (final TentacleEntity tentacle : tentacles) {
+            candidateMap.put(tentacle, tentacle.brain().findCandidates(tentacle, nearbyEntities));
+        }
+
         final Set<UUID> reservedTargets = new HashSet<>();
+        final Set<UUID> supportTargets = new HashSet<>();
         final Set<TentacleEntity> assignedTentacles = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        final Map<UUID, TentacleEntity> primaryForTarget = new HashMap<>();
+        final Map<UUID, LivingEntity> primaryEntities = new HashMap<>();
 
         for (final TentacleEntity tentacle : tentacles) {
             final TentacleBrain brain = tentacle.brain();
-            final List<TentacleBrain.TargetCandidate> candidates = brain.findCandidates(tentacle);
-            candidateMap.put(tentacle, candidates);
-
             final UUID currentTargetId = brain.targetId();
             if (currentTargetId == null) {
                 continue;
             }
 
-            if (TentacleCaptureManager.isCapturedBy(brain.target(), tentacle)) {
-                reservedTargets.add(currentTargetId);
-                assignedTentacles.add(tentacle);
+            final LivingEntity currentTarget = brain.target();
+            if (currentTarget == null || !currentTarget.isAlive() || currentTarget.isRemoved()) {
+                if (brain.assignTarget(null)) {
+                    this.logAssignment(tentacle, null, gameTime);
+                }
                 continue;
             }
-            if (TentacleCaptureManager.isCaptured(brain.target())) {
+
+            if (brain.taskRole() == TentacleBrain.TaskRole.FLANK) {
+                if (TentacleCaptureManager.isCaptured(currentTarget)
+                        || candidateMap.getOrDefault(tentacle, List.of()).stream()
+                        .anyMatch(candidate -> candidate.target().getUUID().equals(currentTargetId))) {
+                    assignedTentacles.add(tentacle);
+                    supportTargets.add(currentTargetId);
+                } else if (brain.assignTarget(null)) {
+                    this.logAssignment(tentacle, null, gameTime);
+                }
+                continue;
+            }
+
+            if (TentacleCaptureManager.isCapturedBy(currentTarget, tentacle)) {
+                reservedTargets.add(currentTargetId);
+                assignedTentacles.add(tentacle);
+                primaryForTarget.put(currentTargetId, tentacle);
+                primaryEntities.put(currentTargetId, currentTarget);
+                continue;
+            }
+
+            if (TentacleCaptureManager.isCaptured(currentTarget)) {
                 if (brain.clearTargetBecauseAnotherTentacleCapturedIt()) {
                     this.logAssignment(tentacle, null, gameTime);
                 }
                 continue;
             }
 
+            final List<TentacleBrain.TargetCandidate> candidates = candidateMap.getOrDefault(tentacle, List.of());
             final TentacleBrain.TargetCandidate currentCandidate = candidates.stream()
                     .filter(candidate -> candidate.target().getUUID().equals(currentTargetId))
                     .findFirst()
@@ -104,10 +146,10 @@ public final class KrakenMind {
 
             if (currentCandidate != null && !nearerAlternative && reservedTargets.add(currentTargetId)) {
                 assignedTentacles.add(tentacle);
-            } else {
-                if (brain.assignTarget(null)) {
-                    this.logAssignment(tentacle, null, gameTime);
-                }
+                primaryForTarget.put(currentTargetId, tentacle);
+                primaryEntities.put(currentTargetId, currentTarget);
+            } else if (brain.assignTarget(null)) {
+                this.logAssignment(tentacle, null, gameTime);
             }
         }
 
@@ -136,15 +178,79 @@ public final class KrakenMind {
 
         for (final AssignmentCandidate candidate : assignmentCandidates) {
             final TentacleEntity tentacle = candidate.tentacle();
-            final UUID targetId = candidate.target().getUUID();
+            final LivingEntity target = candidate.target();
+            final UUID targetId = target.getUUID();
             if (assignedTentacles.contains(tentacle) || !reservedTargets.add(targetId)) {
                 continue;
             }
 
-            if (tentacle.brain().assignTarget(candidate.target())) {
-                this.logAssignment(tentacle, candidate.target(), gameTime);
+            if (tentacle.brain().assignTarget(target)) {
+                this.logAssignment(tentacle, target, gameTime);
             }
             assignedTentacles.add(tentacle);
+            primaryForTarget.put(targetId, tentacle);
+            primaryEntities.put(targetId, target);
+        }
+
+        for (final Map.Entry<UUID, TentacleEntity> primaryEntry : primaryForTarget.entrySet()) {
+            final UUID targetId = primaryEntry.getKey();
+            final LivingEntity target = primaryEntities.get(targetId);
+            final TentacleEntity primary = primaryEntry.getValue();
+            if (!(target instanceof net.minecraft.world.entity.player.Player)
+                    || supportTargets.contains(targetId)
+                    || TentacleCaptureManager.isCaptured(target)) {
+                continue;
+            }
+
+            TentacleEntity bestSupport = null;
+            double bestSupportScore = Double.POSITIVE_INFINITY;
+            final Vec3 targetPosition = target.position();
+            final Vec3 primaryDirection = new Vec3(
+                    targetPosition.x - primary.getX(),
+                    0.0,
+                    targetPosition.z - primary.getZ()
+            );
+
+            for (final TentacleEntity candidateTentacle : tentacles) {
+                if (candidateTentacle == primary || assignedTentacles.contains(candidateTentacle)) {
+                    continue;
+                }
+                final TentacleBrain.TargetCandidate candidate = candidateMap
+                        .getOrDefault(candidateTentacle, List.of()).stream()
+                        .filter(value -> value.target().getUUID().equals(targetId))
+                        .findFirst()
+                        .orElse(null);
+                if (candidate == null) {
+                    continue;
+                }
+
+                final Vec3 supportDirection = new Vec3(
+                        targetPosition.x - candidateTentacle.getX(),
+                        0.0,
+                        targetPosition.z - candidateTentacle.getZ()
+                );
+                double flankPenalty = 0.0;
+                if (primaryDirection.lengthSqr() > 1.0E-5 && supportDirection.lengthSqr() > 1.0E-5) {
+                    final double sideDot = primaryDirection.normalize().dot(supportDirection.normalize());
+                    flankPenalty = (1.0 + sideDot) * 2.0;
+                }
+                final double score = candidate.score() + flankPenalty;
+                if (score < bestSupportScore) {
+                    bestSupportScore = score;
+                    bestSupport = candidateTentacle;
+                }
+            }
+
+            if (bestSupport != null
+                    && bestSupport.brain().assignTarget(
+                            target,
+                            TentacleBrain.TaskRole.FLANK,
+                            primary.position()
+                    )) {
+                this.logAssignment(bestSupport, target, gameTime);
+                assignedTentacles.add(bestSupport);
+                supportTargets.add(targetId);
+            }
         }
 
         for (final TentacleEntity tentacle : tentacles) {
@@ -157,12 +263,17 @@ public final class KrakenMind {
     }
 
     private void logAssignment(final TentacleEntity tentacle, final LivingEntity target, final long gameTime) {
+        final String task = target == null
+                ? "IDLE"
+                : tentacle.brain().taskRole() == TentacleBrain.TaskRole.FLANK
+                ? "FLANK_PLAYER"
+                : "CAPTURE_TARGET";
         CreateKraken.LOGGER.info(
                 "[Create Kraken mind] owner={} mount={} tentacle={} task={} target={} gameTime={}",
                 this.ownerId,
                 tentacle.getMountIndex(),
                 tentacle.getUUID(),
-                target == null ? "IDLE" : "APPROACH_LIVING_TARGET",
+                task,
                 target == null ? "none" : target.getUUID(),
                 gameTime
         );
