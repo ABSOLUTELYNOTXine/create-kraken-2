@@ -109,3 +109,10 @@ Known limitations requiring runtime verification:
 Do not label this build showcase-approved until the exact Actions artifact is inspected and the runtime gate below passes with Player and Mob targets, open ground, enclosed cabin, side/hatch/diagonal apertures, moving ship geometry, one/two-arm coordination, failed-route recovery and tick-cost profiling.
 
 See [TEST_REPORT_058](TEST_REPORT_058_BUILD183_CAPTURE_RELIABILITY_HARDENING.md).
+
+
+## Build #183 verified artifact
+
+**Build #183 CI/artifact verification:** GitHub Actions run [46928728258](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46928728258), run #191, **SUCCESS**, source commit `183bd593c474dfe67e4458c8dd6964e66c7e8d20`, artifact ID `15631824039`. ZIP SHA-256 `5941206275ee44dd4f5573e577c047b09e7a1f59f983094d856238374655d637`; mod JAR SHA-256 `6793fa6cf5639257f6957ef91eab1d96881bff43f684762b28943dca3a88048c`; Sources JAR SHA-256 `9baec9fa40428cf8492350173d04b3298b93a3b271193907d89f3a966b70c282`. ZIP integrity passed. Seven critical Java source files in the Sources JAR were independently hashed as Git blobs and exactly matched the source commit. Bytecode inspection confirmed the lift, live extraction/lift/throw corridor guards, passage reservation and cached maximum segment clearance methods.
+
+The delivered mod is the compiled artifact from the exact source commit above. ZIP integrity, JAR extraction and source-to-Git blob parity passed. Bytecode inspection confirms the intended guards are present. This is still not proof of in-game behavior. Keep the final recording gate closed until the runtime acceptance matrix is passed.

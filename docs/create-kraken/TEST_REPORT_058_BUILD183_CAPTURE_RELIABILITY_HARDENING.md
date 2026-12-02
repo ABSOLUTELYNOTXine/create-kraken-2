@@ -3,7 +3,7 @@
 **Source commit:** `183bd593c474dfe67e4458c8dd6964e66c7e8d20`  
 **Branch:** `rebuild/build104-foundation`  
 **CI validation:** [GitHub Actions run #191](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46928728258)  
-**Status:** source changes committed; compile/artifact result must be verified for this exact SHA; runtime acceptance pending.
+**Status:** GitHub Actions compile/package SUCCESS; downloaded artifact and source parity verified; runtime acceptance pending.
 
 ## 1. Lift reachability
 
@@ -60,3 +60,15 @@ Passage leases are a rolling owner-group right-of-way mechanism, not a semantic 
 11. Failure recovery: invalid target, unloaded chunk, path timeout, blocked corridor and lease contention all release safely without permanent hold or immediate reacquisition loops.
 
 **Decision:** Build #183 is a substantially hardened showcase candidate once its exact CI artifact passes integrity/source checks. It is not runtime-approved until the above matrix has been exercised in Minecraft and logs confirm the expected phase transitions.
+
+
+## 7. Exact CI and artifact verification
+
+**Build #183 CI/artifact verification:** GitHub Actions run [46928728258](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46928728258), run #191, **SUCCESS**, source commit `183bd593c474dfe67e4458c8dd6964e66c7e8d20`, artifact ID `15631824039`. ZIP SHA-256 `5941206275ee44dd4f5573e577c047b09e7a1f59f983094d856238374655d637`; mod JAR SHA-256 `6793fa6cf5639257f6957ef91eab1d96881bff43f684762b28943dca3a88048c`; Sources JAR SHA-256 `9baec9fa40428cf8492350173d04b3298b93a3b271193907d89f3a966b70c282`. ZIP integrity passed. Seven critical Java source files in the Sources JAR were independently hashed as Git blobs and exactly matched the source commit. Bytecode inspection confirmed the lift, live extraction/lift/throw corridor guards, passage reservation and cached maximum segment clearance methods.
+
+- ZIP archive test: passed, no corrupt entries.
+- Mod JAR and Sources JAR: extracted successfully.
+- Seven critical Java files matched the GitHub source-commit blob SHA exactly: TentacleBrain, TentaclePathfinder, TentacleCaptureManager, TentaclePhysicsHandler, TentacleSimulation, KrakenMind and SegmentCollisionRig.
+- Bytecode inspection confirmed the new live corridor guards and maximum segment clearance method are present in the compiled JAR.
+
+Compile/artifact verification is complete. Minecraft runtime acceptance remains pending.
