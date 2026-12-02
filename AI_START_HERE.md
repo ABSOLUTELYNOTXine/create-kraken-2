@@ -1303,3 +1303,35 @@ Build #177 corrects several independent issues:
 Build #177 compile/package and artifact inspection passed on commit 0a61f337ca569e092d8e83d021542ce916363137; run [46899337221](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46899337221), artifact ID 15615741457. Artifact and JAR hashes, code paths and runtime matrix are in TEST_REPORT_051_RUNTIME_REJECTION_AND_BUILD177_PATH_COORDINATION_CAPTURE_EXTRACTION.md.
 
 **Verification boundary:** Build #177 is compiled and packaged; it has not been accepted in Minecraft. Build #175's visual/runtime defects are considered real until the owner re-tests the new candidate. Showcase readiness remains NO.
+
+## 74. Build #177 runtime rejection — extraction deadlock and task-state stability
+
+The owner tested Build #177 and supplied latest(5).log. The client launched create-kraken-mod-177.jar on Minecraft 1.21.1 / NeoForge 21.1.252 / Java 21. The session ran from 17:26:48 to 17:47:23 on 2026-12-02.
+
+The log confirms:
+- Several capture sequences reached TRIANGLE_CLOSED and multiple extraction plans returned ROUTE_FOUND.
+- At least two ROUTE_FOUND plans did not reach the logged COMPLETE transition during the observed session. Build #177 had no no-progress watchdog for the final waypoint / triangle-settle stage, so an extraction could remain active indefinitely.
+- After a later capture, one tentacle repeatedly logged NO_SAFE_ROUTE action=KEEP_HOLDING at one-second intervals from 17:47:12.697 through 17:47:21.698. The retry interval was 20 game ticks, but there was no total retry cap. This is the confirmed cause of the Player remaining captured when the extraction planner cannot find a viable route.
+- KrakenMind could clear the primary assignment as soon as the Player was released from the capture manager, even while the tentacle was still in RECOVERING. The coordinator did not explicitly reserve the target/arm for the active capture sequence.
+- The FLANK branch could clear its support assignment when the current candidate broadphase temporarily omitted the target, even when the arm still had recent target memory.
+- The log contains no Create: Kraken exception explaining these state changes. The launcher also prints unrelated third-party loader warnings during startup; they are not evidence of the capture lock.
+
+Build #178 corrects these paths:
+
+- Extraction attempts are bounded to six failures. A target that makes no 0.18-block progress for 50 ticks triggers a replan. Total extraction duration is capped at 200 ticks.
+- No route, a blocked destination, a blocked throw stroke, and a stalled target now share the bounded retry/abort handling.
+- When the retry cap or total duration is reached, the brain calls finishCaptureSequence(tentacle, true): the capture manager releases the target with zero throw velocity, clears the capture claim, and begins the recorded ingress retreat when a trail exists. This is a safe abort, not a throw through the hull.
+- KrakenMind reserves a target and keeps the arm assigned for the entire active capture sequence, including RECOVERING, rather than clearing it as soon as the capture manager removes the captured flag.
+- The FLANK assignment remains while the target is captured, has recent target memory, or remains in the current candidate set.
+- Target memory increased from 50 to 100 ticks; target-switch commitment increased from 30 to 80 ticks.
+
+Build #178 compile/package and artifact inspection passed on source commit aa91917a2e6f98ef3d741f4c558d0fd53a69ee5c; GitHub Actions run 46908143905, artifact ID 15619178538.
+
+Artifact hashes:
+- ZIP SHA-256: bd8e3e72f0faa0bd8b6be48e5c2936e7bd7da0903befdb77782072127d752d35
+- Mod JAR SHA-256: 094019e65fcbafb230746cda3cf50922962a40a237474b3cccfcf07df8392a08
+- Sources JAR SHA-256: 2bbd552c8615b5b582dc4583b66e3c78da8c090a34257145074c28fe86a89d3b
+
+The downloaded ZIP, Sources JAR and Mod JAR were inspected. Compiled bytecode contains retryExtraction, abortExtraction, the RELEASE_WITHOUT_THROW branch, isCaptureSequenceActive() and hasTargetMemory(long). This establishes compile/package and the presence of the safeguards, not in-game behavior.
+
+Runtime gate: test both a successful open-space extraction and a deliberately blocked extraction. The blocked case must release the Player without throwing after bounded retries, then retract the arm. Also verify no IDLE reset during RECOVERING, stable FLANK retention during brief occlusion, Player dismount/collision grace, Mob release and multiplayer ownership. Build #178 remains a compile-verified candidate until those checks pass.

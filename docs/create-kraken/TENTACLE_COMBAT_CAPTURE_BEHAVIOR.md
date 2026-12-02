@@ -417,3 +417,18 @@ EXTRACTING:
 7. Allows vertical exits when an overhead opening is the viable reverse route.
 
 Build #177 passed compile/package and artifact inspection; Minecraft runtime acceptance remains pending. See TEST_REPORT_051_RUNTIME_REJECTION_AND_BUILD177_PATH_COORDINATION_CAPTURE_EXTRACTION.md. Do not mark this feature presentation-ready until its acceptance matrix passes.
+
+## 28. Build #178 — bounded extraction abort and capture-state retention
+
+The owner reported that Build #177 could leave a Player held indefinitely when extraction had no viable route, or when the target never settled at the final extraction point. The same runtime log showed the coordinator clearing assignments during/around capture recovery and dropping FLANK assignments when the helper temporarily lacked a current candidate.
+
+Build #178 changes:
+- A no-route, blocked destination, blocked throw stroke or stalled target now increments a bounded extraction failure counter.
+- No visible target progress of at least 0.18 blocks for 50 ticks triggers a route replan.
+- Total extraction time is capped at 200 ticks and the retry/failure cap is six.
+- On exhaustion, the tentacle aborts capture and releases the target with zero throw velocity. It does not throw into the hull. The target reservation is cleared and the tentacle retreats along its recorded ingress path where possible.
+- KrakenMind preserves the active tentacle and reserves the current target for every capture phase, including RECOVERING. It no longer clears the primary assignment simply because the capture manager has already released the Player.
+- FLANK is retained while the target remains captured, in recent observation memory or still a current candidate.
+- Recent target memory increases from 50 to 100 ticks and minimum target commitment from 30 to 80 ticks.
+
+Build #178 passed compile/package and bytecode inspection. It is not yet runtime-accepted. See TEST_REPORT_052_BUILD178_BOUNDED_EXTRACTION_RELEASE_AND_CAPTURE_TASK_STABILITY.md.
