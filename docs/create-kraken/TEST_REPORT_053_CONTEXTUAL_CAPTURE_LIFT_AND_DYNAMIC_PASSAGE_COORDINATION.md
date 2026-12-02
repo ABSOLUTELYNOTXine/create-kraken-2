@@ -110,4 +110,14 @@ CI compile/package and downloaded artifact/bytecode inspection should be recorde
 
 ## Build record
 
-Pending Build #179 GitHub Actions and artifact inspection. Runtime acceptance remains pending owner testing.
+Build #179 final source commit: `b579995acb8d2d74176dbf059a989d67f00c6736`.
+
+GitHub Actions compile/package: **SUCCESS**, run [46922269631](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922269631), artifact ID `15630300000`.
+
+Artifact ZIP SHA-256: `2026f7c193a702f438d1a90d64705a192336c995e9cf95d99b1be25005b45f96`.
+
+Mod JAR SHA-256: `7c40f304c1bacf9fe6230c936c70d1fe46b81ea7235a24b6be155ae0e03bcee5`.
+
+Sources JAR SHA-256: `cc25d979ad44dcf3155b8e2d4e9768a3a6eda67d023cc5c5be2f0525249ce350`.
+
+The downloaded artifact ZIP, mod JAR and Sources JAR were inspected. `javap` confirms compiled space assessment, active lift target handling, throw-stroke selection and dynamic peer-OBB path query. This verifies compilation, packaging and bytecode content only. Runtime acceptance remains pending owner testing.

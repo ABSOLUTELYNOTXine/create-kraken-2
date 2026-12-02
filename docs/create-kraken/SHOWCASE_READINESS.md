@@ -1,10 +1,10 @@
 # Create: Kraken — presentation readiness
 
-**Status: NOT READY — Build #179 is a test candidate, not a presentation build.**
+**Status: NOT READY — Build #179 is compile-verified but not runtime-approved.**
 
 Current branch: rebuild/build104-foundation  
 Current code base before this change: Build #178, commit aa91917a2e6f98ef3d741f4c558d0fd53a69ee5c  
-Build #179 source changes: context-aware capture/lift state machine, dynamic peer-arm path obstacles, orientation-aware tip clearance and route revalidation. CI/artifact status is recorded after the commit in this section.
+Build #179 source changes: context-aware capture/lift state machine, dynamic peer-arm path obstacles, orientation-aware tip clearance and route revalidation. CI compile/package: SUCCESS, Actions run [46922269631](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922269631), artifact ID 15630300000, source commit `b579995acb8d2d74176dbf059a989d67f00c6736`. Downloaded ZIP, mod JAR, Sources JAR and bytecode inspected; hashes are recorded in TEST_REPORT_053. Runtime behavior remains unverified.
 
 ## Why Build #178 was rejected
 
@@ -47,7 +47,7 @@ Detailed implementation and acceptance cases: TEST_REPORT_053_CONTEXTUAL_CAPTURE
 11. Performance: profile 2, 4 and intended final arm count in an occupied scene; record average and worst tick cost during path replanning and capture.
 12. Confirm no idle wandering or last-known-target 3D search has returned.
 
-**Runtime status:** pending owner testing. CI compile/package and bytecode verification do not prove the game behavior.
+**Runtime status:** pending owner testing. CI compile/package, artifact inspection and bytecode verification do not prove the game behavior.
 
 The central Kraken body entity/model, final mounts, authored tentacle clips, dedicated sounds, autonomous ship hunting/restraint and other presentation assets remain separate unfinished work.
 
