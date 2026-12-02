@@ -158,7 +158,9 @@ public final class KrakenMind {
                     && !bestCandidate.target().getUUID().equals(currentTargetId)
                     && bestCandidate.score() + TARGET_SWITCH_MARGIN < currentCandidate.score();
 
-            if (currentCandidate != null && !nearerAlternative && reservedTargets.add(currentTargetId)) {
+            final boolean retainFromRecentMemory = currentCandidate == null && brain.hasTargetMemory(gameTime);
+            if ((currentCandidate != null && !nearerAlternative || retainFromRecentMemory)
+                    && reservedTargets.add(currentTargetId)) {
                 assignedTentacles.add(tentacle);
                 primaryForTarget.put(currentTargetId, tentacle);
                 primaryEntities.put(currentTargetId, currentTarget);

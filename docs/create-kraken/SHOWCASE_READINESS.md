@@ -3,7 +3,7 @@
 **Status: NOT READY — Build #179 is compile-verified but not runtime-approved.**
 
 Current branch: rebuild/build104-foundation  
-Current code base before this change: Build #178, commit aa91917a2e6f98ef3d741f4c558d0fd53a69ee5c  
+Current source baseline before Build #181: Build #180, commit e9a7dac537e4b5f901d27a0a045c26700fbc1e74  
 Build #179 source changes: context-aware capture/lift state machine, dynamic peer-arm path obstacles, orientation-aware tip clearance and route revalidation. CI compile/package: SUCCESS, Actions run [46922269631](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922269631), artifact ID 15630300000, source commit `b579995acb8d2d74176dbf059a989d67f00c6736`. Downloaded ZIP, mod JAR, Sources JAR and bytecode inspected; hashes are recorded in TEST_REPORT_053. Runtime behavior remains unverified.
 
 ## Why Build #178 was rejected
@@ -64,16 +64,3 @@ Build #180 tightens the Build #179 extraction behavior:
 - Dynamic peer-tentacle BODY OBBs remain route obstacles. A tentacle blocked by another arm retries after the bounded navigation delay; an independent clear opening can still be used in parallel.
 
 **Build #180 status: test candidate only.** The runtime acceptance matrix remains mandatory before recording or presenting the mod. See [TEST_REPORT_054](TEST_REPORT_054_BUILD180_EXTRACTION_RETRY_BUDGET_AND_TARGET_COOLDOWN.md).
-
-
-## Build #180 verification record
-
-GitHub Actions compile/package: **SUCCESS**, run [46922789840](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922789840), artifact ID `15630670653`, source commit `e9a7dac537e4b5f901d27a0a045c26700fbc1e74`.
-
-Artifact ZIP SHA-256: `f65d80c1138944a1d3f50d2e4459aab5a2ee6efaa0a0262215cfd9414e40a8fe`.
-
-Mod JAR SHA-256: `4bae29c9cdaa1957fc8a0d16c66421fe3ffac8be1a09feeb1ef3f43490230e49`.
-
-Sources JAR SHA-256: `440c7bf50c9a662ce28fc04dadb6f7a045889d755cd25ae9701329e20d95ab07`.
-
-Both JARs were inspected; the compiled classes contain the bounded extraction and target cooldown code. **Runtime acceptance is still pending. Not YouTube-ready.** Full details: [TEST_REPORT_054](TEST_REPORT_054_BUILD180_EXTRACTION_RETRY_BUDGET_AND_TARGET_COOLDOWN.md).

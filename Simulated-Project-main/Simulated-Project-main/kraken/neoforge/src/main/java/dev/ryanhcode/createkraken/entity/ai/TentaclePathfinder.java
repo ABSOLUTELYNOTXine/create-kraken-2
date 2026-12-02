@@ -1,6 +1,7 @@
 package dev.ryanhcode.createkraken.entity.ai;
 
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
+import dev.ryanhcode.createkraken.entity.TentaclePhysicsHandler;
 import dev.ryanhcode.createkraken.entity.TentacleSimulation;
 import dev.ryanhcode.createkraken.entity.hitbox.AccurateHitbox;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
@@ -696,11 +697,10 @@ public final class TentaclePathfinder {
             final Map<BlockPos, List<SegmentCollisionRig.WorldHitbox>> armObstacles = new HashMap<>();
             int dynamicShapeCount = 0;
             if (includeTentacleObstacles) {
-                for (final TentacleEntity other : level.getEntitiesOfClass(
-                        TentacleEntity.class,
-                        bounds,
-                        candidate -> candidate != tentacle && candidate.isAlive() && !candidate.isRemoved()
-                )) {
+                for (final TentacleEntity other : TentaclePhysicsHandler.getTracked(level)) {
+                    if (other == tentacle || other.isRemoved() || !other.isAlive()) {
+                        continue;
+                    }
                     for (final SegmentCollisionRig.WorldHitbox hitbox : other.collisionSnapshot().hitboxes()) {
                         if (hitbox.kind() != AccurateHitbox.PartKind.BODY || hitbox.segmentIndex() < 3) {
                             continue;
