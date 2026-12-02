@@ -1,6 +1,6 @@
 # Create: Kraken — presentation readiness
 
-**Status: NOT READY — Build #182 is source-committed; CI compile/package and Minecraft runtime acceptance are pending.**
+**Status: NOT READY — Build #182 is compile/artifact verified but not runtime-approved.**
 
 Current branch: rebuild/build104-foundation  
 Current source baseline before Build #182: Build #181, commit ef364e0d4cedae0ecfa83639ce0511b9b2015851  
@@ -84,3 +84,10 @@ Source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`.
 Changes: full-target exit clearance with a smaller post-exit margin; faster movement toward the retained 75% main-AABB lift target; a single shared collision snapshot for up to four extraction A* attempts; local owner-group route leases for conflicting final approaches; and FLANK withdrawal along its recorded ingress trail after primary capture.
 
 **Status: source committed only.** No Build #182 CI run or compiled artifact is recorded. Do not distribute as a verified build and do not mark the showcase ready until CI, artifact inspection, and the runtime matrix in TEST_REPORT_056 pass.
+
+
+## Build #182 CI and deep audit
+
+Build #182 final source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`. GitHub Actions compile/package: **SUCCESS**, run [46924718580](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46924718580), artifact ID `15630918075`. Artifact ZIP SHA-256: `37ed852353dd6c4e319b2ca18273bd3963a7a6e1493f09d624a9e83da7ebcb11` (matches GitHub digest). Mod JAR SHA-256: `ce7e5d64d9dff70a1d09d1ee455fd9a5538f42751f534f2df6d70c196e2f7884`. Sources JAR SHA-256: `4e4583329f039a6408a74e00aba7245cf438a55296539b3289de997c7c867498`. ZIP integrity test passed. All 11 critical source files in Sources JAR were compared against the GitHub tree blob SHA and matched. Build/artifact verification does not establish runtime acceptance.
+
+Build #182 is **compile/artifact verified but not runtime-approved**. The static audit found that the current 0.95 proximal-reach safety factor makes the requested 75% main-AABB lift unreachable even at zero horizontal offset for both registered scale variants. Live extraction/throw revalidation, whole-chain route feasibility and bounded perception work also remain open. Keep the demo gate closed. See [TEST_REPORT_057](TEST_REPORT_057_BUILD182_DEEP_STATIC_AUDIT.md).

@@ -1,6 +1,6 @@
 # TEST_REPORT_056 — Build #182 capture flow, passage yielding and shared route snapshots
 
-**Status:** source committed; CI compile/package not triggered from this connector session; Minecraft runtime acceptance pending.  
+**Status:** GitHub Actions compile/package SUCCESS; downloaded artifact and source parity verified; Minecraft runtime acceptance pending.  
 **Branch:** `rebuild/build104-foundation`  
 **Base:** Build #181 source commit `ef364e0d4cedae0ecfa83639ce0511b9b2015851`  
 **Source commit:** `9d33e8d4ebaafc6bce1d1de9638a374e23295245`
@@ -59,3 +59,13 @@ The same session's Sable probe reports `uniqueSubLevels=0` and no queried SubLev
 11. Confirm failure still releases the passenger after bounded retries and does not cause an immediate reacquire loop.
 
 **Acceptance rule:** Build #182 is not YouTube-ready until these runtime cases pass and the actual build artifact is compiled and inspected.
+
+
+## Build #182 CI and artifact verification
+
+Build #182 final source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`. GitHub Actions compile/package: **SUCCESS**, run [46924718580](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46924718580), artifact ID `15630918075`. Artifact ZIP SHA-256: `37ed852353dd6c4e319b2ca18273bd3963a7a6e1493f09d624a9e83da7ebcb11` (matches GitHub digest). Mod JAR SHA-256: `ce7e5d64d9dff70a1d09d1ee455fd9a5538f42751f534f2df6d70c196e2f7884`. Sources JAR SHA-256: `4e4583329f039a6408a74e00aba7245cf438a55296539b3289de997c7c867498`. ZIP integrity test passed. All 11 critical source files in Sources JAR were compared against the GitHub tree blob SHA and matched. Build/artifact verification does not establish runtime acceptance.
+
+
+## Deep static audit
+
+See [TEST_REPORT_057_BUILD182_DEEP_STATIC_AUDIT.md](TEST_REPORT_057_BUILD182_DEEP_STATIC_AUDIT.md). The audit found a P0 mismatch in the 75% lift calculation and P1 stale-geometry, directional edge-cache, full-chain navigation and perception-budget risks. These are not closed by the Build #182 movement-cap and shared-snapshot changes.
