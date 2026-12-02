@@ -47,6 +47,23 @@ public final class TentacleCaptureManager {
         return true;
     }
 
+    public static Vec3 getNextPosition(final LivingEntity target, final TentacleEntity holder) {
+        final CaptureData data = getCaptureData(target);
+        if (data == null || data.holder() != holder || data.desiredPosition == null) {
+            return target == null ? Vec3.ZERO : target.position();
+        }
+        if (target instanceof Player) {
+            return data.desiredPosition;
+        }
+        if (data.lastMovementTick == target.tickCount) {
+            return target.position();
+        }
+        return target.position().add(clampLength(
+                data.desiredPosition.subtract(target.position()),
+                data.maxMovementPerTick
+        ));
+    }
+
     public static void setDesiredPosition(
             final LivingEntity target,
             final TentacleEntity holder,

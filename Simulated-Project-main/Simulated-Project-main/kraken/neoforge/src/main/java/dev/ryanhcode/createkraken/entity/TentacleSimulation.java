@@ -581,6 +581,20 @@ public final class TentacleSimulation {
         return result;
     }
 
+    public double getTerminalWrapClosureError(
+            final TentacleEntity entity,
+            final AABB targetBounds
+    ) {
+        final Quaternionf worldRotation = entity.getSimulationRotation();
+        double maximumError = 0.0;
+        for (int nodeIndex = FIRST_WRAP_NODE; nodeIndex <= SEGMENT_COUNT; nodeIndex++) {
+            final Vec3 actual = entity.position().add(rotate(this.positions[nodeIndex], worldRotation));
+            final Vec3 expected = this.wrapNodeWorldPosition(entity, targetBounds, nodeIndex);
+            maximumError = Math.max(maximumError, actual.distanceTo(expected));
+        }
+        return maximumError;
+    }
+
     private Vec3 wrapNodeWorldPosition(
             final TentacleEntity entity,
             final AABB targetBounds,

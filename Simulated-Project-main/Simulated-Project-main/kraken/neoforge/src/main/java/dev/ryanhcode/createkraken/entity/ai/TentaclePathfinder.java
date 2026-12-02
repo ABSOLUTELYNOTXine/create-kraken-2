@@ -23,10 +23,10 @@ import java.util.Set;
 
 public final class TentaclePathfinder {
     private static final double GRID_STEP = 0.5;
-    private static final double SEARCH_MARGIN = 4.0;
-    private static final int MAX_EXPANSIONS = 512;
-    private static final int MAX_SEARCH_BLOCKS = 24_000;
-    private static final int MAX_OBSTACLE_SHAPES = 8_192;
+    private static final double SEARCH_MARGIN = 8.0;
+    private static final int MAX_EXPANSIONS = 4_096;
+    private static final int MAX_SEARCH_BLOCKS = 96_000;
+    private static final int MAX_OBSTACLE_SHAPES = 16_384;
     private static final double REACH_SAFETY = 0.96;
     private static final int[][] NEIGHBORS = createNeighbors();
 
@@ -39,6 +39,68 @@ public final class TentaclePathfinder {
             final Vec3 goal
     ) {
         final double clearance = terminalClearanceRadius(tentacle);
+        return findPath(tentacle, start, goal, new Vec3(clearance, clearance, clearance));
+    }
+
+    public static List<Vec3> findEntityPath(
+            final TentacleEntity tentacle,
+            final Vec3 startCenter,
+            final Vec3 goalCenter,
+            final AABB movingBounds
+    ) {
+        final Vec3 halfExtents = new Vec3(
+                movingBounds.getXsize() * 0.5,
+                movingBounds.getYsize() * 0.5,
+                movingBounds.getZsize() * 0.5
+        );
+        return findPath(tentacle, startCenter, goalCenter, halfExtents);
+    }
+
+    public static boolean hasEntityClearSegment(
+            final TentacleEntity tentacle,
+            final Vec3 startCenter,
+            final Vec3 endCenter,
+            final AABB movingBounds
+    ) {
+        final Vec3 halfExtents = new Vec3(
+                movingBounds.getXsize() * 0.5,
+                movingBounds.getYsize() * 0.5,
+                movingBounds.getZsize() * 0.5
+        );
+        final PathQuery query = PathQuery.create(
+                tentacle,
+                searchBounds(startCenter, endCenter, halfExtents),
+                halfExtents
+        );
+        return query != null && query.isClear(startCenter, endCenter, halfExtents);
+    }
+
+    public static boolean isEntitySpaceClear(
+            final TentacleEntity tentacle,
+            final Vec3 center,
+            final AABB movingBounds,
+            final double horizontalRoom,
+            final double verticalRoom
+    ) {
+        final Vec3 clearance = new Vec3(
+                movingBounds.getXsize() * 0.5 + horizontalRoom,
+                movingBounds.getYsize() * 0.5 + verticalRoom,
+                movingBounds.getZsize() * 0.5 + horizontalRoom
+        );
+        final PathQuery query = PathQuery.create(
+                tentacle,
+                searchBounds(center, center, clearance),
+                clearance
+        );
+        return query != null && query.isClear(center, center, clearance);
+    }
+
+    private static List<Vec3> findPath(
+            final TentacleEntity tentacle,
+            final Vec3 start,
+            final Vec3 goal,
+            final Vec3 clearance
+    ) {
         final Vec3 base = tentacle.position();
         final double maximumReach = tentacle.simulation().maximumReach() * REACH_SAFETY;
         if (base.distanceToSqr(goal) > maximumReach * maximumReach) {
@@ -65,12 +127,12 @@ public final class TentaclePathfinder {
             return List.of(goal);
         }
 
-        final int minX = floorGrid(Math.min(start.x, goal.x) - SEARCH_MARGIN);
-        final int minY = floorGrid(Math.min(start.y, goal.y) - SEARCH_MARGIN);
-        final int minZ = floorGrid(Math.min(start.z, goal.z) - SEARCH_MARGIN);
-        final int maxX = floorGrid(Math.max(start.x, goal.x) + SEARCH_MARGIN);
-        final int maxY = floorGrid(Math.max(start.y, goal.y) + SEARCH_MARGIN);
-        final int maxZ = floorGrid(Math.max(start.z, goal.z) + SEARCH_MARGIN);
+        final int minX = floorGrid(Math.min(start.x, goal.x) - SEARCH_MARGIN - clearance.x);
+        final int minY = floorGrid(Math.min(start.y, goal.y) - SEARCH_MARGIN - clearance.y);
+        final int minZ = floorGrid(Math.min(start.z, goal.z) - SEARCH_MARGIN - clearance.z);
+        final int maxX = floorGrid(Math.max(start.x, goal.x) + SEARCH_MARGIN + clearance.x);
+        final int maxY = floorGrid(Math.max(start.y, goal.y) + SEARCH_MARGIN + clearance.y);
+        final int maxZ = floorGrid(Math.max(start.z, goal.z) + SEARCH_MARGIN + clearance.z);
 
         final Map<PathNode, Double> costs = new HashMap<>();
         final Map<PathNode, PathNode> previous = new HashMap<>();
@@ -154,23 +216,23 @@ public final class TentaclePathfinder {
             final Vec3 end
     ) {
         final double clearance = terminalClearanceRadius(tentacle);
+        final Vec3 padding = new Vec3(clearance, clearance, clearance);
         final PathQuery query = PathQuery.create(
                 tentacle,
-                searchBounds(start, end, clearance),
-                clearance
+                searchBounds(start, end, padding),
+                padding
         );
-        return query != null && query.isClear(start, end, clearance);
+        return query != null && query.isClear(start, end, padding);
     }
 
-    private static AABB searchBounds(final Vec3 start, final Vec3 goal, final double clearance) {
-        final double margin = SEARCH_MARGIN + clearance;
+    private static AABB searchBounds(final Vec3 start, final Vec3 goal, final Vec3 clearance) {
         return new AABB(
-                Math.min(start.x, goal.x) - margin,
-                Math.min(start.y, goal.y) - margin,
-                Math.min(start.z, goal.z) - margin,
-                Math.max(start.x, goal.x) + margin,
-                Math.max(start.y, goal.y) + margin,
-                Math.max(start.z, goal.z) + margin
+                Math.min(start.x, goal.x) - SEARCH_MARGIN - clearance.x,
+                Math.min(start.y, goal.y) - SEARCH_MARGIN - clearance.y,
+                Math.min(start.z, goal.z) - SEARCH_MARGIN - clearance.z,
+                Math.max(start.x, goal.x) + SEARCH_MARGIN + clearance.x,
+                Math.max(start.y, goal.y) + SEARCH_MARGIN + clearance.y,
+                Math.max(start.z, goal.z) + SEARCH_MARGIN + clearance.z
         );
     }
 
@@ -179,7 +241,7 @@ public final class TentaclePathfinder {
             final Vec3 exactStart,
             final List<PathNode> nodes,
             final Vec3 exactGoal,
-            final double clearance
+            final Vec3 clearance
     ) {
         final List<Vec3> candidates = new ArrayList<>(nodes.size());
         for (int i = 1; i < nodes.size() - 1; i++) {
@@ -311,6 +373,7 @@ public final class TentaclePathfinder {
     private static final class PathQuery {
         private final Map<BlockPos, List<AABB>> worldObstacles;
         private final SegmentCollisionRig.PathCollisionSnapshot subLevelObstacles;
+        private final Set<AABB> tested = new HashSet<>();
 
         private PathQuery(
                 final Map<BlockPos, List<AABB>> worldObstacles,
@@ -323,7 +386,7 @@ public final class TentaclePathfinder {
         private static PathQuery create(
                 final TentacleEntity tentacle,
                 final AABB bounds,
-                final double clearance
+                final Vec3 clearance
         ) {
             final Level level = tentacle.level();
             final int minX = (int) Math.floor(bounds.minX);
@@ -351,8 +414,8 @@ public final class TentaclePathfinder {
                             blockPos.getX() + 1.0,
                             blockPos.getY() + 1.0,
                             blockPos.getZ() + 1.0
-                    ).inflate(clearance);
-                    obstacles.put(blockPos, List.of(unloadedCell));
+                    ).inflate(clearance.x, clearance.y, clearance.z);
+                    indexObstacle(obstacles, unloadedCell);
                     shapeCount++;
                     if (shapeCount > MAX_OBSTACLE_SHAPES) {
                         return null;
@@ -369,20 +432,17 @@ public final class TentaclePathfinder {
                     continue;
                 }
 
-                final List<AABB> positionedShapes = new ArrayList<>();
                 for (final AABB localShape : shape.toAabbs()) {
-                    positionedShapes.add(localShape.move(
+                    final AABB positionedShape = localShape.move(
                             blockPos.getX(),
                             blockPos.getY(),
                             blockPos.getZ()
-                    ).inflate(clearance));
+                    ).inflate(clearance.x, clearance.y, clearance.z);
+                    indexObstacle(obstacles, positionedShape);
                     shapeCount++;
                     if (shapeCount > MAX_OBSTACLE_SHAPES) {
                         return null;
                     }
-                }
-                if (!positionedShapes.isEmpty()) {
-                    obstacles.put(blockPos, List.copyOf(positionedShapes));
                 }
             }
 
@@ -391,14 +451,29 @@ public final class TentaclePathfinder {
             return subLevels == null ? null : new PathQuery(obstacles, subLevels);
         }
 
-        private boolean isClear(final Vec3 start, final Vec3 end, final double clearance) {
+        private static void indexObstacle(
+                final Map<BlockPos, List<AABB>> index,
+                final AABB obstacle
+        ) {
+            final int minX = (int) Math.floor(obstacle.minX);
+            final int minY = (int) Math.floor(obstacle.minY);
+            final int minZ = (int) Math.floor(obstacle.minZ);
+            final int maxX = (int) Math.floor(obstacle.maxX - 1.0E-6);
+            final int maxY = (int) Math.floor(obstacle.maxY - 1.0E-6);
+            final int maxZ = (int) Math.floor(obstacle.maxZ - 1.0E-6);
+            for (final BlockPos mutableCell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                index.computeIfAbsent(mutableCell.immutable(), ignored -> new ArrayList<>()).add(obstacle);
+            }
+        }
+
+        private boolean isClear(final Vec3 start, final Vec3 end, final Vec3 clearance) {
             final AABB queryBounds = new AABB(
-                    Math.min(start.x, end.x) - clearance,
-                    Math.min(start.y, end.y) - clearance,
-                    Math.min(start.z, end.z) - clearance,
-                    Math.max(start.x, end.x) + clearance,
-                    Math.max(start.y, end.y) + clearance,
-                    Math.max(start.z, end.z) + clearance
+                    Math.min(start.x, end.x) - clearance.x,
+                    Math.min(start.y, end.y) - clearance.y,
+                    Math.min(start.z, end.z) - clearance.z,
+                    Math.max(start.x, end.x) + clearance.x,
+                    Math.max(start.y, end.y) + clearance.y,
+                    Math.max(start.z, end.z) + clearance.z
             );
             final int minX = (int) Math.floor(queryBounds.minX);
             final int minY = (int) Math.floor(queryBounds.minY);
@@ -406,14 +481,14 @@ public final class TentaclePathfinder {
             final int maxX = (int) Math.floor(queryBounds.maxX - 1.0E-6);
             final int maxY = (int) Math.floor(queryBounds.maxY - 1.0E-6);
             final int maxZ = (int) Math.floor(queryBounds.maxZ - 1.0E-6);
-
+            this.tested.clear();
             for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
                 final List<AABB> shapes = this.worldObstacles.get(mutablePos);
                 if (shapes == null) {
                     continue;
                 }
                 for (final AABB obstacle : shapes) {
-                    if (obstacle.intersects(queryBounds)
+                    if (this.tested.add(obstacle) && obstacle.intersects(queryBounds)
                             && segmentIntersectsAabb(start, end, obstacle)) {
                         return false;
                     }

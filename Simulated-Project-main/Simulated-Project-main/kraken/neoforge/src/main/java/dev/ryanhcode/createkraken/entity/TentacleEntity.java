@@ -26,7 +26,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class TentacleEntity extends Entity {
-    private static final float MAX_TARGET_TURN_RADIANS_PER_TICK = (float) Math.toRadians(2.4);
     private static final EntityDataAccessor<Boolean> CAPTURE_PASSENGER_LOCK =
             SynchedEntityData.defineId(TentacleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<CompoundTag> CAPTURE_PASSENGER_ANCHOR =
@@ -85,7 +84,7 @@ public final class TentacleEntity extends Entity {
             TentaclePhysicsHandler.track(this);
             this.updateBaseRotation();
             this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(this),
-                    this.brain.captureBounds(), this.brain.wrapProgress(this.level().getGameTime()));
+                    this.brain.captureBounds(this), this.brain.wrapProgress(this.level().getGameTime()));
             final CompoundTag synchronizedState = this.simulation.writeSyncState();
             writeRotation(synchronizedState, this.currentRot);
             this.entityData.set(CHAIN_STATE, synchronizedState);
@@ -98,14 +97,16 @@ public final class TentacleEntity extends Entity {
 
         final TentacleBrain.State state = this.brain.state();
         if (state == TentacleBrain.State.WRAPPING || state == TentacleBrain.State.LIFTING
-                || state == TentacleBrain.State.HOLDING || state == TentacleBrain.State.WINDUP
-                || state == TentacleBrain.State.THROWING || state == TentacleBrain.State.RECOVERING) {
+                || state == TentacleBrain.State.HOLDING || state == TentacleBrain.State.EXTRACTING
+                || state == TentacleBrain.State.WINDUP || state == TentacleBrain.State.THROWING
+                || state == TentacleBrain.State.RECOVERING) {
             return;
         }
 
+        final float maxTurnRadiansPerTick = this.brain.rotationTurnRateRadians();
         final Vec3 focusPosition = this.brain.facingFocusPosition(this);
         if (focusPosition == null) {
-            this.rotateTowards(new Quaternionf(), MAX_TARGET_TURN_RADIANS_PER_TICK);
+            this.rotateTowards(new Quaternionf(), maxTurnRadiansPerTick);
             return;
         }
         final Vec3 direction = focusPosition.subtract(this.position());
@@ -117,7 +118,7 @@ public final class TentacleEntity extends Entity {
                 (float) direction.x,
                 (float) direction.y,
                 (float) direction.z
-        ), MAX_TARGET_TURN_RADIANS_PER_TICK);
+        ), maxTurnRadiansPerTick);
     }
 
     private void tickRotation(final Vector3f targetDir, final float maxTurnRadiansPerTick) {
@@ -407,7 +408,10 @@ public final class TentacleEntity extends Entity {
                         ("create_kraken/team/" + tag.substring("kraken-team:".length()))
                                 .getBytes(StandardCharsets.UTF_8)
                 ))
-                .orElseGet(this::getUUID);
+                .orElseGet(() -> UUID.nameUUIDFromBytes(
+                        ("create_kraken/default-standalone/" + this.level().dimension().location())
+                                .getBytes(StandardCharsets.UTF_8)
+                ));
     }
 
     public int getMountIndex() {

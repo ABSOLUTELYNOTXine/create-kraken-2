@@ -423,12 +423,14 @@ public final class SegmentCollisionRig {
     public PathCollisionSnapshot createPathCollisionSnapshot(
             final TentacleEntity entity,
             final AABB searchBounds,
-            final double clearance
+            final Vec3 clearance
     ) {
         final Map<BlockPos, List<WorldHitbox>> obstacles = new HashMap<>();
         int shapeCount = 0;
-        for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, searchBounds)) {
-            final AABB localBounds = toLocalBounds(subLevel, searchBounds.inflate(clearance));
+        final double broadClearance = Math.max(clearance.x, Math.max(clearance.y, clearance.z));
+        final AABB collectionBounds = searchBounds.inflate(broadClearance);
+        for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, collectionBounds)) {
+            final AABB localBounds = toLocalBounds(subLevel, collectionBounds);
             final int minX = Mth.floor(localBounds.minX);
             final int minY = Mth.floor(localBounds.minY);
             final int minZ = Mth.floor(localBounds.minZ);
@@ -454,12 +456,12 @@ public final class SegmentCollisionRig {
                             blockPos.getZ()
                     );
                     final WorldHitbox worldShape = transformSubLevelShape(subLevel, positionedShape);
-                    final AABB indexedBounds = worldShape.bounds().inflate(clearance);
+                    final AABB indexedBounds = worldShape.bounds().inflate(clearance.x, clearance.y, clearance.z);
                     if (!indexedBounds.intersects(searchBounds)) {
                         continue;
                     }
                     shapeCount++;
-                    if (shapeCount > 8192) {
+                    if (shapeCount > 16_384) {
                         return null;
                     }
 
@@ -499,14 +501,14 @@ public final class SegmentCollisionRig {
             this.obstacles = obstacles;
         }
 
-        public boolean isSegmentClear(final Vec3 start, final Vec3 end, final double clearance) {
+        public boolean isSegmentClear(final Vec3 start, final Vec3 end, final Vec3 clearance) {
             final AABB queryBounds = new AABB(
-                    Math.min(start.x, end.x) - clearance,
-                    Math.min(start.y, end.y) - clearance,
-                    Math.min(start.z, end.z) - clearance,
-                    Math.max(start.x, end.x) + clearance,
-                    Math.max(start.y, end.y) + clearance,
-                    Math.max(start.z, end.z) + clearance
+                    Math.min(start.x, end.x) - clearance.x,
+                    Math.min(start.y, end.y) - clearance.y,
+                    Math.min(start.z, end.z) - clearance.z,
+                    Math.max(start.x, end.x) + clearance.x,
+                    Math.max(start.y, end.y) + clearance.y,
+                    Math.max(start.z, end.z) + clearance.z
             );
             if (!this.bounds.intersects(queryBounds)) {
                 return true;
@@ -525,7 +527,8 @@ public final class SegmentCollisionRig {
                     continue;
                 }
                 for (final WorldHitbox obstacle : candidates) {
-                    if (this.tested.add(obstacle) && obstacle.bounds().inflate(clearance).intersects(queryBounds)
+                    if (this.tested.add(obstacle)
+                            && obstacle.bounds().inflate(clearance.x, clearance.y, clearance.z).intersects(queryBounds)
                             && obstacle.intersectsSegment(start, end, clearance)) {
                         return false;
                     }
@@ -1294,11 +1297,24 @@ public final class SegmentCollisionRig {
         }
 
         public boolean intersectsSegment(final Vec3 start, final Vec3 end, final double padding) {
+            return this.intersectsSegment(start, end, new Vec3(padding, padding, padding));
+        }
+
+        public boolean intersectsSegment(final Vec3 start, final Vec3 end, final Vec3 padding) {
             final Vec3 relativeStart = start.subtract(this.center);
             final Vec3 direction = end.subtract(start);
-            final double extentX = this.halfExtents.x + padding;
-            final double extentY = this.halfExtents.y + padding;
-            final double extentZ = this.halfExtents.z + padding;
+            final double extentX = this.halfExtents.x
+                    + Math.abs(this.axes[0].x) * padding.x
+                    + Math.abs(this.axes[0].y) * padding.y
+                    + Math.abs(this.axes[0].z) * padding.z;
+            final double extentY = this.halfExtents.y
+                    + Math.abs(this.axes[1].x) * padding.x
+                    + Math.abs(this.axes[1].y) * padding.y
+                    + Math.abs(this.axes[1].z) * padding.z;
+            final double extentZ = this.halfExtents.z
+                    + Math.abs(this.axes[2].x) * padding.x
+                    + Math.abs(this.axes[2].y) * padding.y
+                    + Math.abs(this.axes[2].z) * padding.z;
             final double originX = relativeStart.dot(this.axes[0]);
             final double originY = relativeStart.dot(this.axes[1]);
             final double originZ = relativeStart.dot(this.axes[2]);
