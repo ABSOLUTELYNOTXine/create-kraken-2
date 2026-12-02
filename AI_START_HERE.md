@@ -1434,3 +1434,10 @@ Source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`.
 See `docs/create-kraken/TEST_REPORT_056_BUILD182_CAPTURE_FLOW_PASSAGE_LEASES_AND_SHARED_QUERIES.md`.
 
 **Verification status:** source commit only. The GitHub connector did not expose a workflow-dispatch action, and no Actions run exists for this source commit. Do not treat the previous Build #181 success as a Build #182 compile result. Build #182 is not runtime-approved or YouTube-ready.
+
+
+## 80. Build #182 deep static audit — runtime gate remains closed
+
+Build #182 source commit `9d33e8d4ebaafc6bce1d1de9638a374e23295245` compiled successfully in Actions run [46924718580](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46924718580), artifact `15630918075`. Artifact ZIP SHA-256 `37ed852353dd6c4e319b2ca18273bd3963a7a6e1493f09d624a9e83da7ebcb11`; mod JAR `ce7e5d64d9dff70a1d09d1ee455fd9a5538f42751f534f2df6d70c196e2f7884`; Sources JAR `4e4583329f039a6408a74e00aba7245cf438a55296539b3289de997c7c867498`. ZIP integrity passed and 11 critical source files in Sources JAR matched GitHub blob hashes.
+
+A full static audit is recorded in `docs/create-kraken/TEST_REPORT_057_BUILD182_DEEP_STATIC_AUDIT.md`. Critical blocker: the 75% lift height is clamped by 95% of the first seven links. For the large and small registered variants, the resulting vertical reach is short of the requested height by approximately 0.771 and 0.628 blocks respectively, both exceeding the 0.45 arrival tolerance even with zero horizontal offset. Normal ground-level captures can therefore time out the lift and release without a throw. Other P1 risks: extraction route and throw stroke are not revalidated as moving SubLevel geometry changes; A* caches direction-dependent tip clearance under an undirected edge key; self-route planning checks the tip rather than the whole chain; perception ray work is not bounded by MAX_CANDIDATES because truncation happens after all visibility checks. Passage leases reserve the final four path edges, not a detected aperture. Build #182 is compile/artifact verified only, not runtime accepted or YouTube-ready.
