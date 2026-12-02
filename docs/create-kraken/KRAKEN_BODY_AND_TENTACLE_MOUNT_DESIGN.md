@@ -121,3 +121,12 @@ Until a central body entity exists and attaches several tentacles to the same ow
 ## 9. Future combat and escape behavior
 
 The body/mount system must expose enough stable tentacle ownership and geometry for the future behaviors in `TENTACLE_COMBAT_CAPTURE_BEHAVIOR.md`. The central KrakenMind coordinates tasks and reservations; each TentacleBrain performs local wrapping/escape intent; TentacleSimulation keeps ownership of all chain nodes and physical response. Capture must be a multi-segment procedural wrap, not a mounted passenger. All distances and wrap positions must follow the resized tentacle asset and rest lengths. The detailed slam, throw, severed-ragdoll and enclosure-escape requirements are recorded in that document and are not yet implemented.
+## 10. Manual showcase grouping before the body entity exists
+
+Separate `/summon` instances remain independent by default. For a controlled showcase test only, `TentacleEntity.getKrakenOwnerId()` may derive a deterministic owner UUID from a scoreboard tag named `kraken-team:<id>`. Apply the same tag to the intended tentacles to make KrakenMind coordinate them. Example:
+
+~~~mcfunction
+/tag @e[type=create_kraken:tentacle,limit=2,sort=nearest] add kraken-team:showcase
+~~~
+
+The explicit persisted `KrakenOwner` UUID set by `attachToKraken(ownerUUID, mountIndex)` always takes precedence over a scoreboard tag. This is not proximity-based grouping and does not merge unrelated nearby Kraken instances. The tag is a temporary integration bridge for manually spawned showcase arms; the eventual body/mount entity remains the production source of owner identity and socket index.

@@ -1224,3 +1224,66 @@ The downloaded ZIP and both JARs were inspected. The Sources JAR contains the ne
 6. Recheck Player/Mob triangle closure, segment-7 support, throw, world-block contact and Sable ship contact.
 
 **Verification boundary:** CI and bytecode verification pass. The screenshot/log diagnosis is source-grounded, but Minecraft runtime approval for the neutral return and corrected lift remains pending the owner's next in-game test.
+## 72. Volumetric opening navigation, reverse ingress retreat and cooperative player tracking
+
+The owner requested a showcase-ready behavior pass covering penetration through real openings, returning by the same route, coordinated tentacles, and player prediction strictly from observations.
+
+### Passage navigation
+
+- The old one-waypoint-per-obstacle detour has been removed. It could choose a point above a roof and repeatedly push the tip into the top face instead of searching for an opening.
+- `TentaclePathfinder` uses a bounded 3D A* grid with 0.5-block cells and 26 neighbors. It tests the full swept tip-clearance volume against actual world `VoxelShape` collision geometry and transformed Sable SubLevel OBB shapes.
+- The clearance radius is derived from the terminal model segment's BODY hitbox and the active model scale. This is tip-first insertion; the following chain remains soft and continues to solve contacts through XPBD.
+- A direct line is reused while clear. A multi-waypoint route is cached and advanced as the simulated tip reaches each waypoint. The route is replanned when the target anchor materially changes or when physical progress stalls. Failed plans are retried after a bounded delay.
+- Search is deliberately local and bounded: 0.5-block grid, 4-block search margin, 512 expanded nodes, route length capped at 96% of model-derived maximum reach, 24,000 scanned world cells, and 8,192 collision shapes per snapshot. Unloaded chunks are treated as solid; path planning does not force-load chunks.
+- World-block shapes and Sable SubLevel shapes are both considered for movement and line-of-sight. A hole in a moving ship can be used only when the actual transformed collision geometry leaves enough clearance for the terminal body.
+
+### Reverse retreat
+
+- The brain records the actual simulated tip positions during a target approach, not just the planned A* nodes.
+- The ingress trail is bounded to 32 points, sampled at least 0.45 blocks apart. When full, it is evenly compacted while preserving the original entry point and the most recent point.
+- On target-memory expiry, target invalidation, or completion of the capture/release sequence, the stored trail is reversed and followed outward.
+- If a saved return segment has become obstructed or physical progress stalls, only the blocked return leg is replanned; the rest of the saved path remains intact.
+- If no useful ingress trace exists, the tentacle does not invent a path home and remains in its non-exploratory idle behavior.
+
+### Cooperative team tasking
+
+- `KrakenMind` performs one shared nearby-LivingEntity broadphase query for the owner's group, then passes that candidate list to the individual brains.
+- The first assigned arm retains the `CAPTURE` role. For a visible Player, the coordinator may assign one uncommitted arm the `FLANK` role, with a goal on the far side relative to the primary arm.
+- A flank arm does not call capture reservation or attempt a second simultaneous grab. It approaches and holds a support position, then resumes the flank approach if the observed player moves away.
+- The flank assignment is cleared when the player becomes invalid or is no longer a viable observed target. Distinct owner UUIDs remain distinct coordination groups; proximity alone never merges separate Krakens.
+- For manual showcase spawns, a shared scoreboard tag `kraken-team:<id>` provides a deterministic test owner UUID. An explicit `attachToKraken(ownerUUID, mountIndex)` owner remains authoritative and takes precedence over the tag.
+
+Example test setup for two nearby summoned arms (select the intended two entities before applying the tag):
+
+~~~mcfunction
+/tag @e[type=create_kraken:tentacle,limit=2,sort=nearest] add kraken-team:showcase
+~~~
+
+Small and big types can be grouped the same way by selecting `create_kraken:tentacle_small` or `create_kraken:tentacle_big` instead.
+
+### Player observation, not omniscience
+
+- Each arm observes from its four existing distal sensor positions: tip and the midpoints of segments 9, 8 and 7.
+- Each sensor tries a small set of torso, lower-body, upper-body and side aim points. A point is visible only if both the ordinary world-block ray and the transformed Sable SubLevel collision ray clear it. This lets an arm notice a visible body part through an opening without seeing through the ship hull.
+- Motion velocity and acceleration estimates update only from visible samples. Player facing direction is also observed only while the player is visible; it adds at most a small short-lived directional bias when measured movement is nearly zero.
+- Extrapolation is capped at three ticks and its confidence decays to zero across the existing 50-tick observation-memory window. There is no steering toward live hidden coordinates after occlusion; when the memory expires, the arm stops pursuit and retreats along its recorded path.
+
+### Performance constraints
+
+- KrakenMind shares the nearby-entity broadphase rather than querying the same volume once per arm.
+- Each A* plan snapshots collision shapes once, then reuses those snapshots and edge checks through the bounded search. Paths are cached between meaningful target movement or detected stalls.
+- SubLevel obstacle shapes are spatially indexed by world block cell for path-segment tests; reusable identity tracking prevents repeatedly testing the same transformed OBB when it spans several cells.
+- The pathfinder has explicit cell, shape and expansion caps. When a query exceeds a cap or touches unloaded space, it fails closed instead of loading chunks or performing an unbounded search.
+
+Implementation commit: `3fdb7c5fb4656d4a8629d568889afb3947e52c52`; final ingress-trail compaction commit: `4e6365784606cca9d109f1c9c9957cf4aa4dec49`. Build/runtime verification is tracked in `TEST_REPORT_050_THROUGH_HOLES_REVERSE_RETREAT_AND_PREDICTIVE_TEAMWORK.md`.
+
+### Build #175 verification
+
+GitHub Actions compile/package: **SUCCESS** on final source commit §4e6365784606cca9d109f1c9c9957cf4aa4dec49§; run [46889058820](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46889058820), artifact ID §15606783354§, artifact ZIP SHA-256 §2dd09149bd40ce9a2a4db60e564e3ddf1bbfa30be06d30bac112ee5c08b87323§.
+
+- Mod JAR SHA-256: §16df57f02b3d38fbdbc11d82b4e62809002d4b1218a5d6b1c70792b91f040d9d§
+- Sources JAR SHA-256: §db0ccd5dd6cc90fb612637bde22115d2f5638f5a1aa025ae43b641214b9bdf65§
+
+The downloaded artifact ZIP, Sources JAR and Mod JAR were inspected. Source and bytecode contain the bounded 3D A* pathfinder, reverse ingress history/RETREATING state, CAPTURE/FLANK task roles, shared group candidate broadphase, scoreboard-tag team identity and Sable SubLevel line-of-sight checks. The final trail-compaction source revision is included in this artifact.
+
+**Runtime verification boundary:** CI and artifact inspection establish compile/package and the presence of these code paths only. They do not prove every hole width, orientation, Sable ship transform, reverse traversal, or multiplayer pincer case works in Minecraft. The owner runtime matrix in Report 050 remains required before calling this a YouTube-ready final build.
