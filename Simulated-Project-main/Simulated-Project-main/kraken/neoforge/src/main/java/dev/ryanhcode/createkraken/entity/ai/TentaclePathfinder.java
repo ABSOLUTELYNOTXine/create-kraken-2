@@ -593,14 +593,12 @@ public final class TentaclePathfinder {
             final Vec3 start,
             final Vec3 end
     ) {
-        final Vec3 half = terminalHalfExtents(tentacle);
-        // A bounding sphere is conservative for every intermediate orientation.
-        // The previous edge test only checked the predicted orientation at the
-        // end of the edge and could miss the rotational sweep at an aperture.
-        final double rotationalEnvelope = Math.sqrt(
-                half.x * half.x + half.y * half.y + half.z * half.z
-        ) + 0.035;
-        return new Vec3(rotationalEnvelope, rotationalEnvelope, rotationalEnvelope);
+        // One cached model-space bound covers the widest segment. A sphere is
+        // invariant under rotation, so every link cross-section can fit through
+        // the aperture while individual segments rotate as they feed in.
+        final double clearance = SegmentCollisionRig.instance()
+                .maximumPartBoundingRadius(tentacle) + 0.05;
+        return new Vec3(clearance, clearance, clearance);
     }
 
     private static int[][] createNeighbors() {

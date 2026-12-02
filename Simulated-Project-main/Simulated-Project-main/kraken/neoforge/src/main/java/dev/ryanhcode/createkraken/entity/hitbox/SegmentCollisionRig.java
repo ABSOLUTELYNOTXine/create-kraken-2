@@ -53,9 +53,22 @@ public final class SegmentCollisionRig {
     private static final Map<TentacleEntity, Integer> LAST_SHIP_PROBE_TICK = new WeakHashMap<>();
 
     private final List<SegmentHitboxGroup> groups;
+    private final double maximumPartRadiusPixels;
 
     private SegmentCollisionRig(final List<SegmentHitboxGroup> groups) {
         this.groups = List.copyOf(groups);
+        double maximumRadius = 0.0;
+        for (final SegmentHitboxGroup group : this.groups) {
+            for (final AccurateHitbox part : group.parts()) {
+                final Vec3 halfPixels = part.max().subtract(part.min()).scale(0.5);
+                maximumRadius = Math.max(maximumRadius, halfPixels.length());
+            }
+        }
+        this.maximumPartRadiusPixels = maximumRadius;
+    }
+
+    public double maximumPartBoundingRadius(final TentacleEntity entity) {
+        return this.maximumPartRadiusPixels * PIXEL_TO_BLOCK * entity.getModelScale();
     }
 
     public static SegmentCollisionRig instance() {
