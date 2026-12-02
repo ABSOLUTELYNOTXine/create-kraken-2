@@ -579,7 +579,16 @@ public final class TentacleBrain {
             return;
         }
         if (this.ingressTrail.size() >= MAX_INGRESS_POINTS) {
-            this.ingressTrail.remove(1);
+            final Vec3 first = this.ingressTrail.getFirst();
+            final Vec3 last = this.ingressTrail.getLast();
+            final List<Vec3> compacted = new ArrayList<>(MAX_INGRESS_POINTS / 2 + 1);
+            compacted.add(first);
+            for (int i = 2; i < this.ingressTrail.size() - 1; i += 2) {
+                compacted.add(this.ingressTrail.get(i));
+            }
+            compacted.add(last);
+            this.ingressTrail.clear();
+            this.ingressTrail.addAll(compacted);
         }
         this.ingressTrail.add(position);
     }
