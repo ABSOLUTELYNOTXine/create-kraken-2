@@ -1,9 +1,9 @@
 # Create: Kraken — presentation readiness
 
-**Status: NOT READY — Build #181 is compile-verified but not runtime-approved.**
+**Status: NOT READY — Build #182 is source-committed; CI compile/package and Minecraft runtime acceptance are pending.**
 
 Current branch: rebuild/build104-foundation  
-Current source baseline before Build #181: Build #180, commit e9a7dac537e4b5f901d27a0a045c26700fbc1e74  
+Current source baseline before Build #182: Build #181, commit ef364e0d4cedae0ecfa83639ce0511b9b2015851  
 Build #179 source changes: context-aware capture/lift state machine, dynamic peer-arm path obstacles, orientation-aware tip clearance and route revalidation. CI compile/package: SUCCESS, Actions run [46922269631](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46922269631), artifact ID 15630300000, source commit `b579995acb8d2d74176dbf059a989d67f00c6736`. Downloaded ZIP, mod JAR, Sources JAR and bytecode inspected; hashes are recorded in TEST_REPORT_053. Runtime behavior remains unverified.
 
 ## Why Build #178 was rejected
@@ -75,3 +75,12 @@ Build #180 source commit: `e9a7dac537e4b5f901d27a0a045c26700fbc1e74`. GitHub Act
 Build #181 source commit: `ef364e0d4cedae0ecfa83639ce0511b9b2015851`. GitHub Actions run [46923211947](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46923211947): **SUCCESS**, artifact ID `15631056106`. Artifact ZIP and both JARs were downloaded and inspected; hashes are in TEST_REPORT_055. Runtime acceptance remains pending.
 
 Build #181 additionally stabilizes primary target assignment through short visibility gaps using the finite 100-tick observation memory, and includes the full loaded/tracked tentacle set in peer OBB path occupancy checks. It remains a test candidate. Do not mark YouTube-ready until the runtime gate above passes.
+
+
+## Build #182 source candidate
+
+Source commit: `9d33e8d4ebaafc6bce1d1de9638a374e23295245`.
+
+Changes: full-target exit clearance with a smaller post-exit margin; faster movement toward the retained 75% main-AABB lift target; a single shared collision snapshot for up to four extraction A* attempts; local owner-group route leases for conflicting final approaches; and FLANK withdrawal along its recorded ingress trail after primary capture.
+
+**Status: source committed only.** No Build #182 CI run or compiled artifact is recorded. Do not distribute as a verified build and do not mark the showcase ready until CI, artifact inspection, and the runtime matrix in TEST_REPORT_056 pass.
