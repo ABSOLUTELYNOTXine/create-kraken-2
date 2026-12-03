@@ -1,6 +1,6 @@
 # Create: Kraken — presentation readiness
 
-**Status: BUILD #186 COMPILE/ARTIFACT PENDING — runtime acceptance pending. Candidate for owner testing only after CI and artifact checks.**
+**Status: BUILD #186 COMPILE/ARTIFACT VERIFIED — runtime acceptance pending. Candidate for owner testing, not yet approved for final recording.**
 
 Current branch: rebuild/build104-foundation  
 Current source baseline before Build #182: Build #181, commit ef364e0d4cedae0ecfa83639ce0511b9b2015851  
@@ -139,3 +139,12 @@ The per-node movement budget is now divided across four physics substeps; root-f
 ## Build #186 — tick budget and smooth tentacle synchronization
 
 Source change set is being compiled by GitHub Actions from the latest `rebuild/build104-foundation` branch. Changes consolidate the 42 per-hitbox Sable broadphase lookups into one whole-arm query while retaining every per-hitbox narrow-phase contact; gate KrakenMind group/candidate work to its 2-game-tick think interval; cache static world-block collision AABBs across the 12 XPBD contact passes within one tentacle tick; and use sequence-gated, receive-time interpolation for the chain and root rotation. Per-entity and per-Sable-callback timing diagnostics are included. Runtime acceptance remains pending and requires testing the intended arm count, moving Sable SubLevels, world blocks, target capture and smooth client rendering.
+
+
+## Build #186 verified artifact
+
+Source commit: `6984068884b3d815385d327f4a7262c2db4327cb`. GitHub Actions Build #195: **SUCCESS**, run [47098936342](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47098936342), artifact ID `15715615786`. The ZIP and both JARs were downloaded and inspected; ZIP integrity passed and all five modified Java sources in Sources JAR matched the final source commit's Git blob SHAs. Exact hashes and bytecode checks are in [TEST_REPORT_060](TEST_REPORT_060_BUILD186_TICK_BUDGET_AND_SMOOTH_SYNC.md).
+
+The build now performs one whole-chain Sable broadphase lookup per tentacle per 0.025-second callback, then preserves all per-hitbox narrow-phase collision tests and impulses. It gates the KrakenMind coordinator to its two-game-tick think interval and caches static world-block collision AABBs across the 12 solver contact passes for one entity tick. The client accepts only new `SyncSequence` snapshots and interpolates the chain/root over the observed receive interval instead of restarting interpolation on repeated stale state.
+
+**Runtime acceptance remains pending.** Test no sustained `Can't keep up`, stable tick timing, smooth visual motion, unchanged world-block and moving/rotating Sable contacts, and capture/navigation with the intended arm count. Build #186 is not showcase-approved until these tests pass in Minecraft.

@@ -51,3 +51,26 @@ The two `Can't keep up` warnings in latest(8).log report 47 ticks / 2364 ms and 
 ## Verification boundary
 
 GitHub Actions compile/package and exact artifact/source parity must be tied to this Build #186 source commit. Runtime acceptance is not implied by CI. Re-test with two arms first, then the intended arm count. The acceptance target is no sustained `Can't keep up`, stable server tick timing, smooth 60+ FPS rendering when the server is keeping up, unchanged contact behavior with stationary and moving Sable SubLevels, unchanged world-block collision, and consistent capture/navigation.
+
+
+## Build #186 CI and artifact verification
+
+Final source commit: `6984068884b3d815385d327f4a7262c2db4327cb`. GitHub Actions Build #195: **SUCCESS**, run [47098936342](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47098936342), artifact ID `15715615786`.
+
+Downloaded artifact:
+- ZIP SHA-256: `ca24f82b58de06920834fdff2002cf8aa00418b08eb40b4afc26a5c5b3450650` (matches the GitHub artifact digest)
+- Mod JAR SHA-256: `68e01b7cf2ddd3c9b8f9b5073cd6f90d260ccb9a16aeb35cfbb854439ce0fa7b`
+- Sources JAR SHA-256: `a7a6afbaa574d65ef5b6a50fe6b0aa3a39d47e3d7d591bcd4907c52bed868bec`
+
+The artifact ZIP contains the Mod JAR and Sources JAR; ZIP integrity test passed. All five modified Java sources in Sources JAR were independently hashed as Git blobs and exactly matched the final source commit:
+- `TentacleEntity.java`: `d06e075360fd68c8dcd2a73b835eed13aa0c371f`
+- `TentacleSimulation.java`: `31005dc0815484051bae09e4f93840754afb9d04`
+- `TentaclePhysicsHandler.java`: `e1ac2cd735fab4514357855213fac003cd3aea8e`
+- `KrakenMind.java`: `2cebd08b0a00b9d180a975b06311e4a0486ffe81`
+- `SegmentCollisionRig.java`: `138b646613c50b4a8a362ffc8860884ff69155fc`
+
+Bytecode inspection confirms the sequence-aware `readSyncState(CompoundTag, int, int, float)`, `updateRenderClientTick`, render interpolation timeline, per-tick block-shape cache, timing probes, one-broadphase Sable contact resolver and the existing exact collision resolver methods are present in the compiled JAR. This establishes CI compile/package and artifact/source parity, not Minecraft runtime performance or collision acceptance.
+
+## Runtime acceptance gate
+
+Test with two arms first, then the intended final count. Require no sustained `Can't keep up`, stable server tick cadence, smooth client interpolation with repeated/irregular server snapshots, unchanged world-block and moving/rotating Sable collision, and unchanged target capture/navigation. Compare the new `entity tick timing`, `Sable probe`, and `ship collision probe` micros counters against the Build #185 baseline. Do not mark the showcase ready based on CI alone.
