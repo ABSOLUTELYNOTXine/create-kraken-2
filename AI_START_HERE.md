@@ -1621,3 +1621,29 @@ Source commit: b69b9a200c259367c88014cc03c247e64cbf9a0b. GitHub Actions Build #2
 Artifact ZIP SHA-256: 423f7a09949b716eaacd0ad8a4bd462fabf38bf638fb6119753de0e8be41ebca. Mod JAR SHA-256: 26dc0f7008fa57cd619c8b70bfc5bf9eb515ed412a5e492e74a82596e440bc6b. Sources JAR SHA-256: 38f952b9c8027ba748aec9f72fc791c4715109ed5ef2ef88540c7d254e4dc618.
 
 **Runtime gate:** CI and artifact/source parity are verified. The owner still needs to test the restored pacing in Minecraft, especially pursuit acceleration, idle motion, turning near walls, narrow passages and contact stability. Do not claim the speed feel is runtime-approved until that test is reported.
+
+## 89. Build #203 runtime log audit — server stalls fixed, navigation pause remains
+
+Owner supplied paired log sessions from ABSOLUTELYNOTXine/LOGS-AND-SHIT:
+- Kraken 1: latest_kraken.log + debug_kraken.log, 2026-12-03 16:02:44–16:04:02. The loaded jar was create_kraken-neoforge-1.21.1-1.3.3 (3).jar; its pathfinding diagnostic is the pre-async elapsedMicros format, so do not assign it a more specific build number from the filename alone.
+- Kraken 2: latest_kraken2.log + debug_kraken1.log, 2026-12-03 17:53:25–18:02:16. The loaded jar is explicitly create_kraken-neoforge-1.21.1-1.3.3-build203.jar.
+
+Build #203 comparison:
+- Kraken 1 recorded 78 synchronous path searches; 76 ended NO_PATH. Path search p50 was 97.7 ms and max 460.7 ms. Tentacle tick total p90/p95/max was 129.4 / 208.5 / 461.4 ms; brainMicros max was 461.1 ms. This is the old main-thread stall pattern.
+- Kraken 2 recorded 349 asynchronous path requests; 348 ended NO_PATH and one returned a path. Tentacle tick total p50/p95/max was 0.524 / 0.952 / 9.34 ms; brainMicros p95/max was 0.603 / 7.673 ms; solverMicros p95/max was 0.397 / 1.694 ms. Neither latest.log contains a Can't keep up warning. The repeated hundreds-of-milliseconds main-thread path stalls from Kraken 1 are not present in the Build #203 sample.
+- Build203 Sable callbackMicros p95/max was 0.156 / 1.619 ms; ship collision probe elapsedMicros p95/max was 18 / 93 microseconds. These are not the dominant remaining pause.
+- Kraken 1 has one isolated solverMicros=104.306 ms sample during initial world/resource loading; it does not recur in Kraken 2, whose solver maximum is 1.694 ms.
+
+The remaining issue is navigation response latency, not demonstrated server TPS collapse:
+- Of 349 Build #203 path requests, 341 (97.7%) ended after exactly one A* expansion and 26 edge checks. The start node was expanded, but none of its 26 candidate neighbors was accepted. Seven requests reached the 4,096-expansion cap and still returned NO_PATH. One request found a path.
+- A request snapshot averaged 11,540 cells and 11.8 entity ticks (median 12, p90 13, max 20). Request wall time averaged 595 ms (median 599 ms, p90 649 ms, max 1.249 s). Worker time median was only 41 microseconds; the seven full searches account for the larger worker-time tail.
+- The snapshot builder is deliberately capped at 1,024 block positions / 0.75 ms per tentacle entity tick. At nominal 20 TPS, 12 snapshot ticks alone take about 0.6 seconds. RequestElapsedMicros is wall-clock across those ticks and must not be reported as one 600 ms server-thread stall.
+- TentacleBrain.navigate() returns the current tip while the request is pending and marks the navigation BLOCKED; steeringStrength(BLOCKED) is zero. When a result is NO_PATH, the next blocked retry is set six entity ticks later. The observed median gap between path result logs is about 0.899 seconds, consistent with a repeated snapshot-plus-retry pause.
+- Current A* uses the model-derived maximum part bounding radius as an isotropic tip clearance. The log cannot identify whether each rejected neighbor was blocked by a wall, clearance envelope, peer-arm OBB, unloaded chunk or Sable geometry because those rejection reasons are not counted separately.
+- The current pursuit failure path does not initiate the desired physical withdrawal/re-approach maneuver. The existing RETREATING flow is entered when a target is lost and reuses the ingress trail; an ordinary blocked pursuit remains BLOCKED and retries the route. Thus the owner's proposed back-away, aim the tip at the opening, and feed the tip through the gap is not implemented yet.
+
+**Engineering direction:** Do not simply raise the per-tick snapshot budget; that trades visible delay for main-thread cost and risks restoring the old TPS stalls. The next movement pass should add a cheap bounded start-neighborhood feasibility diagnostic, expose why all 26 first moves are rejected, and integrate the owner's explicit withdrawal / alternate-angle / tip-first insertion behavior. Keep Build202/203's server-thread/worker boundary intact. Wait for the owner's full movement-mechanics specification before implementing the new maneuver.
+
+Source logs: [Kraken 1 latest](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/latest_kraken.log), [Kraken 1 debug](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/debug_kraken.log), [Kraken 2 latest](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/latest_kraken2.log), [Kraken 2 debug](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/debug_kraken1.log).
+
+**Scope:** this report is a log/source audit only. No Java source, solver parameter, collision geometry, pathfinding budget or movement behavior was changed. Build #203 remains the current tested code baseline.
