@@ -717,11 +717,14 @@ public final class TentacleBrain {
     private void beginAfterWrap(final TentacleEntity tentacle, final long gameTime) {
         final AABB candidateBounds = this.captureBounds(tentacle);
         final AABB movingBounds = candidateBounds == null ? this.target.getBoundingBox() : candidateBounds;
+        this.liftTargetFeetY = calculateLiftTargetFeetY(tentacle, movingBounds);
+        final double requiredLift = Math.max(4.0, this.liftTargetFeetY - movingBounds.minY);
         final TentaclePathfinder.OpenSpaceAssessment assessment =
                 TentaclePathfinder.assessEntityOpenSpace(
                         tentacle,
                         movingBounds.getCenter(),
-                        movingBounds
+                        movingBounds,
+                        requiredLift
                 );
         final boolean openSpace = assessment.open();
         CreateKraken.LOGGER.info(
@@ -882,7 +885,12 @@ public final class TentacleBrain {
                         Mth.lerp(liftProgress, liftStart.z, rootCenter.z)
                 );
                 if (!this.isCapturedMoveClear(tentacle, liftFeet)) {
-                    this.abortExtraction(tentacle, gameTime, "LIFT_CORRIDOR_BLOCKED");
+                    CreateKraken.LOGGER.warn(
+                            "[Create Kraken extraction] tentacle={} target={} result=REPLAN reason=LIFT_CORRIDOR_BLOCKED action=EXTRACT",
+                            tentacle.getUUID(),
+                            this.target.getUUID()
+                    );
+                    this.beginExtraction(tentacle, gameTime);
                     return tip;
                 }
                 TentacleCaptureManager.setDesiredPosition(this.target, tentacle, liftFeet, 1.0);
@@ -1245,6 +1253,9 @@ public final class TentacleBrain {
         }
         final Vec3 currentCenter = this.target.getBoundingBox().getCenter();
         final Vec3 desiredCenter = desiredFeet.add(0.0, this.target.getBbHeight() * 0.5, 0.0);
+        if (currentCenter.distanceToSqr(desiredCenter) <= 1.0E-8) {
+            return true;
+        }
         return TentaclePathfinder.hasEntityClearSegment(
                 tentacle, currentCenter, desiredCenter, currentBounds
         );

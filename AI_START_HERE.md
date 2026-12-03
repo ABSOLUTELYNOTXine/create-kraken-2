@@ -1475,3 +1475,15 @@ Build #184 is based on Build #183 and changes only Create: Kraken code plus its 
 Source commit: `bd67d0cf446cd622f95bbd0dd80eaefb3cda97af`. GitHub Actions Build #192: **SUCCESS**, run [47090487114](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47090487114), artifact ID `15710975682`. The ZIP and both JARs were downloaded and inspected; the four changed Java sources in the Sources JAR exactly match the Git blob SHAs for this commit. Artifact hashes and bytecode checks are in `docs/create-kraken/BUILD_184_IDLE_RESTORE_AND_COLLISION_BUDGET.md`.
 
 CI and artifact verification do not establish Minecraft runtime acceptance. The owner must still test the gradual chain recovery, re-acquisition during recovery, peer-arm yielding, world-block and moving/rotated Sable SubLevel contacts, and tick cost with 2, 4, and the intended final arm count. Build #184 is not yet showcase-approved.
+
+
+## 83. Build #185 — motion budget and lift corridor reliability
+
+Build #185 addresses the Build #184 owner-test regression. The supplied logs showed inconsistent server tick cadence but approximately 20 average entity ticks per second over the sampled interval; they also showed two direct-lift attempts immediately releasing with `LIFT_CORRIDOR_BLOCKED`.
+
+- `TentacleSimulation` now treats per-node velocity fractions as per-game-tick budgets and divides them across its four physics substeps: high / medium / passive fractions are 0.10 / 0.07 / 0.04.
+- Before physics integration, `TentacleEntity` rebases the local node positions and Verlet history from the previous root frame into the new root frame. This preserves the chain's world-space pose while the root turns, rather than sweeping the entire arm as one rigid shape.
+- `TentaclePathfinder.assessEntityOpenSpace` now checks the complete requested vertical lift corridor and includes peer-arm BODY OBBs.
+- If a live direct lift becomes blocked, `TentacleBrain` tries the existing bounded extraction/replanning path instead of immediately releasing the captured target.
+
+Source audit and exact owner-log findings: `docs/create-kraken/TEST_REPORT_059_BUILD185_MOTION_AND_LIFT_CORRIDORS.md`. Build/artifact and runtime verification are separate gates; no runtime acceptance is claimed yet.

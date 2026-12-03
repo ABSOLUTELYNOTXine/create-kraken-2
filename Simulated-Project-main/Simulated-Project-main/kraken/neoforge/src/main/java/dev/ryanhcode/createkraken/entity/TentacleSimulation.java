@@ -34,7 +34,7 @@ public final class TentacleSimulation {
     private static final double TARGET_MUSCLE_STRENGTH = 0.14;
     private static final double TARGET_VELOCITY_DAMPING = 0.34;
     private static final double MAX_TARGET_ACCELERATION = 0.75;
-    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
+    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.04;
     private static final int FIRST_WRAP_NODE = 7;
     private static final double WRAP_MUSCLE_STRENGTH = 2.8;
     private static final double CONTACT_FRICTION = 0.16;
@@ -89,6 +89,31 @@ public final class TentacleSimulation {
         this.positions = this.restNodes.clone();
         this.previousPositions = this.restNodes.clone();
         this.renderPreviousPositions = this.restNodes.clone();
+    }
+
+    public void rebaseRootRotation(
+            final Quaternionf previousRootRotation,
+            final Quaternionf currentRootRotation
+    ) {
+        final Quaternionf previousRotation = new Quaternionf(previousRootRotation).normalize();
+        final Quaternionf nextRotation = new Quaternionf(currentRootRotation).normalize();
+        if (Math.abs(previousRotation.dot(nextRotation)) >= 0.9999999F) {
+            return;
+        }
+
+        final Quaternionf worldToNextLocal = new Quaternionf(nextRotation).invert();
+        for (int i = 1; i <= SEGMENT_COUNT; i++) {
+            this.positions[i] = rotate(rotate(this.positions[i], previousRotation), worldToNextLocal);
+            this.previousPositions[i] = rotate(
+                    rotate(this.previousPositions[i], previousRotation),
+                    worldToNextLocal
+            );
+            this.renderPreviousPositions[i] = rotate(
+                    rotate(this.renderPreviousPositions[i], previousRotation),
+                    worldToNextLocal
+            );
+        }
+        this.pinBase();
     }
 
     public void tick(final TentacleEntity entity) {
@@ -195,12 +220,17 @@ public final class TentacleSimulation {
         for (int i = 1; i <= SEGMENT_COUNT; i++) {
             final Vec3 current = this.positions[i];
             Vec3 velocity = current.subtract(this.previousPositions[i]);
-            final double movementSpeedFactor = steeringStrength >= 0.5
-                    ? 0.18
+            final double maximumTickMovementFactor = steeringStrength >= 0.5
+                    ? 0.10
                     : steeringStrength >= 0.1
-                    ? 0.11
+                    ? 0.07
                     : MAX_NODE_STEP_SPEED_FACTOR;
-            velocity = clampLength(velocity, this.restLengths[i - 1] * movementSpeedFactor);
+            // The Verlet velocity is a per-substep displacement. Convert the
+            // per-game-tick movement budget before applying it in each substep.
+            velocity = clampLength(
+                    velocity,
+                    this.restLengths[i - 1] * maximumTickMovementFactor / SUBSTEPS
+            );
             this.previousPositions[i] = current;
 
             final Vec3 worldPosition = entity.position().add(rotate(current, worldRotation));

@@ -173,21 +173,33 @@ public final class TentaclePathfinder {
             final Vec3 center,
             final AABB movingBounds
     ) {
+        return assessEntityOpenSpace(tentacle, center, movingBounds, 4.0);
+    }
+
+    public static OpenSpaceAssessment assessEntityOpenSpace(
+            final TentacleEntity tentacle,
+            final Vec3 center,
+            final AABB movingBounds,
+            final double requestedVerticalProbeDistance
+    ) {
         final Vec3 halfExtents = new Vec3(
                 movingBounds.getXsize() * 0.5,
                 movingBounds.getYsize() * 0.5,
                 movingBounds.getZsize() * 0.5
         );
-        final double probeDistance = 4.0;
+        final double horizontalProbeDistance = 4.0;
+        final double verticalProbeDistance = Math.max(4.0, requestedVerticalProbeDistance);
         final AABB probeBounds = new AABB(
-                center.x - probeDistance - halfExtents.x,
-                center.y - probeDistance - halfExtents.y,
-                center.z - probeDistance - halfExtents.z,
-                center.x + probeDistance + halfExtents.x,
-                center.y + probeDistance + halfExtents.y,
-                center.z + probeDistance + halfExtents.z
+                center.x - horizontalProbeDistance - halfExtents.x,
+                center.y - verticalProbeDistance - halfExtents.y,
+                center.z - horizontalProbeDistance - halfExtents.z,
+                center.x + horizontalProbeDistance + halfExtents.x,
+                center.y + verticalProbeDistance + halfExtents.y,
+                center.z + horizontalProbeDistance + halfExtents.z
         );
-        final PathQuery query = PathQuery.create(tentacle, probeBounds, halfExtents, false);
+        // Include peer-arm BODY OBBs. A direct lift must not be declared open
+        // when another articulated chain occupies the captured body's lift corridor.
+        final PathQuery query = PathQuery.create(tentacle, probeBounds, halfExtents);
         if (query == null) {
             return new OpenSpaceAssessment(false, 0, false, false);
         }
@@ -205,11 +217,15 @@ public final class TentaclePathfinder {
         };
         int clearHorizontal = 0;
         for (final Vec3 direction : horizontalDirections) {
-            if (query.isClear(center, center.add(direction.scale(probeDistance)), halfExtents)) {
+            if (query.isClear(center, center.add(direction.scale(horizontalProbeDistance)), halfExtents)) {
                 clearHorizontal++;
             }
         }
-        final boolean clearAbove = query.isClear(center, center.add(0.0, probeDistance, 0.0), halfExtents);
+        final boolean clearAbove = query.isClear(
+                center,
+                center.add(0.0, verticalProbeDistance, 0.0),
+                halfExtents
+        );
         final boolean open = clearHorizontal >= 7 || clearHorizontal >= 5 && clearAbove;
         return new OpenSpaceAssessment(open, clearHorizontal, clearAbove, true);
     }
