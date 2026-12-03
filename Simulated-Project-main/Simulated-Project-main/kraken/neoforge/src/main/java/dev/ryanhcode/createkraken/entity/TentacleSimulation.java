@@ -27,6 +27,10 @@ public final class TentacleSimulation {
     private static final double DISTANCE_COMPLIANCE = 0.0004;
     private static final double BEND_COMPLIANCE = 0.025;
     private static final double IDLE_MUSCLE_STRENGTH = 0.024;
+    private static final double IDLE_RESTORE_MUSCLE_STRENGTH = 0.16;
+    private static final double IDLE_RESTORE_DAMPING = 0.70;
+    private static final double IDLE_RESTORE_GRAVITY_COMPENSATION = 0.92;
+    private static final int IDLE_RESTORE_RAMP_TICKS = 36;
     private static final double TARGET_MUSCLE_STRENGTH = 0.14;
     private static final double TARGET_VELOCITY_DAMPING = 0.34;
     private static final double MAX_TARGET_ACCELERATION = 0.75;
@@ -52,6 +56,7 @@ public final class TentacleSimulation {
     };
 
     private final float modelScale;
+    private double idleRestoreProgress;
     private final Vec3[] restNodes;
     private final double[] restLengths;
     private final double[] restBendLengths;
@@ -105,6 +110,26 @@ public final class TentacleSimulation {
             final AABB wrapBounds,
             final double wrapProgress
     ) {
+        this.tick(entity, desiredTipPosition, steeringStrength, wrapBounds, wrapProgress, false);
+    }
+
+    public void tick(
+            final TentacleEntity entity,
+            final Vec3 desiredTipPosition,
+            final double steeringStrength,
+            final AABB wrapBounds,
+            final double wrapProgress,
+            final boolean restoreIdlePose
+    ) {
+        if (restoreIdlePose) {
+            this.idleRestoreProgress = Math.min(
+                    1.0,
+                    this.idleRestoreProgress + 1.0 / IDLE_RESTORE_RAMP_TICKS
+            );
+        } else {
+            this.idleRestoreProgress = Math.max(0.0, this.idleRestoreProgress - 0.20);
+        }
+
         final long seed = entity.getUUID().getLeastSignificantBits();
         final double phase = ((seed >>> 12) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
 
@@ -117,7 +142,7 @@ public final class TentacleSimulation {
             final double[] distanceLambdas = new double[SEGMENT_COUNT];
             final double[] bendLambdas = new double[SEGMENT_COUNT - 1];
 
-            this.integrate(entity, time, phase, deltaTime, desiredTipPosition, steeringStrength, wrapBounds, wrapProgress);
+            this.integrate(entity, time, phase, deltaTime, desiredTipPosition, steeringStrength, wrapBounds, wrapProgress, this.idleRestoreProgress);
 
             for (int iteration = 0; iteration < SOLVER_ITERATIONS; iteration++) {
                 this.solveDistanceConstraints(deltaTime, distanceLambdas);
@@ -147,8 +172,11 @@ public final class TentacleSimulation {
             final Vec3 desiredTipPosition,
             final double steeringStrength,
             final AABB wrapBounds,
-            final double wrapProgress
+            final double wrapProgress,
+            final double idleRestoreProgress
     ) {
+        final double restoreProgress = Mth.clamp(idleRestoreProgress, 0.0, 1.0);
+        final double restoreBlend = restoreProgress * restoreProgress * (3.0 - 2.0 * restoreProgress);
         final Quaternionf worldRotation = entity.getSimulationRotation();
         final Quaternionf worldToLocal = new Quaternionf(worldRotation).invert();
 
@@ -177,7 +205,11 @@ public final class TentacleSimulation {
 
             final Vec3 worldPosition = entity.position().add(rotate(current, worldRotation));
             final boolean inWater = entity.level().getFluidState(BlockPos.containing(worldPosition)).is(FluidTags.WATER);
-            final double damping = Math.pow(inWater ? WATER_DAMPING : AIR_DAMPING, deltaTime);
+            final double nominalDamping = inWater ? WATER_DAMPING : AIR_DAMPING;
+            final double damping = Math.pow(
+                    nominalDamping + (IDLE_RESTORE_DAMPING - nominalDamping) * restoreBlend,
+                    deltaTime
+            );
             final double gravityScale = inWater ? WATER_GRAVITY_SCALE : 1.0;
 
             final double weight = i / (double) SEGMENT_COUNT;
@@ -185,7 +217,9 @@ public final class TentacleSimulation {
             final double xWave = Math.sin(time * 0.76 - i * 0.43 + phase) * 1.35 * this.modelScale * weightSquared;
             final double zWave = Math.cos(time * 0.63 - i * 0.35 + phase * 1.17) * 0.90 * this.modelScale * weightSquared;
             final Vec3 proceduralTarget = this.restNodes[i].add(xWave, 0.0, zWave);
-            final Vec3 muscleAcceleration = proceduralTarget.subtract(current).scale(IDLE_MUSCLE_STRENGTH);
+            final double muscleStrength = IDLE_MUSCLE_STRENGTH
+                    + (IDLE_RESTORE_MUSCLE_STRENGTH - IDLE_MUSCLE_STRENGTH) * restoreBlend;
+            final Vec3 muscleAcceleration = proceduralTarget.subtract(current).scale(muscleStrength);
             final double targetInfluence = weight * (0.35 + 0.65 * weight);
             final Vec3 tipVelocity = this.positions[SEGMENT_COUNT]
                     .subtract(this.previousPositions[SEGMENT_COUNT]);
@@ -197,7 +231,7 @@ public final class TentacleSimulation {
             final Vec3 environmentalAcceleration = rotate(
                     new Vec3(0.0, -GRAVITY * gravityScale, 0.0),
                     worldToLocal
-            );
+            ).scale(1.0 - restoreBlend * IDLE_RESTORE_GRAVITY_COMPENSATION);
             Vec3 wrapAcceleration = Vec3.ZERO;
             if (wrapBounds != null && wrapProgress > 0.001 && i >= FIRST_WRAP_NODE) {
                 final Vec3 wrapWorld = this.wrapNodeWorldPosition(entity, wrapBounds, i);

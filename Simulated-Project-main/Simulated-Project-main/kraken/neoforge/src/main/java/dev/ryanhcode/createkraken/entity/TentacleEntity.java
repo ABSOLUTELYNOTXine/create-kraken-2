@@ -84,11 +84,12 @@ public final class TentacleEntity extends Entity {
             TentaclePhysicsHandler.track(this);
             this.updateBaseRotation();
             this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(this),
-                    this.brain.captureBounds(this), this.brain.wrapProgress(this.level().getGameTime()));
+                    this.brain.captureBounds(this), this.brain.wrapProgress(this.level().getGameTime()),
+                    this.brain.shouldRestoreIdlePose());
             final CompoundTag synchronizedState = this.simulation.writeSyncState();
             writeRotation(synchronizedState, this.currentRot);
             this.entityData.set(CHAIN_STATE, synchronizedState);
-            this.collisionSnapshot = SegmentCollisionRig.instance().scan(this);
+            this.collisionSnapshot = SegmentCollisionRig.instance().snapshotHitboxes(this);
         }
     }
 

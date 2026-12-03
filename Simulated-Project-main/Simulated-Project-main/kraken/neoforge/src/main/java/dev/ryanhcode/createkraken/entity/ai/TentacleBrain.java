@@ -357,6 +357,10 @@ public final class TentacleBrain {
         return this.state;
     }
 
+    public boolean shouldRestoreIdlePose() {
+        return this.state == State.SEARCHING && this.target == null;
+    }
+
     public double steeringStrength(final TentacleEntity tentacle) {
         if (this.state == State.WINDUP || this.state == State.THROWING
                 || this.state == State.EXTRACTING) {

@@ -685,6 +685,13 @@ public final class SegmentCollisionRig {
         return Optional.ofNullable(nearest);
     }
 
+    public CollisionSnapshot snapshotHitboxes(final TentacleEntity entity) {
+        final List<WorldHitbox> worldHitboxes = this.transform(entity, 1.0F);
+        return worldHitboxes.isEmpty()
+                ? CollisionSnapshot.EMPTY
+                : new CollisionSnapshot(worldHitboxes, List.of(), List.of());
+    }
+
     public CollisionSnapshot scan(final TentacleEntity entity) {
         final List<WorldHitbox> worldHitboxes = this.transform(entity, 1.0F);
         if (worldHitboxes.isEmpty()) {
