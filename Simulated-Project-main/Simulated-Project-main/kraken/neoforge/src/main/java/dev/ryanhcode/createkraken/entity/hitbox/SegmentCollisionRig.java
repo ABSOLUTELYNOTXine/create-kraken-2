@@ -13,6 +13,8 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.force.ForceTotal;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -47,6 +49,9 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 public final class SegmentCollisionRig {
+    private static final int MAX_INLINE_SUBLEVEL_QUERY_BLOCKS = 4_096;
+    private static final long MAX_INLINE_SUBLEVEL_QUERY_NANOS = 1_500_000L;
+
     private static final String MODEL_RESOURCE = "/assets/create_kraken/models/entity/tentacle.bbmodel";
     private static final double PIXEL_TO_BLOCK = 1.0 / 16.0;
     private static final double SAT_EPSILON = 1.0E-7;
@@ -509,28 +514,80 @@ public final class SegmentCollisionRig {
         }
     }
 
+    public PathCollisionSnapshotBuilder beginPathCollisionSnapshot(
+            final TentacleEntity entity,
+            final AABB searchBounds,
+            final Vec3 clearance
+    ) {
+        final double broadClearance = Math.max(clearance.x, Math.max(clearance.y, clearance.z));
+        final AABB collectionBounds = searchBounds.inflate(broadClearance);
+        return new PathCollisionSnapshotBuilder(
+                searchBounds,
+                clearance,
+                findIntersectingSubLevels(entity, collectionBounds).stream()
+                        .map(subLevel -> new PathSubLevelSnapshot(subLevel, new Pose3d(subLevel.logicalPose())))
+                        .toList()
+        );
+    }
+
     public PathCollisionSnapshot createPathCollisionSnapshot(
             final TentacleEntity entity,
             final AABB searchBounds,
             final Vec3 clearance
     ) {
-        final Map<BlockPos, List<WorldHitbox>> obstacles = new HashMap<>();
-        int shapeCount = 0;
-        final double broadClearance = Math.max(clearance.x, Math.max(clearance.y, clearance.z));
-        final AABB collectionBounds = searchBounds.inflate(broadClearance);
-        for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, collectionBounds)) {
-            final AABB localBounds = toLocalBounds(subLevel, collectionBounds);
-            final int minX = Mth.floor(localBounds.minX);
-            final int minY = Mth.floor(localBounds.minY);
-            final int minZ = Mth.floor(localBounds.minZ);
-            final int maxX = Mth.floor(localBounds.maxX);
-            final int maxY = Mth.floor(localBounds.maxY);
-            final int maxZ = Mth.floor(localBounds.maxZ);
+        final PathCollisionSnapshotBuilder builder = this.beginPathCollisionSnapshot(
+                entity, searchBounds, clearance
+        );
+        builder.advance(MAX_INLINE_SUBLEVEL_QUERY_BLOCKS, MAX_INLINE_SUBLEVEL_QUERY_NANOS);
+        return builder.isDone() ? builder.build() : null;
+    }
 
-            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-                final BlockPos blockPos = mutablePos.immutable();
-                final VoxelShape shape = subLevel.getLevel().getBlockState(blockPos).getCollisionShape(
-                        subLevel.getLevel(),
+    public static final class PathCollisionSnapshotBuilder {
+        private static final int MAX_SHAPES = 16_384;
+
+        private final AABB bounds;
+        private final Vec3 clearance;
+        private final List<PathSubLevelSnapshot> candidates;
+        private final Map<BlockPos, List<WorldHitbox>> obstacles = new HashMap<>();
+
+        private int candidateIndex;
+        private int shapeCount;
+        private ServerSubLevel currentSubLevel;
+        private Pose3dc currentPose;
+        private java.util.Iterator<BlockPos.MutableBlockPos> positions;
+        private boolean complete;
+        private boolean failed;
+
+        private PathCollisionSnapshotBuilder(
+                final AABB bounds,
+                final Vec3 clearance,
+                final List<PathSubLevelSnapshot> candidates
+        ) {
+            this.bounds = bounds;
+            this.clearance = clearance;
+            this.candidates = List.copyOf(candidates);
+            this.complete = this.candidates.isEmpty();
+        }
+
+        public int advance(final int maximumBlockPositions, final long maximumNanos) {
+            if (this.complete || this.failed || maximumBlockPositions <= 0 || maximumNanos <= 0L) {
+                return 0;
+            }
+
+            final long startedNanos = System.nanoTime();
+            int processed = 0;
+            while (processed < maximumBlockPositions
+                    && System.nanoTime() - startedNanos < maximumNanos) {
+                if (this.positions == null || !this.positions.hasNext()) {
+                    if (!this.prepareNextSubLevel()) {
+                        break;
+                    }
+                }
+
+                final BlockPos blockPos = this.positions.next().immutable();
+                processed++;
+                final VoxelShape shape = this.currentSubLevel.getLevel().getBlockState(blockPos).getCollisionShape(
+                        this.currentSubLevel.getLevel(),
                         blockPos,
                         CollisionContext.empty()
                 );
@@ -544,14 +601,17 @@ public final class SegmentCollisionRig {
                             blockPos.getY(),
                             blockPos.getZ()
                     );
-                    final WorldHitbox worldShape = transformSubLevelShape(subLevel, positionedShape);
-                    final AABB indexedBounds = worldShape.bounds().inflate(clearance.x, clearance.y, clearance.z);
-                    if (!indexedBounds.intersects(searchBounds)) {
+                    final WorldHitbox worldShape = transformSubLevelShape(this.currentPose, positionedShape);
+                    final AABB indexedBounds = worldShape.bounds().inflate(
+                            this.clearance.x, this.clearance.y, this.clearance.z
+                    );
+                    if (!indexedBounds.intersects(this.bounds)) {
                         continue;
                     }
-                    shapeCount++;
-                    if (shapeCount > 16_384) {
-                        return null;
+                    if (++this.shapeCount > MAX_SHAPES) {
+                        this.failed = true;
+                        this.complete = true;
+                        return processed;
                     }
 
                     final int worldMinX = Mth.floor(indexedBounds.minX);
@@ -560,21 +620,71 @@ public final class SegmentCollisionRig {
                     final int worldMaxX = Mth.floor(indexedBounds.maxX - 1.0E-6);
                     final int worldMaxY = Mth.floor(indexedBounds.maxY - 1.0E-6);
                     final int worldMaxZ = Mth.floor(indexedBounds.maxZ - 1.0E-6);
-                    for (final BlockPos worldCell : BlockPos.betweenClosed(
+                    for (final BlockPos.MutableBlockPos worldCell : BlockPos.betweenClosed(
                             worldMinX, worldMinY, worldMinZ, worldMaxX, worldMaxY, worldMaxZ
                     )) {
-                        obstacles.computeIfAbsent(worldCell.immutable(), ignored -> new ArrayList<>())
+                        this.obstacles.computeIfAbsent(worldCell.immutable(), ignored -> new ArrayList<>())
                                 .add(worldShape);
                     }
                 }
             }
+
+            if (this.positions == null || !this.positions.hasNext()) {
+                this.prepareNextSubLevel();
+            }
+            return processed;
         }
 
-        final Map<BlockPos, List<WorldHitbox>> immutable = new HashMap<>(obstacles.size());
-        for (final Map.Entry<BlockPos, List<WorldHitbox>> entry : obstacles.entrySet()) {
-            immutable.put(entry.getKey(), List.copyOf(entry.getValue()));
+        public boolean isDone() {
+            return this.complete || this.failed;
         }
-        return new PathCollisionSnapshot(searchBounds, Map.copyOf(immutable));
+
+        public boolean failed() {
+            return this.failed;
+        }
+
+        public PathCollisionSnapshot build() {
+            if (!this.complete) {
+                throw new IllegalStateException("SubLevel collision snapshot is not complete");
+            }
+            if (this.failed) {
+                return null;
+            }
+
+            return new PathCollisionSnapshot(this.bounds, this.obstacles);
+        }
+
+        private boolean prepareNextSubLevel() {
+            while (this.candidateIndex < this.candidates.size()) {
+                final PathSubLevelSnapshot snapshot = this.candidates.get(this.candidateIndex++);
+                final ServerSubLevel candidate = snapshot.subLevel();
+                if (candidate.isRemoved()) {
+                    continue;
+                }
+                this.currentSubLevel = candidate;
+                this.currentPose = snapshot.pose();
+                final AABB localBounds = toLocalBounds(this.currentPose, this.bounds.inflate(
+                        Math.max(this.clearance.x, Math.max(this.clearance.y, this.clearance.z))
+                ));
+                final int minX = Mth.floor(localBounds.minX);
+                final int minY = Mth.floor(localBounds.minY);
+                final int minZ = Mth.floor(localBounds.minZ);
+                final int maxX = Mth.floor(localBounds.maxX);
+                final int maxY = Mth.floor(localBounds.maxY);
+                final int maxZ = Mth.floor(localBounds.maxZ);
+                this.positions = BlockPos.betweenClosed(
+                        minX, minY, minZ, maxX, maxY, maxZ
+                ).iterator();
+                if (this.positions.hasNext()) {
+                    return true;
+                }
+            }
+            this.currentSubLevel = null;
+            this.currentPose = null;
+            this.positions = null;
+            this.complete = true;
+            return false;
+        }
     }
 
     public static final class PathCollisionSnapshot {
@@ -907,6 +1017,10 @@ public final class SegmentCollisionRig {
     }
 
     private static AABB toLocalBounds(final ServerSubLevel subLevel, final AABB worldBounds) {
+        return toLocalBounds(subLevel.logicalPose(), worldBounds);
+    }
+
+    private static AABB toLocalBounds(final Pose3dc pose, final AABB worldBounds) {
         double minX = Double.POSITIVE_INFINITY;
         double minY = Double.POSITIVE_INFINITY;
         double minZ = Double.POSITIVE_INFINITY;
@@ -922,7 +1036,7 @@ public final class SegmentCollisionRig {
                             y == 0 ? worldBounds.minY : worldBounds.maxY,
                             z == 0 ? worldBounds.minZ : worldBounds.maxZ
                     );
-                    final Vec3 localPoint = subLevel.logicalPose().transformPositionInverse(worldPoint);
+                    final Vec3 localPoint = pose.transformPositionInverse(worldPoint);
                     minX = Math.min(minX, localPoint.x);
                     minY = Math.min(minY, localPoint.y);
                     minZ = Math.min(minZ, localPoint.z);
@@ -936,8 +1050,18 @@ public final class SegmentCollisionRig {
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
+    private record PathSubLevelSnapshot(ServerSubLevel subLevel, Pose3d pose) {
+    }
+
     private static WorldHitbox transformSubLevelShape(
             final ServerSubLevel subLevel,
+            final AABB localBounds
+    ) {
+        return transformSubLevelShape(subLevel.logicalPose(), localBounds);
+    }
+
+    private static WorldHitbox transformSubLevelShape(
+            final Pose3dc pose,
             final AABB localBounds
     ) {
         final Vec3 localCenter = new Vec3(
@@ -945,12 +1069,12 @@ public final class SegmentCollisionRig {
                 (localBounds.minY + localBounds.maxY) * 0.5,
                 (localBounds.minZ + localBounds.maxZ) * 0.5
         );
-        final Vec3 worldCenter = subLevel.logicalPose().transformPosition(localCenter);
-        final Vec3 axisX = subLevel.logicalPose().transformPosition(localCenter.add(1.0, 0.0, 0.0))
+        final Vec3 worldCenter = pose.transformPosition(localCenter);
+        final Vec3 axisX = pose.transformPosition(localCenter.add(1.0, 0.0, 0.0))
                 .subtract(worldCenter).normalize();
-        final Vec3 axisY = subLevel.logicalPose().transformPosition(localCenter.add(0.0, 1.0, 0.0))
+        final Vec3 axisY = pose.transformPosition(localCenter.add(0.0, 1.0, 0.0))
                 .subtract(worldCenter).normalize();
-        final Vec3 axisZ = subLevel.logicalPose().transformPosition(localCenter.add(0.0, 0.0, 1.0))
+        final Vec3 axisZ = pose.transformPosition(localCenter.add(0.0, 0.0, 1.0))
                 .subtract(worldCenter).normalize();
         final Vec3 halfExtents = new Vec3(
                 (localBounds.maxX - localBounds.minX) * 0.5,

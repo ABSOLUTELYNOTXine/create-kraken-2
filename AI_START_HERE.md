@@ -2,6 +2,8 @@
 
 Этот файл является первой точкой входа для любого ИИ, который продолжает работу над Create: Kraken в данном репозитории. Прочитай его полностью, затем прочитай все документы из `docs/create-kraken/`. Не начинай кодить по одному только названию мода или по краткому описанию из чата.
 
+**Обязательный контракт производительности:** перед любыми изменениями маршрутизации, `TentaclePathfinder`, `PathQuery`, снимков столкновений или Sable collision queries сначала прочитай `docs/create-kraken/PATHFINDING_BUDGET_AND_SERVER_TICK_CONTRACT.md`. Этот документ имеет приоритет над историческими заметками ниже, если они противоречат текущей архитектуре.
+
 ## 1. Что это за проект
 
 **Create: Kraken** — самостоятельный аддон для Create Aeronautics на Minecraft 1.21.1 / NeoForge. Это не форк Aeronautics и не попытка перенести его функциональность в отдельный мод. Aeronautics и его физическая инфраструктура являются целевой средой интеграции.
@@ -1235,6 +1237,7 @@ The owner requested a showcase-ready behavior pass covering penetration through 
 - The clearance radius is derived from the terminal model segment's BODY hitbox and the active model scale. This is tip-first insertion; the following chain remains soft and continues to solve contacts through XPBD.
 - A direct line is reused while clear. A multi-waypoint route is cached and advanced as the simulated tip reaches each waypoint. The route is replanned when the target anchor materially changes or when physical progress stalls. Failed plans are retried after a bounded delay.
 - Search is deliberately local and bounded: 0.5-block grid, 4-block search margin, 512 expanded nodes, route length capped at 96% of model-derived maximum reach, 24,000 scanned world cells, and 8,192 collision shapes per snapshot. Unloaded chunks are treated as solid; path planning does not force-load chunks.
+- **Historical Build #175 limits only:** the 4-block margin / 512-expansion / 24,000-cell values above were superseded by Build #177 after the owner rejected Build #175's through-hole and team-navigation behavior. The corrected current limits are 8 blocks / 4,096 expansions / 96,000 cells / 16,384 shapes (see Test Report 051 and the mandatory pathfinding contract). Never copy the older limits into new code as a performance shortcut.
 - World-block shapes and Sable SubLevel shapes are both considered for movement and line-of-sight. A hole in a moving ship can be used only when the actual transformed collision geometry leaves enough clearance for the terminal body.
 
 ### Reverse retreat
@@ -1582,3 +1585,20 @@ Code commit: `d5c917b9bd39cd047a5f05cd74d205256a80872d`. The chase hot-path pass
 GitHub Actions Build #198: **SUCCESS**, run [47108295431](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47108295431), artifact ID `15720278810`. The downloaded ZIP digest and integrity were verified; all three modified sources in the Sources JAR match the commit; bytecode inspection confirms the new query and final-contact reuse methods are compiled. See `docs/create-kraken/TEST_REPORT_063_BUILD198_CHASE_HOTPATH_OPTIMIZATION.md`.
 
 **Runtime performance acceptance remains pending.** Build #198 has not yet been measured in Minecraft; do not claim TPS improvement until a fresh same-scenario log is reviewed.
+ 
+## 87. Build #199 candidate — bounded asynchronous route planning
+
+This change addresses the Build #198 chase stall found in the 2026-12-03 owner logs. It replaces synchronous route-search entry points with cancellable request objects and makes the server-thread/worker boundary explicit.
+
+- `TentacleBrain` now advances `PathRequest` for pursuit and blocked retreat replans, and `EntityPathRequest` for extraction planning. Target changes, wrapping/capture transitions, navigation resets, retreat replacement, extraction retry and capture completion cancel obsolete work.
+- A clear direct corridor may finish through a narrow preflight query capped at 4,096 block positions / 1.5 ms. If it is blocked, one full 3D collision snapshot is built incrementally and shared by the direct check, A* edges and path smoothing.
+- Live Level/VoxelShape and peer-arm reads remain on the server thread. The world snapshot is advanced by at most 1,024 block positions / 0.75 ms per entity tick; Sable SubLevel plot scanning uses the same incremental budget.
+- Each candidate Sable SubLevel pose is copied once when the snapshot begins. All later slices transform local plot shapes through that frozen pose, so a moving ship cannot produce one query assembled from several different poses.
+- The completed collision maps are handed to the worker by ownership and are not mutated afterward. The one-thread daemon executor has a queue capacity of 16 and an abort/retry policy; it never falls back to executing A* on the server thread.
+- The A* envelope remains at 0.5-block cells, 26 neighbors, 8-block search margin, 4,096 maximum expansions, 96,000 block cells, 16,384 shapes and 512 peer BODY OBBs. Collision clearance, chain reach and physical solver settings are not reduced to improve timing.
+- All other local PathQuery checks are capped at 4,096 cells / 1.5 ms and fail closed when unfinished. The legacy Sable snapshot helper is also bounded. Synchronous A* wrappers have been removed.
+- Slow-request diagnostics separate `requestElapsedMicros` (includes intentional multi-tick snapshot/queue latency) from `workerMicros`, and record snapshot cells/ticks, expansions and edge checks. Do not mistake request latency for one tick of server CPU time.
+
+Mandatory design rules and the acceptance matrix: `docs/create-kraken/PATHFINDING_BUDGET_AND_SERVER_TICK_CONTRACT.md`. Implementation and source-level findings: `docs/create-kraken/TEST_REPORT_064_ASYNC_BOUNDED_CHASE_PATHFINDING.md`.
+
+**Verification boundary:** CI compile/package must pass before distributing this candidate. Minecraft runtime acceptance remains pending until the owner repeats the same two-arm pursuit test, blocked-route/through-hole cases, moving Sable hull case, retreat and capture/extraction sequence, and then checks fresh `latest.log` / `debug.log` plus server tick timing. Do not describe this as runtime-proven merely because Actions succeeds.

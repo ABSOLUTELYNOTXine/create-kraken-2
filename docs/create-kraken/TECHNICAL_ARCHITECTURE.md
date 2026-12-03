@@ -964,3 +964,23 @@ Build/runtime verification and remaining limits: `TEST_REPORT_033_BODY_AIM_DEFER
 
 
 Build #157 GitHub Actions compile/package verification: **SUCCESS** on code commit `b5fe76ffe5fd3ae67d8bccbf1a2be04da7a47bc8`; run [46727602533](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46727602533), artifact ID `15532560360`. Artifact ZIP SHA-256: `4922e907614b5e48dd3c1398345853671c83f0eaf75b259373208150101c3911`; Mod JAR SHA-256: `03dba63552aef98664e100f7f9dcdf05ac5439643ddb9b43323b7c0d9d416317`; Sources JAR SHA-256: `c86f1c841312c14074b3ed494c80c72a3c65c08d22e77a62658f4b0f5391f167`. The downloaded artifact was extracted and inspected. The JAR contains the new `MobCaptureMixin` and registers it in `create_kraken.mixins.json`; `javap` confirms the deferred impulse helper, body-aim/whip methods and finite sync/culling code are compiled. This establishes compile/package and artifact contents only. Player/Mob runtime behavior and Mixin application remain pending owner testing.
+
+## Navigation request lifecycle and server-thread budget (Build #199)
+
+The route planner is split into three explicit stages. This is an implementation contract, not an optional optimization:
+
+1. **Request creation on the server thread.** `TentacleBrain` creates a cancellable `PathRequest` or `EntityPathRequest`. A narrow direct-route preflight is limited to 4,096 cells / 1.5 ms. A clear direct segment returns immediately; a blocked segment starts one full search snapshot.
+2. **Incremental collision snapshot on the server thread.** `PathQueryBuilder` and `SegmentCollisionRig.PathCollisionSnapshotBuilder` read block states, VoxelShapes, peer-arm BODY OBBs and Sable plot geometry in bounded slices (currently 1,024 block positions / 0.75 ms per entity tick). Candidate Sable `Pose3dc` values are copied to `Pose3d` at request creation and reused through all slices.
+3. **CPU-only A* on the bounded worker.** Once the query is complete, its indexes are transferred to the single background worker. The worker may read the completed indexes and perform geometry/A* calculations; it may not access Level, Entity, ServerSubLevel, live TentacleEntity state, or any Minecraft/Sable world API. The executor has one worker and a fixed 16-request queue. Queue rejection leaves the request pending for a later tick; it must never run A* on the caller thread.
+
+Pursuit, blocked retreat replanning and extraction route selection all use request objects. Requests are cancelled when their target/navigation/capture context is replaced. An old result must not be applied after cancellation.
+
+The route search retains its established 0.5-block 3D grid, 26 neighbors, 8-block margin, 4,096 expansion cap, 96,000-cell snapshot cap, 16,384 collision-shape cap and 512 peer BODY OBB cap. Model-derived clearance and maximum chain reach are not reduced to make the benchmark look better. Local segment/space/throw checks are synchronous only under a 4,096-cell / 1.5-ms budget and fail closed when the snapshot cannot finish. The legacy public Sable snapshot helper obeys the same inline cap.
+
+Completed snapshot maps are handed off by ownership and treated as immutable. Do not copy an entire collision map at completion on the server thread, and do not mutate an index after handing it to the worker.
+
+The direct-route preflight and full A* request share the same collision semantics. A blocked preflight may do a bounded narrow scan before the full search scan; it must not trigger another unbounded/full-volume scan before A*. Once the full snapshot exists, the direct test, A* edge/node tests and path smoothing reuse it.
+
+Diagnostics distinguish request wall-clock latency (`requestElapsedMicros`, including snapshot slices and queue time) from actual worker CPU time (`workerMicros`). Snapshot cells/ticks, expansions and edge checks are recorded separately. Request latency alone is not an MSPT measurement.
+
+Mandatory rules, exact numeric budgets and the future in-game acceptance matrix: `PATHFINDING_BUDGET_AND_SERVER_TICK_CONTRACT.md`. Implementation evidence and verification boundary: `TEST_REPORT_064_ASYNC_BOUNDED_CHASE_PATHFINDING.md`.

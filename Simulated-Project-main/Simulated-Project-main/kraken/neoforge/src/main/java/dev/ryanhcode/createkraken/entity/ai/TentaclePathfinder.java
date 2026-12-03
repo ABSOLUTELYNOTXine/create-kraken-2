@@ -9,6 +9,7 @@ import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentHitboxGroup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -26,63 +27,95 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 public final class TentaclePathfinder {
     private static final double GRID_STEP = 0.5;
     private static final double SEARCH_MARGIN = 8.0;
     private static final int MAX_EXPANSIONS = 4_096;
+    private static final int MAX_SMOOTHING_SEGMENT_CHECKS = 4_096;
     private static final int MAX_SEARCH_BLOCKS = 96_000;
     private static final int MAX_OBSTACLE_SHAPES = 16_384;
     private static final int MAX_DYNAMIC_TENTACLE_SHAPES = 512;
+    private static final int MAX_INLINE_QUERY_BLOCKS = 4_096;
+    private static final long MAX_INLINE_QUERY_NANOS = 1_500_000L;
+    private static final int MAX_ASYNC_QUERY_BLOCKS_PER_TICK = 1_024;
+    private static final long MAX_ASYNC_QUERY_NANOS_PER_TICK = 750_000L;
     private static final double REACH_SAFETY = 0.96;
     private static final int[][] NEIGHBORS = createNeighbors();
+    private static final ThreadPoolExecutor PATHFINDER_EXECUTOR = new ThreadPoolExecutor(
+            1,
+            1,
+            0L,
+            TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue<>(16),
+            runnable -> {
+                final Thread thread = new Thread(runnable, "CreateKraken-Pathfinder");
+                thread.setDaemon(true);
+                return thread;
+            },
+            new ThreadPoolExecutor.AbortPolicy()
+    );
 
     private TentaclePathfinder() {
     }
 
-    public static List<Vec3> findPath(
+    public static PathRequest beginPathRequest(
             final TentacleEntity tentacle,
             final Vec3 start,
             final Vec3 goal
     ) {
-        final long startedNanos = System.nanoTime();
-        final double clearance = terminalClearanceRadius(tentacle);
-        final List<Vec3> result = findPath(
-                tentacle,
-                start,
-                goal,
-                new Vec3(clearance, clearance, clearance)
-        );
-        final long elapsedMicros = (System.nanoTime() - startedNanos) / 1_000L;
-        if (elapsedMicros >= 5_000L) {
-            CreateKraken.LOGGER.info(
-                    "[Create Kraken pathfinding] tentacle={} elapsedMicros={} distance={} waypoints={} result={}",
-                    tentacle.getUUID(),
-                    elapsedMicros,
-                    start.distanceTo(goal),
-                    result == null ? 0 : result.size(),
-                    result == null ? "NO_PATH" : "PATH"
+        final Vec3 clearance = tipSweepClearance(tentacle, start, goal);
+        final double maximumReach = tentacle.simulation().maximumReach() * REACH_SAFETY;
+        final Vec3 basePosition = tentacle.position();
+        if (basePosition.distanceToSqr(goal) > maximumReach * maximumReach) {
+            return PathRequest.completed(
+                    tentacle, start, goal, basePosition, clearance, maximumReach, null, 0L
             );
         }
-        return result;
-    }
 
-    public static List<Vec3> findEntityPath(
-            final TentacleEntity tentacle,
-            final Vec3 startCenter,
-            final Vec3 goalCenter,
-            final AABB movingBounds
-    ) {
-        final Vec3 halfExtents = new Vec3(
-                movingBounds.getXsize() * 0.5,
-                movingBounds.getYsize() * 0.5,
-                movingBounds.getZsize() * 0.5
+        final long directStartedNanos = System.nanoTime();
+        final PathQuery directQuery = PathQuery.create(
+                tentacle,
+                localSegmentBounds(start, goal, clearance),
+                clearance
         );
-        final double proximalReach = tentacle.simulation().maximumReachBeforeTerminalWrap() * 0.95;
-        return findPath(tentacle, startCenter, goalCenter, halfExtents, proximalReach, false);
+        if (directQuery != null && directQuery.isClear(start, goal, clearance)) {
+            return PathRequest.completed(
+                    tentacle,
+                    start,
+                    goal,
+                    basePosition,
+                    clearance,
+                    maximumReach,
+                    List.of(goal),
+                    (System.nanoTime() - directStartedNanos) / 1_000L
+            );
+        }
+
+        final PathQueryBuilder builder = new PathQueryBuilder(
+                tentacle,
+                searchBounds(start, goal, clearance),
+                clearance,
+                true
+        );
+        return new PathRequest(
+                tentacle,
+                builder,
+                start,
+                goal,
+                basePosition,
+                clearance,
+                maximumReach
+        );
     }
 
-    public static EntityPathResult findBestEntityPath(
+    public static EntityPathRequest beginBestEntityPathRequest(
             final TentacleEntity tentacle,
             final Vec3 startCenter,
             final List<Vec3> goalCenters,
@@ -109,35 +142,23 @@ public final class TentaclePathfinder {
             final AABB candidateBounds = searchBounds(startCenter, goal, destinationClearance);
             snapshotBounds = snapshotBounds == null ? candidateBounds : snapshotBounds.minmax(candidateBounds);
         }
-        final PathQuery query = PathQuery.create(tentacle, snapshotBounds, destinationClearance);
-        if (query == null) {
-            return null;
-        }
-
-        EntityPathResult best = null;
-        double bestScore = Double.NEGATIVE_INFINITY;
-        int pathSearches = 0;
-        final double maximumReach = tentacle.simulation().maximumReachBeforeTerminalWrap() * 0.95;
-        for (final Vec3 goal : goalCenters) {
-            if (!query.isClear(goal, goal, destinationClearance) || pathSearches >= maximumSearches) {
-                continue;
-            }
-            pathSearches++;
-            final List<Vec3> path = findPath(
-                    tentacle, startCenter, goal, halfExtents, maximumReach, false, query
-            );
-            if (path == null || path.isEmpty()) {
-                continue;
-            }
-            final double routeLength = pathLength(startCenter, path);
-            final double score = startCenter.distanceTo(goal) - routeLength * 0.15;
-            if (score > bestScore) {
-                bestScore = score;
-                best = new EntityPathResult(goal, path, routeLength, pathSearches);
-            }
-        }
-        return best == null ? null
-                : new EntityPathResult(best.destination(), best.path(), best.routeLength(), pathSearches);
+        final PathQueryBuilder builder = new PathQueryBuilder(
+                tentacle,
+                snapshotBounds,
+                destinationClearance,
+                true
+        );
+        return new EntityPathRequest(
+                tentacle,
+                builder,
+                startCenter,
+                tentacle.position(),
+                List.copyOf(goalCenters),
+                halfExtents,
+                destinationClearance,
+                tentacle.simulation().maximumReachBeforeTerminalWrap() * 0.95,
+                maximumSearches
+        );
     }
 
     public static boolean hasEntityClearSegment(
@@ -328,81 +349,31 @@ public final class TentaclePathfinder {
         return best;
     }
 
-    private static List<Vec3> findPath(
-            final TentacleEntity tentacle,
-            final Vec3 start,
-            final Vec3 goal,
-            final Vec3 clearance
-    ) {
-        return findPath(
-                tentacle,
-                start,
-                goal,
-                clearance,
-                tentacle.simulation().maximumReach() * REACH_SAFETY,
-                true
-        );
-    }
-
-    private static List<Vec3> findPath(
-            final TentacleEntity tentacle,
+    private static PathSearchResult computePathInQuery(
+            final PathQuery query,
+            final Vec3 base,
             final Vec3 start,
             final Vec3 goal,
             final Vec3 clearance,
             final double maximumReach,
             final boolean orientTipAlongPath
     ) {
-        if (tentacle.position().distanceToSqr(goal) > maximumReach * maximumReach) {
-            return null;
-        }
-
-        final Vec3 directClearance = orientTipAlongPath
-                ? tipSweepClearance(tentacle, start, goal)
-                : clearance;
-        final PathQuery directQuery = PathQuery.create(
-                tentacle,
-                localSegmentBounds(start, goal, directClearance),
-                directClearance
-        );
-        if (directQuery != null && directQuery.isClear(start, goal, directClearance)) {
-            return List.of(goal);
-        }
-
-        final PathQuery query = PathQuery.create(
-                tentacle, searchBounds(start, goal, clearance), clearance
-        );
-        return query == null ? null
-                : findPath(tentacle, start, goal, clearance, maximumReach, orientTipAlongPath, query);
-    }
-
-    private static List<Vec3> findPath(
-            final TentacleEntity tentacle,
-            final Vec3 start,
-            final Vec3 goal,
-            final Vec3 clearance,
-            final double maximumReach,
-            final boolean orientTipAlongPath,
-            final PathQuery query
-    ) {
-        final Vec3 base = tentacle.position();
-        if (base.distanceToSqr(goal) > maximumReach * maximumReach) {
-            return null;
+        final long startedNanos = System.nanoTime();
+        if (Thread.currentThread().isInterrupted() || base.distanceToSqr(goal) > maximumReach * maximumReach) {
+            return new PathSearchResult(null, 0, 0, false, 0L);
         }
 
         final PathNode startNode = toNode(start);
         final PathNode goalNode = toNode(goal);
-        final Vec3 directClearance = orientTipAlongPath
-                ? tipSweepClearance(tentacle, start, goal)
-                : clearance;
-        if (startNode.equals(goalNode)) {
-            return query.isClear(start, goal, directClearance) ? List.of(goal) : null;
-        }
-        if (query.isClear(
-                start,
-                goal,
-                orientTipAlongPath ? tipSweepClearance(tentacle, start, goal) : clearance
-        )) {
-            return List.of(goal);
+        final boolean directClear = query.isClear(start, goal, clearance);
+        if (startNode.equals(goalNode) || directClear) {
+            return new PathSearchResult(
+                    directClear ? List.of(goal) : null,
+                    0,
+                    1,
+                    directClear,
+                    (System.nanoTime() - startedNanos) / 1_000L
+            );
         }
 
         final int minX = floorGrid(Math.min(start.x, goal.x) - SEARCH_MARGIN - clearance.x);
@@ -414,6 +385,7 @@ public final class TentaclePathfinder {
 
         final Map<PathNode, Double> costs = new HashMap<>();
         final Map<PathNode, PathNode> previous = new HashMap<>();
+        final Map<PathNode, Boolean> nodeClearance = new HashMap<>();
         final Map<EdgeKey, Boolean> edgeClearance = new HashMap<>();
         final Set<PathNode> closed = new HashSet<>();
         final PriorityQueue<OpenNode> open = new PriorityQueue<>(
@@ -424,9 +396,14 @@ public final class TentaclePathfinder {
         costs.put(startNode, 0.0);
         open.add(new OpenNode(startNode, heuristic(startNode, goalNode), 0.0));
         int expansions = 0;
+        int edgeChecks = 0;
         boolean found = false;
 
         while (!open.isEmpty() && expansions < MAX_EXPANSIONS) {
+            if ((expansions & 31) == 0 && Thread.currentThread().isInterrupted()) {
+                return new PathSearchResult(null, expansions, edgeChecks, false,
+                        (System.nanoTime() - startedNanos) / 1_000L);
+            }
             final OpenNode currentEntry = open.poll();
             final PathNode current = currentEntry.node();
             final double currentCost = costs.getOrDefault(current, Double.POSITIVE_INFINITY);
@@ -462,14 +439,14 @@ public final class TentaclePathfinder {
                     continue;
                 }
 
-                final Vec3 edgeClearanceVector = orientTipAlongPath
-                        ? tipSweepClearance(tentacle, currentPosition, nextPosition)
-                        : clearance;
-                if (!query.isClear(nextPosition, nextPosition, edgeClearanceVector)
-                        || !edgeClearance.computeIfAbsent(
-                                EdgeKey.of(current, next),
-                                ignored -> query.isClear(currentPosition, nextPosition, edgeClearanceVector)
-                        )) {
+                edgeChecks++;
+                if (!nodeClearance.computeIfAbsent(
+                        next,
+                        ignored -> query.isClear(nextPosition, nextPosition, clearance)
+                ) || !edgeClearance.computeIfAbsent(
+                        EdgeKey.of(current, next),
+                        ignored -> query.isClear(currentPosition, nextPosition, clearance)
+                )) {
                     continue;
                 }
 
@@ -484,13 +461,66 @@ public final class TentaclePathfinder {
         }
 
         if (!found) {
-            return null;
+            return new PathSearchResult(null, expansions, edgeChecks, false,
+                    (System.nanoTime() - startedNanos) / 1_000L);
         }
 
         final List<PathNode> nodes = reconstructPath(previous, startNode, goalNode);
-        return nodes.size() < 2
+        final List<Vec3> path = nodes.size() < 2
                 ? List.of(goal)
-                : smoothPath(query, tentacle, start, nodes, goal, clearance, orientTipAlongPath);
+                : smoothPath(query, start, nodes, goal, clearance);
+        return new PathSearchResult(
+                path,
+                expansions,
+                edgeChecks,
+                false,
+                (System.nanoTime() - startedNanos) / 1_000L
+        );
+    }
+
+    private static EntityPathResult computeBestEntityPath(
+            final PathQuery query,
+            final Vec3 startCenter,
+            final Vec3 basePosition,
+            final List<Vec3> goalCenters,
+            final Vec3 halfExtents,
+            final Vec3 destinationClearance,
+            final double maximumReach,
+            final int maximumSearches
+    ) {
+        EntityPathResult best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        int pathSearches = 0;
+        for (final Vec3 goal : goalCenters) {
+            if (pathSearches >= maximumSearches) {
+                break;
+            }
+            if (!query.isClear(goal, goal, destinationClearance)) {
+                continue;
+            }
+            pathSearches++;
+            final PathSearchResult pathResult = computePathInQuery(
+                    query,
+                    basePosition,
+                    startCenter,
+                    goal,
+                    halfExtents,
+                    maximumReach,
+                    false
+            );
+            final List<Vec3> path = pathResult.path();
+            if (path == null || path.isEmpty()) {
+                continue;
+            }
+            final double routeLength = pathLength(startCenter, path);
+            final double score = startCenter.distanceTo(goal) - routeLength * 0.15;
+            if (score > bestScore) {
+                bestScore = score;
+                best = new EntityPathResult(goal, path, routeLength, pathSearches);
+            }
+        }
+        return best == null ? null
+                : new EntityPathResult(best.destination(), best.path(), best.routeLength(), pathSearches);
     }
 
     public static boolean hasClearSegment(
@@ -498,14 +528,13 @@ public final class TentaclePathfinder {
             final Vec3 start,
             final Vec3 end
     ) {
-        final double clearance = terminalClearanceRadius(tentacle);
-        final Vec3 padding = new Vec3(clearance, clearance, clearance);
+        final Vec3 clearance = tipSweepClearance(tentacle, start, end);
         final PathQuery query = PathQuery.create(
                 tentacle,
-                localSegmentBounds(start, end, padding),
-                padding
+                localSegmentBounds(start, end, clearance),
+                clearance
         );
-        return query != null && query.isClear(start, end, tipSweepClearance(tentacle, start, end));
+        return query != null && query.isClear(start, end, clearance);
     }
 
     private static AABB localSegmentBounds(
@@ -547,12 +576,10 @@ public final class TentaclePathfinder {
 
     private static List<Vec3> smoothPath(
             final PathQuery query,
-            final TentacleEntity tentacle,
             final Vec3 exactStart,
             final List<PathNode> nodes,
             final Vec3 exactGoal,
-            final Vec3 clearance,
-            final boolean orientTipAlongPath
+            final Vec3 clearance
     ) {
         final List<Vec3> candidates = new ArrayList<>(nodes.size());
         for (int i = 1; i < nodes.size() - 1; i++) {
@@ -563,14 +590,22 @@ public final class TentaclePathfinder {
         final List<Vec3> result = new ArrayList<>();
         Vec3 current = exactStart;
         int currentIndex = 0;
+        int segmentChecks = 0;
         while (currentIndex < candidates.size()) {
+            if (Thread.currentThread().isInterrupted()) {
+                return null;
+            }
             int furthestVisible = -1;
             for (int candidateIndex = candidates.size() - 1; candidateIndex >= currentIndex; candidateIndex--) {
+                if (++segmentChecks > MAX_SMOOTHING_SEGMENT_CHECKS) {
+                    result.addAll(candidates.subList(currentIndex, candidates.size()));
+                    return List.copyOf(result);
+                }
+                if (Thread.currentThread().isInterrupted()) {
+                    return null;
+                }
                 final Vec3 candidate = candidates.get(candidateIndex);
-                final Vec3 segmentClearance = orientTipAlongPath
-                        ? tipSweepClearance(tentacle, current, candidate)
-                        : clearance;
-                if (query.isClear(current, candidate, segmentClearance)) {
+                if (query.isClear(current, candidate, clearance)) {
                     furthestVisible = candidateIndex;
                     break;
                 }
@@ -694,6 +729,15 @@ public final class TentaclePathfinder {
         return Math.sqrt(dx * dx + dy * dy + dz * dz) * GRID_STEP;
     }
 
+    private record PathSearchResult(
+            List<Vec3> path,
+            int expansions,
+            int edgeChecks,
+            boolean directRoute,
+            long computeMicros
+    ) {
+    }
+
     private record PathNode(int x, int y, int z) {
     }
 
@@ -718,6 +762,510 @@ public final class TentaclePathfinder {
             double routeLength,
             int pathSearches
     ) {
+    }
+
+    public abstract static class AsyncQueryRequest<T> {
+        private PathQueryBuilder builder;
+        private PathQuery query;
+        private Future<T> future;
+        private T result;
+        private boolean complete;
+        private boolean cancelled;
+        private int snapshotTicks;
+        private long snapshotCells;
+        private final long startedNanos = System.nanoTime();
+        private final java.util.UUID tentacleId;
+
+        private AsyncQueryRequest(final TentacleEntity tentacle, final PathQueryBuilder builder) {
+            this.tentacleId = tentacle == null ? null : tentacle.getUUID();
+            this.builder = builder;
+            this.complete = builder == null;
+        }
+
+        public final void advance() {
+            if (this.complete || this.cancelled) {
+                return;
+            }
+
+            if (this.builder != null) {
+                this.snapshotTicks++;
+                this.builder.advance(
+                        MAX_ASYNC_QUERY_BLOCKS_PER_TICK,
+                        MAX_ASYNC_QUERY_NANOS_PER_TICK
+                );
+                if (this.builder.isDone()) {
+                    this.snapshotCells = this.builder.cellsVisited();
+                    this.query = this.builder.build();
+                    this.builder = null;
+                    if (this.query == null) {
+                        this.complete = true;
+                        this.onComplete(null);
+                        return;
+                    }
+                }
+            }
+
+            if (this.query != null && this.future == null) {
+                final PathQuery immutableQuery = this.query;
+                try {
+                    this.future = PATHFINDER_EXECUTOR.submit(() -> this.compute(immutableQuery));
+                } catch (final RejectedExecutionException ignored) {
+                    return;
+                }
+            }
+
+            if (this.future != null && this.future.isDone()) {
+                T completedResult = null;
+                try {
+                    completedResult = this.future.get();
+                } catch (final InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                } catch (final ExecutionException exception) {
+                    CreateKraken.LOGGER.error(
+                            "Create Kraken background path search failed for tentacle {}",
+                            this.tentacleId,
+                            exception.getCause()
+                    );
+                }
+                this.result = completedResult;
+                this.query = null;
+                this.future = null;
+                this.complete = true;
+                this.onComplete(completedResult);
+            }
+        }
+
+        protected abstract T compute(PathQuery query);
+
+        protected void onComplete(final T result) {
+        }
+
+        public final boolean isDone() {
+            return this.complete;
+        }
+
+        protected final T completedValue() {
+            return this.complete ? this.result : null;
+        }
+
+        protected final void completeWith(final T completedResult) {
+            this.result = completedResult;
+            this.complete = true;
+            this.builder = null;
+            this.query = null;
+        }
+
+        protected final java.util.UUID tentacleId() {
+            return this.tentacleId;
+        }
+
+        protected final long snapshotCells() {
+            return this.snapshotCells;
+        }
+
+        protected final int snapshotTicks() {
+            return this.snapshotTicks;
+        }
+
+        protected final long totalElapsedMicros() {
+            return (System.nanoTime() - this.startedNanos) / 1_000L;
+        }
+
+        public final void cancel() {
+            this.cancelled = true;
+            this.complete = true;
+            if (this.future != null) {
+                this.future.cancel(true);
+                if (this.future instanceof Runnable queuedTask) {
+                    PATHFINDER_EXECUTOR.remove(queuedTask);
+                }
+            }
+            this.future = null;
+            this.builder = null;
+            this.query = null;
+            this.result = null;
+        }
+    }
+
+    public static final class PathRequest extends AsyncQueryRequest<PathSearchResult> {
+        private final Vec3 start;
+        private final Vec3 goal;
+        private final Vec3 base;
+        private final Vec3 clearance;
+        private final double maximumReach;
+
+        private static PathRequest completed(
+                final TentacleEntity tentacle,
+                final Vec3 start,
+                final Vec3 goal,
+                final Vec3 base,
+                final Vec3 clearance,
+                final double maximumReach,
+                final List<Vec3> path,
+                final long computeMicros
+        ) {
+            final PathRequest request = new PathRequest(
+                    tentacle, null, start, goal, base, clearance, maximumReach
+            );
+            if (path == null) {
+                request.completeWith(null);
+            } else {
+                request.completeWith(new PathSearchResult(path, 0, 1, true, computeMicros));
+            }
+            return request;
+        }
+
+        private PathRequest(
+                final TentacleEntity tentacle,
+                final PathQueryBuilder builder,
+                final Vec3 start,
+                final Vec3 goal,
+                final Vec3 base,
+                final Vec3 clearance,
+                final double maximumReach
+        ) {
+            super(tentacle, builder);
+            this.start = start;
+            this.goal = goal;
+            this.base = base;
+            this.clearance = clearance;
+            this.maximumReach = maximumReach;
+        }
+
+        public List<Vec3> result() {
+            final PathSearchResult result = this.completedValue();
+            return result == null ? null : result.path();
+        }
+
+        @Override
+        protected PathSearchResult compute(final PathQuery query) {
+            return computePathInQuery(
+                    query,
+                    this.base,
+                    this.start,
+                    this.goal,
+                    this.clearance,
+                    this.maximumReach,
+                    true
+            );
+        }
+
+        @Override
+        protected void onComplete(final PathSearchResult result) {
+            if (this.totalElapsedMicros() < 5_000L && result != null && result.path() != null) {
+                return;
+            }
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken pathfinding] tentacle={} requestElapsedMicros={} snapshotCells={} snapshotTicks={} workerMicros={} expansions={} edgeChecks={} direct={} distance={} waypoints={} result={}",
+                    this.tentacleId(),
+                    this.totalElapsedMicros(),
+                    this.snapshotCells(),
+                    this.snapshotTicks(),
+                    result == null ? 0L : result.computeMicros(),
+                    result == null ? 0 : result.expansions(),
+                    result == null ? 0 : result.edgeChecks(),
+                    result != null && result.directRoute(),
+                    this.start.distanceTo(this.goal),
+                    result == null || result.path() == null ? 0 : result.path().size(),
+                    result == null || result.path() == null ? "NO_PATH" : "PATH"
+            );
+        }
+    }
+
+    public static final class EntityPathRequest extends AsyncQueryRequest<EntityPathResult> {
+        private final Vec3 startCenter;
+        private final Vec3 basePosition;
+        private final List<Vec3> goalCenters;
+        private final Vec3 halfExtents;
+        private final Vec3 destinationClearance;
+        private final double maximumReach;
+        private final int maximumSearches;
+
+        private EntityPathRequest(
+                final TentacleEntity tentacle,
+                final PathQueryBuilder builder,
+                final Vec3 startCenter,
+                final Vec3 basePosition,
+                final List<Vec3> goalCenters,
+                final Vec3 halfExtents,
+                final Vec3 destinationClearance,
+                final double maximumReach,
+                final int maximumSearches
+        ) {
+            super(tentacle, builder);
+            this.startCenter = startCenter;
+            this.basePosition = basePosition;
+            this.goalCenters = goalCenters;
+            this.halfExtents = halfExtents;
+            this.destinationClearance = destinationClearance;
+            this.maximumReach = maximumReach;
+            this.maximumSearches = maximumSearches;
+        }
+
+            public EntityPathResult result() {
+            return this.completedValue();
+        }
+
+        @Override
+        protected EntityPathResult compute(final PathQuery query) {
+            return computeBestEntityPath(
+                    query,
+                    this.startCenter,
+                    this.basePosition,
+                    this.goalCenters,
+                    this.halfExtents,
+                    this.destinationClearance,
+                    this.maximumReach,
+                    this.maximumSearches
+            );
+        }
+
+        @Override
+        protected void onComplete(final EntityPathResult result) {
+            if (this.totalElapsedMicros() < 5_000L && result != null) {
+                return;
+            }
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken extraction pathfinding] requestElapsedMicros={} snapshotCells={} snapshotTicks={} searches={} waypoints={} result={}",
+                    this.totalElapsedMicros(),
+                    this.snapshotCells(),
+                    this.snapshotTicks(),
+                    result == null ? 0 : result.pathSearches(),
+                    result == null ? 0 : result.path().size(),
+                    result == null ? "NO_PATH" : "PATH"
+            );
+        }
+    }
+
+    private static final class PathQueryBuilder {
+        private final TentacleEntity tentacle;
+        private final Level level;
+        private final AABB bounds;
+        private final Vec3 clearance;
+        private final boolean includeTentacleObstacles;
+        private final Map<BlockPos, List<AABB>> worldObstacles = new HashMap<>();
+        private final Map<BlockPos, List<SegmentCollisionRig.WorldHitbox>> tentacleObstacles = new HashMap<>();
+        private final java.util.Iterator<BlockPos.MutableBlockPos> positions;
+        private final SegmentCollisionRig.PathCollisionSnapshotBuilder subLevelBuilder;
+
+        private boolean worldComplete;
+        private boolean peersIndexed;
+        private boolean complete;
+        private boolean failed;
+        private int shapeCount;
+        private int dynamicShapeCount;
+        private long cellsVisited;
+
+        private PathQueryBuilder(
+                final TentacleEntity tentacle,
+                final AABB bounds,
+                final Vec3 clearance,
+                final boolean includeTentacleObstacles
+        ) {
+            this.tentacle = tentacle;
+            this.level = tentacle.level();
+            this.bounds = bounds;
+            this.clearance = clearance;
+            this.includeTentacleObstacles = includeTentacleObstacles;
+
+            final int minX = (int) Math.floor(bounds.minX);
+            final int minY = (int) Math.floor(bounds.minY);
+            final int minZ = (int) Math.floor(bounds.minZ);
+            final int maxX = (int) Math.floor(bounds.maxX - 1.0E-6);
+            final int maxY = (int) Math.floor(bounds.maxY - 1.0E-6);
+            final int maxZ = (int) Math.floor(bounds.maxZ - 1.0E-6);
+            final long blockVolume = (long) (maxX - minX + 1)
+                    * (maxY - minY + 1)
+                    * (maxZ - minZ + 1);
+            if (blockVolume <= 0L || blockVolume > MAX_SEARCH_BLOCKS) {
+                this.positions = List.<BlockPos.MutableBlockPos>of().iterator();
+                this.subLevelBuilder = null;
+                this.failed = true;
+                this.complete = true;
+                return;
+            }
+
+            this.positions = BlockPos.betweenClosed(
+                    minX, minY, minZ, maxX, maxY, maxZ
+            ).iterator();
+            this.subLevelBuilder = SegmentCollisionRig.instance().beginPathCollisionSnapshot(
+                    tentacle, bounds, clearance
+            );
+            this.worldComplete = !this.positions.hasNext();
+        }
+
+        private int advance(final int maximumBlockPositions, final long maximumNanos) {
+            if (this.complete || this.failed || maximumBlockPositions <= 0 || maximumNanos <= 0L) {
+                return 0;
+            }
+
+            final long startedNanos = System.nanoTime();
+            int processed = 0;
+            while (processed < maximumBlockPositions
+                    && System.nanoTime() - startedNanos < maximumNanos) {
+                if (!this.worldComplete) {
+                    if (!this.positions.hasNext()) {
+                        this.worldComplete = true;
+                        continue;
+                    }
+                    this.addWorldPosition(this.positions.next().immutable());
+                    processed++;
+                    this.cellsVisited++;
+                    if (this.failed) {
+                        break;
+                    }
+                    continue;
+                }
+
+                if (!this.peersIndexed) {
+                    this.indexPeerTentacles();
+                    this.peersIndexed = true;
+                    if (this.failed) {
+                        break;
+                    }
+                }
+
+                if (this.subLevelBuilder == null) {
+                    this.failed = true;
+                    this.complete = true;
+                    break;
+                }
+                final int remaining = maximumBlockPositions - processed;
+                if (remaining <= 0) {
+                    break;
+                }
+                final long remainingNanos = Math.max(
+                        1L,
+                        maximumNanos - (System.nanoTime() - startedNanos)
+                );
+                final int subLevelCells = this.subLevelBuilder.advance(remaining, remainingNanos);
+                processed += subLevelCells;
+                this.cellsVisited += subLevelCells;
+                if (this.subLevelBuilder.failed()) {
+                    this.failed = true;
+                    this.complete = true;
+                    break;
+                }
+                if (this.subLevelBuilder.isDone()) {
+                    this.complete = true;
+                    break;
+                }
+                if (subLevelCells == 0) {
+                    break;
+                }
+            }
+
+            if (this.worldComplete && this.peersIndexed
+                    && this.subLevelBuilder != null && this.subLevelBuilder.isDone()) {
+                this.complete = true;
+            }
+            return processed;
+        }
+
+        private void addWorldPosition(final BlockPos blockPos) {
+            if (!this.level.hasChunkAt(blockPos)) {
+                final AABB unloadedCell = new AABB(
+                        blockPos.getX(),
+                        blockPos.getY(),
+                        blockPos.getZ(),
+                        blockPos.getX() + 1.0,
+                        blockPos.getY() + 1.0,
+                        blockPos.getZ() + 1.0
+                );
+                PathQuery.indexObstacle(
+                        this.worldObstacles,
+                        unloadedCell,
+                        unloadedCell.inflate(this.clearance.x, this.clearance.y, this.clearance.z)
+                );
+                if (++this.shapeCount > MAX_OBSTACLE_SHAPES) {
+                    this.failed = true;
+                    this.complete = true;
+                }
+                return;
+            }
+
+            final BlockState state = this.level.getBlockState(blockPos);
+            if (state.isAir()) {
+                return;
+            }
+            final VoxelShape shape = state.getCollisionShape(
+                    this.level,
+                    blockPos,
+                    CollisionContext.of(this.tentacle)
+            );
+            if (shape.isEmpty()) {
+                return;
+            }
+
+            for (final AABB localShape : shape.toAabbs()) {
+                final AABB positionedShape = localShape.move(
+                        blockPos.getX(),
+                        blockPos.getY(),
+                        blockPos.getZ()
+                );
+                PathQuery.indexObstacle(
+                        this.worldObstacles,
+                        positionedShape,
+                        positionedShape.inflate(this.clearance.x, this.clearance.y, this.clearance.z)
+                );
+                if (++this.shapeCount > MAX_OBSTACLE_SHAPES) {
+                    this.failed = true;
+                    this.complete = true;
+                    return;
+                }
+            }
+        }
+
+        private void indexPeerTentacles() {
+            if (!this.includeTentacleObstacles) {
+                return;
+            }
+            for (final TentacleEntity other : TentaclePhysicsHandler.getTracked(this.level)) {
+                if (other == this.tentacle || other.isRemoved() || !other.isAlive()) {
+                    continue;
+                }
+                for (final SegmentCollisionRig.WorldHitbox hitbox : other.collisionSnapshot().hitboxes()) {
+                    if (hitbox.kind() != AccurateHitbox.PartKind.BODY || hitbox.segmentIndex() < 3) {
+                        continue;
+                    }
+                    final AABB obstacleBounds = hitbox.bounds();
+                    final AABB indexedBounds = obstacleBounds.inflate(
+                            this.clearance.x, this.clearance.y, this.clearance.z
+                    );
+                    if (indexedBounds.intersects(this.bounds)) {
+                        if (++this.dynamicShapeCount > MAX_DYNAMIC_TENTACLE_SHAPES) {
+                            this.failed = true;
+                            this.complete = true;
+                            return;
+                        }
+                        PathQuery.indexTentacleObstacle(this.tentacleObstacles, hitbox, indexedBounds);
+                    }
+                }
+            }
+        }
+
+        private boolean isDone() {
+            return this.complete || this.failed;
+        }
+
+        private long cellsVisited() {
+            return this.cellsVisited;
+        }
+
+        private PathQuery build() {
+            if (!this.isDone() || this.failed || this.subLevelBuilder == null) {
+                return null;
+            }
+            final SegmentCollisionRig.PathCollisionSnapshot subLevels = this.subLevelBuilder.build();
+            if (subLevels == null) {
+                return null;
+            }
+            return new PathQuery(
+                    this.worldObstacles,
+                    this.tentacleObstacles,
+                    subLevels
+            );
+        }
     }
 
     private static final class PathQuery {
@@ -752,102 +1300,11 @@ public final class TentaclePathfinder {
                 final Vec3 clearance,
                 final boolean includeTentacleObstacles
         ) {
-            final Level level = tentacle.level();
-            final int minX = (int) Math.floor(bounds.minX);
-            final int minY = (int) Math.floor(bounds.minY);
-            final int minZ = (int) Math.floor(bounds.minZ);
-            final int maxX = (int) Math.floor(bounds.maxX - 1.0E-6);
-            final int maxY = (int) Math.floor(bounds.maxY - 1.0E-6);
-            final int maxZ = (int) Math.floor(bounds.maxZ - 1.0E-6);
-            final long blockVolume = (long) (maxX - minX + 1)
-                    * (maxY - minY + 1)
-                    * (maxZ - minZ + 1);
-            if (blockVolume <= 0L || blockVolume > MAX_SEARCH_BLOCKS) {
-                return null;
-            }
-
-            final Map<BlockPos, List<AABB>> obstacles = new HashMap<>();
-            int shapeCount = 0;
-            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-                final BlockPos blockPos = mutablePos.immutable();
-                if (!level.hasChunkAt(blockPos)) {
-                    final AABB unloadedCell = new AABB(
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ(),
-                            blockPos.getX() + 1.0,
-                            blockPos.getY() + 1.0,
-                            blockPos.getZ() + 1.0
-                    );
-                    indexObstacle(
-                            obstacles,
-                            unloadedCell,
-                            unloadedCell.inflate(clearance.x, clearance.y, clearance.z)
-                    );
-                    shapeCount++;
-                    if (shapeCount > MAX_OBSTACLE_SHAPES) {
-                        return null;
-                    }
-                    continue;
-                }
-
-                final VoxelShape shape = level.getBlockState(blockPos).getCollisionShape(
-                        level,
-                        blockPos,
-                        CollisionContext.of(tentacle)
-                );
-                if (shape.isEmpty()) {
-                    continue;
-                }
-
-                for (final AABB localShape : shape.toAabbs()) {
-                    final AABB positionedShape = localShape.move(
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ()
-                    );
-                    indexObstacle(
-                            obstacles,
-                            positionedShape,
-                            positionedShape.inflate(clearance.x, clearance.y, clearance.z)
-                    );
-                    shapeCount++;
-                    if (shapeCount > MAX_OBSTACLE_SHAPES) {
-                        return null;
-                    }
-                }
-            }
-
-            final Map<BlockPos, List<SegmentCollisionRig.WorldHitbox>> armObstacles = new HashMap<>();
-            int dynamicShapeCount = 0;
-            if (includeTentacleObstacles) {
-                for (final TentacleEntity other : TentaclePhysicsHandler.getTracked(level)) {
-                    if (other == tentacle || other.isRemoved() || !other.isAlive()) {
-                        continue;
-                    }
-                    for (final SegmentCollisionRig.WorldHitbox hitbox : other.collisionSnapshot().hitboxes()) {
-                        if (hitbox.kind() != AccurateHitbox.PartKind.BODY || hitbox.segmentIndex() < 3) {
-                            continue;
-                        }
-                        final AABB obstacleBounds = hitbox.bounds();
-                        final AABB indexedBounds = obstacleBounds.inflate(
-                                clearance.x, clearance.y, clearance.z
-                        );
-                        if (indexedBounds.intersects(bounds)) {
-                            if (++dynamicShapeCount > MAX_DYNAMIC_TENTACLE_SHAPES) {
-                                return null;
-                            }
-                            indexTentacleObstacle(armObstacles, hitbox, indexedBounds);
-                        }
-                    }
-                }
-            }
-
-            final SegmentCollisionRig.PathCollisionSnapshot subLevels =
-                    SegmentCollisionRig.instance().createPathCollisionSnapshot(tentacle, bounds, clearance);
-            return subLevels == null
-                    ? null
-                    : new PathQuery(obstacles, freezeTentacleIndex(armObstacles), subLevels);
+            final PathQueryBuilder builder = new PathQueryBuilder(
+                    tentacle, bounds, clearance, includeTentacleObstacles
+            );
+            builder.advance(MAX_INLINE_QUERY_BLOCKS, MAX_INLINE_QUERY_NANOS);
+            return builder.isDone() ? builder.build() : null;
         }
 
         private static void indexObstacle(
@@ -880,16 +1337,6 @@ public final class TentaclePathfinder {
             for (final BlockPos mutableCell : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
                 index.computeIfAbsent(mutableCell.immutable(), ignored -> new ArrayList<>()).add(obstacle);
             }
-        }
-
-        private static Map<BlockPos, List<SegmentCollisionRig.WorldHitbox>> freezeTentacleIndex(
-                final Map<BlockPos, List<SegmentCollisionRig.WorldHitbox>> source
-        ) {
-            final Map<BlockPos, List<SegmentCollisionRig.WorldHitbox>> result = new HashMap<>(source.size());
-            for (final Map.Entry<BlockPos, List<SegmentCollisionRig.WorldHitbox>> entry : source.entrySet()) {
-                result.put(entry.getKey(), List.copyOf(entry.getValue()));
-            }
-            return Map.copyOf(result);
         }
 
         private boolean isClear(final Vec3 start, final Vec3 end, final Vec3 clearance) {
