@@ -81,6 +81,6 @@ Compare `brainMicros`, `solverMicros`, `requestElapsedMicros`, `workerMicros`, s
 - Build #177: expanded to 4,096 expansions, 8-block margin and 96,000 cells to restore viable 3D detours. These larger limits must remain bounded, not reverted blindly.
 - Build #196: added a direct-corridor fast path but could build a narrow snapshot and then a second full snapshot on blocked routes.
 - Build #198: perception/contact hot paths were optimized, but `TentaclePathfinder` itself was unchanged. Runtime chase stalls remained.
-- Build #199: moved route planning to cancellable requests, sliced live-world snapshot creation across ticks, moved pure A* to a bounded worker, preserved the 3D search envelope, froze Sable poses per snapshot and corrected the local route-check snapshot bounds. See `TEST_REPORT_064_ASYNC_BOUNDED_CHASE_PATHFINDING.md`.
+- Build #202: moved route planning to cancellable requests, sliced live-world snapshot creation across ticks, moved pure A* to a bounded worker, preserved the 3D search envelope, froze Sable poses per snapshot and corrected the local route-check snapshot bounds. CI/artifact verification passed; runtime acceptance remains pending. See `TEST_REPORT_064_ASYNC_BOUNDED_CHASE_PATHFINDING.md`.
 
 This contract is authoritative over older informal notes that recommend synchronous route searches or older numeric search limits. Update this document whenever the implementation's budgets or threading model change.

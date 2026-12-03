@@ -1586,7 +1586,7 @@ GitHub Actions Build #198: **SUCCESS**, run [47108295431](https://github.com/ABS
 
 **Runtime performance acceptance remains pending.** Build #198 has not yet been measured in Minecraft; do not claim TPS improvement until a fresh same-scenario log is reviewed.
  
-## 87. Build #199 candidate — bounded asynchronous route planning
+## 87. Build #202 — bounded asynchronous route planning
 
 This change addresses the Build #198 chase stall found in the 2026-12-03 owner logs. It replaces synchronous route-search entry points with cancellable request objects and makes the server-thread/worker boundary explicit.
 
@@ -1601,4 +1601,6 @@ This change addresses the Build #198 chase stall found in the 2026-12-03 owner l
 
 Mandatory design rules and the acceptance matrix: `docs/create-kraken/PATHFINDING_BUDGET_AND_SERVER_TICK_CONTRACT.md`. Implementation and source-level findings: `docs/create-kraken/TEST_REPORT_064_ASYNC_BOUNDED_CHASE_PATHFINDING.md`.
 
-**Verification boundary:** CI compile/package must pass before distributing this candidate. Minecraft runtime acceptance remains pending until the owner repeats the same two-arm pursuit test, blocked-route/through-hole cases, moving Sable hull case, retreat and capture/extraction sequence, and then checks fresh `latest.log` / `debug.log` plus server tick timing. Do not describe this as runtime-proven merely because Actions succeeds.
+**Build #202 CI/artifact verification:** SUCCESS on source commit `9a3d2f2f0520d76effa77d8637820f4c0678a79a`; GitHub Actions run [47122553791](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47122553791), artifact ID `15730738528`. Artifact ZIP SHA-256: `f3ec303d48fb10d08d7c7212364c6e35eebea65469e7645c686121cbe3839a78`; Mod JAR SHA-256: `6c361be8503125b1d9c36331d7e6ba2930cc2223ebd4f84a19f3c5f71d91131c`; Sources JAR SHA-256: `e1c0b2ce08d3813d61e953d0ff5c7f67ddc3cd096cb809a2f5ee49575463685a`. The ZIP digest matches GitHub's artifact digest and ZIP integrity passed. All three changed sources in the Sources JAR match the exact Git blob SHAs in the source commit: `TentacleBrain.java` `25c8ce42e4170152add377870d5069113da0a033`, `TentaclePathfinder.java` `7783084d353533ff775f5a0dd8be9807941d9e8d`, `SegmentCollisionRig.java` `91e621d3b9bc4860ad52ffd144f96f8ffe358dc3`. `javap` confirms the asynchronous request APIs, `PathRequest`/`EntityPathRequest` classes and brain request fields are present in the compiled Mod JAR.
+
+**Runtime verification boundary:** CI compile/package and source-to-artifact parity are verified. Minecraft runtime performance and collision/behavior acceptance remain pending until the owner repeats the same two-arm pursuit test, blocked-route/through-hole cases, moving Sable hull case, retreat and capture/extraction sequence, then checks fresh `latest.log` / `debug.log` and server tick timing. Do not claim TPS improvement until those logs demonstrate it.

@@ -1,4 +1,4 @@
-# TEST_REPORT_064 — Build #199 asynchronous bounded chase pathfinding
+# TEST_REPORT_064 — Build #202 asynchronous bounded chase pathfinding
 
 Date: 2026-12-03  
 Branch: `rebuild/build104-foundation`  
@@ -86,7 +86,25 @@ Slow requests now distinguish:
 
 ## 5. CI/artifact verification
 
-**Pending.** This section must be updated after GitHub Actions runs against the exact commit. A successful compile/package verifies the source compiles and produces an artifact; it does not prove runtime TPS improvement or collision correctness.
+**GitHub Actions Build #202: SUCCESS**  
+Source commit: `9a3d2f2f0520d76effa77d8637820f4c0678a79a`  
+Workflow run: [47122553791](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47122553791)  
+Artifact ID: `15730738528`  
+Artifact: `create-kraken-neoforge-1.21.1`
+
+- ZIP SHA-256: `f3ec303d48fb10d08d7c7212364c6e35eebea65469e7645c686121cbe3839a78` (matches GitHub's artifact digest; ZIP integrity passed)
+- Mod JAR: `create_kraken-neoforge-1.21.1-1.3.3.jar`, 207,564 bytes
+- Mod JAR SHA-256: `6c361be8503125b1d9c36331d7e6ba2930cc2223ebd4f84a19f3c5f71d91131c`
+- Sources JAR SHA-256: `e1c0b2ce08d3813d61e953d0ff5c7f67ddc3cd096cb809a2f5ee49575463685a`
+
+The three modified Java files embedded in the Sources JAR were hashed using Git's blob algorithm and exactly match the source commit:
+- `TentacleBrain.java`: `25c8ce42e4170152add377870d5069113da0a033`
+- `TentaclePathfinder.java`: `7783084d353533ff775f5a0dd8be9807941d9e8d`
+- `SegmentCollisionRig.java`: `91e621d3b9bc4860ad52ffd144f96f8ffe358dc3`
+
+The Mod JAR was inspected with `javap`. It contains `beginPathRequest()`, `beginBestEntityPathRequest()`, `PathRequest`, `EntityPathRequest`, and the request fields in `TentacleBrain`. The synchronous A* wrappers are absent from the compiled `TentaclePathfinder` API.
+
+This establishes CI compile/package and exact source-to-artifact parity. It does **not** establish in-game TPS improvement or runtime collision correctness.
 
 ## 6. Owner runtime acceptance matrix
 
@@ -105,4 +123,4 @@ Required cases:
 
 Record `brainMicros`, `solverMicros`, snapshot-slice cost, `requestElapsedMicros`, `workerMicros`, snapshot cells/ticks, A* expansions, edge checks, server MSPT/TPS and the number of active/tracked tentacles. Do not reduce solver iterations, hitbox dimensions or clearance to make a test pass.
 
-**Acceptance status:** source change is a candidate until CI succeeds; runtime performance and behavior remain unaccepted until the owner runs the matrix above.
+**Acceptance status:** Build #202 is CI/artifact verified. Runtime performance and behavior remain unaccepted until the owner runs the matrix above and the resulting logs are reviewed.
