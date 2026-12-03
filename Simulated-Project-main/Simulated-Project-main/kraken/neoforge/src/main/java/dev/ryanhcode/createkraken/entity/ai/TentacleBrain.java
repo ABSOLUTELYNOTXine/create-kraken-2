@@ -923,8 +923,10 @@ public final class TentacleBrain {
                         tentacle,
                         this.captureBounds(tentacle)
                 );
+                final boolean alreadyOnSupportLink = this.captureContactSegment <= 7;
                 final boolean handoffComplete = wrapAge >= WRAP_DURATION_TICKS
-                        && this.target.position().distanceTo(supportPosition) <= settleDistance
+                        && (alreadyOnSupportLink
+                        || this.target.position().distanceTo(supportPosition) <= settleDistance)
                         && triangleError <= triangleTolerance;
                 if (wrapAge == WRAP_DURATION_TICKS) {
                     CreateKraken.LOGGER.info(
@@ -1351,7 +1353,7 @@ public final class TentacleBrain {
                 .add(0.0, -targetHalfHeight, 0.0);
         final Vec3 supportGrip = this.getTerminalAttachmentFeetPosition(tentacle);
         if (this.captureContactSegment <= 7) {
-            return supportGrip;
+            return this.captureStartPosition;
         }
         if (this.captureContactSegment == 8) {
             return start.scale(oneMinusT * oneMinusT)
