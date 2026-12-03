@@ -173,3 +173,10 @@ Target contact on terminal segments 9, 8 or 7 starts the wrap. The target hand-o
 The existing Build #203 logs show entity tick p95 0.952 ms and max 9.340 ms for one tracked arm, with no `Can't keep up` warnings. That is the pre-change baseline, not proof of this new implementation's runtime TPS. Compare fresh logs with the same scenario after the final artifact.
 
 **Runtime acceptance pending.** Verify narrow/offset/rotated apertures, wall-face withdrawal, too-small-hole rejection, moving Sable hulls, peer-arm yielding, each of the three capture contact segments, and tick cost. See [TEST_REPORT_067](TEST_REPORT_067_WALL_REAPPROACH_TIP_FIRST_PASSAGE_AND_THREE_LINK_CAPTURE.md). Do not mark showcase-ready based on CI alone.
+
+
+## Build #207 — final artifact verified; runtime gate remains open
+
+GitHub Actions Build #207 succeeded on source commit `3b143319d050d942ae8d48e82d0c840e2d989858`, run [47146654132](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47146654132), artifact ID `15748120974`. The downloaded ZIP and both JARs passed integrity checks. All three modified Java sources in the Sources JAR match the source commit after normalizing Windows line endings; bytecode inspection confirms the new wall re-approach, full-model directional clearance, terminal-contact selection and safe first-edge egress methods.
+
+This is compile/package and artifact verification only. **Runtime acceptance remains pending.** Test wall withdrawal, narrow/offset/rotated apertures, too-small-hole rejection, Sable SubLevels, peer-arm collisions, Player/Mob capture from segments 9/8/7, and collect fresh timing logs with the same number of tentacles. The Build #203 measurements in TEST_REPORT_067 are the pre-change baseline, not proof that Build #207 has identical runtime TPS.

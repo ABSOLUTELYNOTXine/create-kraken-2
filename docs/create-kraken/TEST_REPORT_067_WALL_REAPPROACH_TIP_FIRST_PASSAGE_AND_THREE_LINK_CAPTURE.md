@@ -103,3 +103,21 @@ CI compile/package success does not prove Minecraft runtime behavior. The owner 
 9. Compare `brainMicros`, `solverMicros`, snapshot-slice cost, rejection categories, MSPT/TPS and `Can't keep up` with the same scene and number of tentacles.
 
 **Status:** source implementation and GitHub Actions compilation are being verified. Minecraft runtime behavior and post-change performance are not owner-accepted yet. Do not label the showcase/runtime gate accepted until the owner tests the final artifact and supplies fresh logs.
+
+
+### Build #207 final compile/package and artifact inspection
+
+Source commit: `3b143319d050d942ae8d48e82d0c840e2d989858`. GitHub Actions Build #207: **SUCCESS**, run [47146654132](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47146654132). The project workflow uses the GitHub-hosted `windows-2022` runner and Java 21.
+
+Artifact ID: `15748120974`, artifact name `create-kraken-neoforge-1.21.1`, size 286,379 bytes. Downloaded artifact ZIP SHA-256: `b569d15b6ff56a94ce2388d21a82c206739dcd20411a9ec92c453a8efc6d28e5`. ZIP integrity test passed. It contains:
+- Mod JAR `create_kraken-neoforge-1.21.1-1.3.3.jar`, 211,874 bytes; SHA-256 `9e4b4f77a71f3a62db8f137dd5db703bbde13a54bb485d2a6d7ff143541083ad`.
+- Sources JAR `create_kraken-neoforge-1.21.1-1.3.3-sources.jar`, 91,793 bytes; SHA-256 `040d6e76da0122cce90955786490f04120e4b6ef115686926b3a4aec88b6b434`.
+
+The Sources JAR's three changed Java files were compared to the Git blobs for the source commit after normalizing Windows CRLF line endings to the repository's LF form. All three match exactly:
+- `TentacleBrain.java`: `41668069c13e911e723ef209dd59018bd172e7e5`
+- `TentaclePathfinder.java`: `3dfd2e0dd22b86be54c9d93247db436dc7fe5f49`
+- `SegmentCollisionRig.java`: `d9652065de6d6580fd530a14c411f8d062ec7677`
+
+Compiled Mod JAR bytecode inspection confirms the physical `beginWallReapproach` brain path, model-derived `sweptChainCrossSectionHalfExtents`, `terminalContactSegment`, and the bounded first-edge egress collision query are present.
+
+**Verification boundary:** Build #207 verifies compilation, packaging, ZIP/JAR integrity, source-to-artifact parity and presence of the inspected bytecode. It does not launch Minecraft. Owner runtime validation of opening traversal, physical withdrawal, all three terminal capture contacts, and post-change TPS/MSPT remains pending.

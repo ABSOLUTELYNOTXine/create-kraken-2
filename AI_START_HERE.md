@@ -1655,3 +1655,12 @@ The current implementation adds a physical reverse-ingress/back-off maneuver aft
 Capture now begins on any of terminal links 9, 8 or 7. Segment 9 transfers through segment 8 to the segment-7 support, segment 8 transfers to segment 7, and segment 7 preserves its initial contact position while the triangle closes. These are continuous chain/target hand-off goals, not target teleports.
 
 See `docs/create-kraken/TEST_REPORT_067_WALL_REAPPROACH_TIP_FIRST_PASSAGE_AND_THREE_LINK_CAPTURE.md` for the implementation boundary, the Build #203 TPS baseline, Actions verification and the required owner runtime matrix. CI success is not runtime acceptance.
+
+
+## 91. Build #207 — final wall re-approach and capture artifact verified
+
+The final code source is `3b143319d050d942ae8d48e82d0c840e2d989858`. GitHub Actions Build #207 passed and the downloaded artifact was inspected. The Mod JAR, Sources JAR and ZIP all pass integrity checks; the three modified Java sources match the exact Git blobs after normalizing Windows CRLF line endings. Bytecode includes the wall re-approach, directional full-model cross-section passage clearance, terminal contact-segment selection and outward-only initial egress query.
+
+Artifact ID: `15748120974`. See `docs/create-kraken/TEST_REPORT_067_WALL_REAPPROACH_TIP_FIRST_PASSAGE_AND_THREE_LINK_CAPTURE.md` for hashes and verification details.
+
+Minecraft runtime behavior and post-change TPS/MSPT remain unaccepted until the owner tests the artifact and supplies fresh logs.
