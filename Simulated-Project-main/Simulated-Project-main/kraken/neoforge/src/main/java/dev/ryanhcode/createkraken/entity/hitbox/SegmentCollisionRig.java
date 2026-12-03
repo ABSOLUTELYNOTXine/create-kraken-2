@@ -772,8 +772,35 @@ public final class SegmentCollisionRig {
                     Mth.clamp(start.y, obstacleBounds.minY, obstacleBounds.maxY),
                     Mth.clamp(start.z, obstacleBounds.minZ, obstacleBounds.maxZ)
             );
-            final Vec3 outward = start.subtract(nearest);
-            return outward.lengthSqr() > 1.0E-8 && end.subtract(start).dot(outward) > 1.0E-8;
+            Vec3 outward = start.subtract(nearest);
+            if (outward.lengthSqr() <= 1.0E-8) {
+                final double[] faceDistances = {
+                        Math.abs(start.x - obstacleBounds.minX),
+                        Math.abs(obstacleBounds.maxX - start.x),
+                        Math.abs(start.y - obstacleBounds.minY),
+                        Math.abs(obstacleBounds.maxY - start.y),
+                        Math.abs(start.z - obstacleBounds.minZ),
+                        Math.abs(obstacleBounds.maxZ - start.z)
+                };
+                int nearestFace = 0;
+                for (int i = 1; i < faceDistances.length; i++) {
+                    if (faceDistances[i] < faceDistances[nearestFace]) {
+                        nearestFace = i;
+                    }
+                }
+                if (faceDistances[nearestFace] > 0.025) {
+                    return false;
+                }
+                outward = switch (nearestFace) {
+                    case 0 -> new Vec3(-1.0, 0.0, 0.0);
+                    case 1 -> new Vec3(1.0, 0.0, 0.0);
+                    case 2 -> new Vec3(0.0, -1.0, 0.0);
+                    case 3 -> new Vec3(0.0, 1.0, 0.0);
+                    case 4 -> new Vec3(0.0, 0.0, -1.0);
+                    default -> new Vec3(0.0, 0.0, 1.0);
+                };
+            }
+            return end.subtract(start).dot(outward) > 1.0E-8;
         }
 
         private static boolean contains(final AABB bounds, final Vec3 point) {
