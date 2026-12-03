@@ -28,6 +28,23 @@ The supplied `latest(7).log` and `debug(3).log` are from Minecraft 1.21.1 / NeoF
 - If a live direct-lift corridor becomes blocked, the capture transitions to the existing bounded extraction/replanning path rather than immediately releasing the target.
 - A zero-length captured-target movement is treated as a no-op instead of failing a collision query.
 
-## Verification boundary
+## Build #185 CI and artifact verification
 
-Compilation and artifact validation must be tied to the exact Build #185 source commit and Actions run. Runtime acceptance remains pending. Test with 2 and 3 arms first, then the intended arm count: target approach speed, turns near solid walls, narrow passages, peer-arm yielding, full-height lift, extraction fallback, and recovery to upright idle. Do not mark the showcase ready based on CI alone.
+Source commit: `562af42d3aa580f2241b1ab0624945f991e1e408`. GitHub Actions Build #193: **SUCCESS**, run [47095363381](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47095363381), artifact ID `15710974493`.
+
+Downloaded artifact:
+- ZIP SHA-256: `21b81782ae890175711282be3947aa8ad7ea4c983bd3477cf91fab1e9950cc4e` (matches GitHub artifact digest)
+- Mod JAR SHA-256: `57d009b7ecbf7083fbf63186993f27fa61917fa172675d672d31e437cca57fa4`
+- Sources JAR SHA-256: `95b552ebd221f478bc901371cb4db38c805dec8ca45846d06962e13f09b9d611`
+
+The artifact ZIP contains the Mod JAR and Sources JAR; `ZipFile.testzip()` passed. All four modified Java sources in Sources JAR were independently hashed as Git blobs and exactly matched this source commit:
+- `TentacleEntity.java`: `1fe900c4c7b61f14dd6721ed1725cf3995101979`
+- `TentacleSimulation.java`: `b0eea9763820a9eded8a9e35385f949a76a5598b`
+- `TentacleBrain.java`: `fe8a52d976c6f955ea14b0bc8c2391e53c855683`
+- `TentaclePathfinder.java`: `8fe6a4598b174c918c21e9b91322587263755ccd`
+
+Bytecode inspection confirms `rebaseRootRotation`, the six-argument simulation tick, `shouldRestoreIdlePose`, and the four-argument full-height `assessEntityOpenSpace` overload are present in the compiled JAR. This establishes CI compile/package and artifact/source parity; it does not establish in-game collision or performance acceptance.
+
+## Runtime acceptance gate
+
+The owner must test Build #185 in Minecraft. Test 2 and 3 arms first, then the intended arm count: target approach speed, turns near solid walls, narrow passages, peer-arm yielding, full-height lift, extraction fallback, and recovery to upright idle. Watch specifically for chain pose discontinuities during root turns, contact tunneling at corners, and arms becoming trapped after recovery. Do not mark the showcase ready based on CI alone.

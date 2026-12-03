@@ -1,6 +1,6 @@
 # Create: Kraken — presentation readiness
 
-**Status: BUILD #184 COMPILE/ARTIFACT VERIFIED — runtime acceptance pending. Candidate for owner testing, not yet approved for final recording.**
+**Status: BUILD #185 COMPILE/ARTIFACT VERIFIED — runtime acceptance pending. Candidate for owner testing, not yet approved for final recording.**
 
 Current branch: rebuild/build104-foundation  
 Current source baseline before Build #182: Build #181, commit ef364e0d4cedae0ecfa83639ce0511b9b2015851  
@@ -125,3 +125,12 @@ Source commit: `bd67d0cf446cd622f95bbd0dd80eaefb3cda97af`. GitHub Actions Build 
 The no-target SEARCHING state now ramps the physical chain toward its rest pose over 36 ticks, with stronger rest-muscle force, damping and gravity compensation. The entity tick keeps a current 42-part peer-arm OBB snapshot without repeating the separate full block/entity contact scan. The XPBD block/entity resolvers, Sable SubLevel contacts and player collider injection remain in place.
 
 **Runtime acceptance remains pending.** In particular, verify upright recovery and re-acquisition, peer-arm yielding, block and moving Sable SubLevel collision, and performance at 2, 4, and the intended final arm count. Build #184 is not showcase-approved until these in-game tests pass.
+
+
+## Build #185 — motion budget and lift-corridor reliability
+
+Source commit: `562af42d3aa580f2241b1ab0624945f991e1e408`. GitHub Actions Build #193: **SUCCESS**, run [47095363381](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47095363381), artifact ID `15710974493`. The artifact ZIP and both JARs were downloaded and inspected; ZIP integrity passed and all four changed Java sources in Sources JAR matched the source commit's Git blob SHAs. Exact hashes and bytecode checks are in [TEST_REPORT_059](TEST_REPORT_059_BUILD185_MOTION_AND_LIFT_CORRIDORS.md).
+
+The per-node movement budget is now divided across four physics substeps; root-frame changes rebase the articulated chain's node state to preserve world-space positions; direct-lift preflight checks the requested vertical distance and peer-arm BODY OBBs; a newly blocked lift falls back to bounded extraction/replanning instead of immediately releasing the target.
+
+**Runtime acceptance remains pending.** Verify controlled movement speed, turns near walls, wall/hull contacts, narrow passages, 2/3-arm coordination, lift/extraction fallback, and upright idle recovery in Minecraft. Build #185 is not showcase-approved until the owner test passes.

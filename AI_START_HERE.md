@@ -1487,3 +1487,20 @@ Build #185 addresses the Build #184 owner-test regression. The supplied logs sho
 - If a live direct lift becomes blocked, `TentacleBrain` tries the existing bounded extraction/replanning path instead of immediately releasing the captured target.
 
 Source audit and exact owner-log findings: `docs/create-kraken/TEST_REPORT_059_BUILD185_MOTION_AND_LIFT_CORRIDORS.md`. Build/artifact and runtime verification are separate gates; no runtime acceptance is claimed yet.
+
+## Build #185 CI and artifact verification
+
+Source commit: `562af42d3aa580f2241b1ab0624945f991e1e408`. GitHub Actions Build #193: **SUCCESS**, run [47095363381](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47095363381), artifact ID `15710974493`.
+
+Downloaded artifact:
+- ZIP SHA-256: `21b81782ae890175711282be3947aa8ad7ea4c983bd3477cf91fab1e9950cc4e` (matches GitHub artifact digest)
+- Mod JAR SHA-256: `57d009b7ecbf7083fbf63186993f27fa61917fa172675d672d31e437cca57fa4`
+- Sources JAR SHA-256: `95b552ebd221f478bc901371cb4db38c805dec8ca45846d06962e13f09b9d611`
+
+The artifact ZIP contains the Mod JAR and Sources JAR; `ZipFile.testzip()` passed. All four modified Java sources in Sources JAR were independently hashed as Git blobs and exactly matched this source commit:
+- `TentacleEntity.java`: `1fe900c4c7b61f14dd6721ed1725cf3995101979`
+- `TentacleSimulation.java`: `b0eea9763820a9eded8a9e35385f949a76a5598b`
+- `TentacleBrain.java`: `fe8a52d976c6f955ea14b0bc8c2391e53c855683`
+- `TentaclePathfinder.java`: `8fe6a4598b174c918c21e9b91322587263755ccd`
+
+Bytecode inspection confirms `rebaseRootRotation`, the six-argument simulation tick, `shouldRestoreIdlePose`, and the four-argument full-height `assessEntityOpenSpace` overload are present in the compiled JAR. This establishes CI compile/package and artifact/source parity; it does not establish in-game collision or performance acceptance.
