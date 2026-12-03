@@ -1682,6 +1682,10 @@ public final class TentacleBrain {
         for (int sensorIndex = 0; sensorIndex < sensorPoints.length; sensorIndex++) {
             final Vec3 sensorPoint = sensorPoints[sensorIndex];
             for (final Vec3 anchor : aimPoints[sensorIndex]) {
+                if (nearest != null
+                        && sensorPoint.distanceToSqr(anchor) >= nearest.distance() * nearest.distance()) {
+                    continue;
+                }
                 if (!hasClearPath(tentacle, sensorPoint, anchor, subLevelQuery)) {
                     continue;
                 }

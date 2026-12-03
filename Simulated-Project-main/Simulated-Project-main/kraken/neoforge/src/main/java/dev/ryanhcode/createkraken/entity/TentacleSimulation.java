@@ -180,12 +180,12 @@ public final class TentacleSimulation {
                 this.solveDistanceConstraints(deltaTime, distanceLambdas);
                 this.solveBendConstraints(deltaTime, bendLambdas, wrapProgress);
 
-                if (iteration == 1 || iteration == 3 || iteration == SOLVER_ITERATIONS - 1) {
+                if (iteration == 1 || iteration == 3) {
                     SegmentCollisionRig.instance().resolveBlockContacts(entity, this, this.blockCollisionShapeCache);
                 }
 
                 if (iteration == SOLVER_ITERATIONS - 1) {
-                    SegmentCollisionRig.instance().resolveEntityContacts(entity, this);
+                    SegmentCollisionRig.instance().resolveFinalContacts(entity, this, this.blockCollisionShapeCache);
                 }
 
                 this.pinBase();

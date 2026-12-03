@@ -164,9 +164,18 @@ public final class SegmentCollisionRig {
             final TentacleSimulation simulation,
             final Map<BlockPos, List<AABB>> blockShapeCache
     ) {
+        this.resolveBlockContacts(entity, simulation, blockShapeCache, this.transform(entity, 1.0F));
+    }
+
+    private boolean resolveBlockContacts(
+            final TentacleEntity entity,
+            final TentacleSimulation simulation,
+            final Map<BlockPos, List<AABB>> blockShapeCache,
+            final List<WorldHitbox> hitboxes
+    ) {
         final Map<Integer, ContactCandidate> deepestContacts = new HashMap<>();
 
-        for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
+        for (final WorldHitbox hitbox : hitboxes) {
             final AABB bounds = hitbox.bounds();
             final int minX = Mth.floor(bounds.minX);
             final int minY = Mth.floor(bounds.minY);
@@ -238,10 +247,30 @@ public final class SegmentCollisionRig {
                     entity.getSimulationRotation()
             );
         }
+        return !deepestContacts.isEmpty();
+    }
+
+    public void resolveFinalContacts(
+            final TentacleEntity entity,
+            final TentacleSimulation simulation,
+            final Map<BlockPos, List<AABB>> blockShapeCache
+    ) {
+        List<WorldHitbox> hitboxes = this.transform(entity, 1.0F);
+        if (this.resolveBlockContacts(entity, simulation, blockShapeCache, hitboxes)) {
+            hitboxes = this.transform(entity, 1.0F);
+        }
+        this.resolveEntityContacts(entity, simulation, hitboxes);
     }
 
     public void resolveEntityContacts(final TentacleEntity entity, final TentacleSimulation simulation) {
-        final List<WorldHitbox> hitboxes = this.transform(entity, 1.0F);
+        this.resolveEntityContacts(entity, simulation, this.transform(entity, 1.0F));
+    }
+
+    private void resolveEntityContacts(
+            final TentacleEntity entity,
+            final TentacleSimulation simulation,
+            final List<WorldHitbox> hitboxes
+    ) {
         if (hitboxes.isEmpty()) {
             return;
         }
