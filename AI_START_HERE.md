@@ -1604,3 +1604,20 @@ Mandatory design rules and the acceptance matrix: `docs/create-kraken/PATHFINDIN
 **Build #202 CI/artifact verification:** SUCCESS on source commit `9a3d2f2f0520d76effa77d8637820f4c0678a79a`; GitHub Actions run [47122553791](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47122553791), artifact ID `15730738528`. Artifact ZIP SHA-256: `f3ec303d48fb10d08d7c7212364c6e35eebea65469e7645c686121cbe3839a78`; Mod JAR SHA-256: `6c361be8503125b1d9c36331d7e6ba2930cc2223ebd4f84a19f3c5f71d91131c`; Sources JAR SHA-256: `e1c0b2ce08d3813d61e953d0ff5c7f67ddc3cd096cb809a2f5ee49575463685a`. The ZIP digest matches GitHub's artifact digest and ZIP integrity passed. All three changed sources in the Sources JAR match the exact Git blob SHAs in the source commit: `TentacleBrain.java` `25c8ce42e4170152add377870d5069113da0a033`, `TentaclePathfinder.java` `7783084d353533ff775f5a0dd8be9807941d9e8d`, `SegmentCollisionRig.java` `91e621d3b9bc4860ad52ffd144f96f8ffe358dc3`. `javap` confirms the asynchronous request APIs, `PathRequest`/`EntityPathRequest` classes and brain request fields are present in the compiled Mod JAR.
 
 **Runtime verification boundary:** CI compile/package and source-to-artifact parity are verified. Minecraft runtime performance and collision/behavior acceptance remain pending until the owner repeats the same two-arm pursuit test, blocked-route/through-hole cases, moving Sable hull case, retreat and capture/extraction sequence, then checks fresh `latest.log` / `debug.log` and server tick timing. Do not claim TPS improvement until those logs demonstrate it.
+
+
+## 88. Build #203 — restore pre-Build185 tentacle movement speed
+
+Build #203 restores the articulated-node movement caps that were present before the Build #185 slowdown. The owner confirmed that Build #202's pathfinding now works in Minecraft, then reported that the arms themselves had become much too slow.
+
+- TentacleSimulation.integrate() again uses per-substep movement caps: high steering 0.18, medium steering 0.11, passive 0.075 of that node's rest-link length.
+- The per-substep clamp no longer divides the restored factor by SUBSTEPS. Build #185's 0.10 / 0.07 / 0.04 per-game-tick budget and division by four were the regression that made movement far slower than the previous builds.
+- SUBSTEPS = 4, SOLVER_ITERATIONS = 10, target steering/muscle values, damping, collision response and all hitbox geometry remain unchanged.
+- rebaseRootRotation() from Build #185 remains in place. Do not revert the root-frame continuity fix together with the speed caps.
+- Build202's cancellable asynchronous pathfinding and its collision/search budgets are untouched. Movement speed is a separate tuning axis; do not lower it as a side effect of pathfinding or TPS work.
+
+Source commit: b69b9a200c259367c88014cc03c247e64cbf9a0b. GitHub Actions Build #203: SUCCESS, run https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47127821073, artifact ID 15731999196.
+
+Artifact ZIP SHA-256: 423f7a09949b716eaacd0ad8a4bd462fabf38bf638fb6119753de0e8be41ebca. Mod JAR SHA-256: 26dc0f7008fa57cd619c8b70bfc5bf9eb515ed412a5e492e74a82596e440bc6b. Sources JAR SHA-256: 38f952b9c8027ba748aec9f72fc791c4715109ed5ef2ef88540c7d254e4dc618.
+
+**Runtime gate:** CI and artifact/source parity are verified. The owner still needs to test the restored pacing in Minecraft, especially pursuit acceleration, idle motion, turning near walls, narrow passages and contact stability. Do not claim the speed feel is runtime-approved until that test is reported.

@@ -984,3 +984,14 @@ The direct-route preflight and full A* request share the same collision semantic
 Diagnostics distinguish request wall-clock latency (`requestElapsedMicros`, including snapshot slices and queue time) from actual worker CPU time (`workerMicros`). Snapshot cells/ticks, expansions and edge checks are recorded separately. Request latency alone is not an MSPT measurement.
 
 Mandatory rules, exact numeric budgets and the future in-game acceptance matrix: `PATHFINDING_BUDGET_AND_SERVER_TICK_CONTRACT.md`. Implementation evidence and verification boundary: `TEST_REPORT_064_ASYNC_BOUNDED_CHASE_PATHFINDING.md`.
+
+
+## Build #203 — restored pre-Build185 movement-speed profile
+
+The current movement caps in TentacleSimulation.integrate() are intentionally **per physics substep**, not per game tick:
+
+- high steering (steeringStrength >= 0.5): 0.18 of the current node's rest-link length per substep;
+- medium steering (steeringStrength >= 0.1): 0.11;
+- passive/low steering: 0.075.
+
+Do not divide these factors by the four solver substeps. Build #185 made that change while reinterpreting the limits as per-game-tick budgets, which produced a major movement-speed regression. Build #203 restores the pre-Build185 caps while retaining four substeps, ten solver iterations and the rebaseRootRotation() root-frame continuity fix. This is a movement tuning contract, independent of the Build #202 asynchronous pathfinding budget. Any further motion-system redesign must be based on the owner's forthcoming description of the intended fundamental movement mechanics, not folded into pathfinding optimization.
