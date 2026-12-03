@@ -1078,7 +1078,7 @@ public final class TentaclePathfinder {
                     * (maxY - minY + 1)
                     * (maxZ - minZ + 1);
             if (blockVolume <= 0L || blockVolume > MAX_SEARCH_BLOCKS) {
-                this.positions = List.<BlockPos.MutableBlockPos>of().iterator();
+                this.positions = List.<BlockPos>of().iterator();
                 this.subLevelBuilder = null;
                 this.failed = true;
                 this.complete = true;
