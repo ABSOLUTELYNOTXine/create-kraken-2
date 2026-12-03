@@ -52,3 +52,21 @@ The pathfinder still plans the terminal tip's swept cross-section through collis
 Source-level checks confirm that the pathfinder uses block-center-aligned nodes, world-space heuristic distance, direction-specific edge and smoothing clearance, and directed edge-cache keys. The existing worker, queue, snapshot and expansion budgets are unchanged.
 
 GitHub Actions compile/package result and artifact verification will be appended after the workflow run completes. This report does not claim Minecraft runtime acceptance. The owner must test straight, offset, cornered and rotated apertures, too-small-hole rejection, moving Sable SubLevels, peer-arm obstacles, and fresh tick/pathfinding timings with the same number of tentacles.
+ 
+
+## 5. Build #208 compile/package and artifact verification
+
+Source commit: `aaf79cbe10d7def172199a5011a2945cd424c6fb`  
+GitHub Actions Build #208: **SUCCESS**, run [47155498056](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47155498056).  
+Runner: `windows-2022`, Temurin Java 21.  
+Artifact ID: `15749324290`.
+
+Artifact checks:
+- ZIP size: 287,639 bytes; SHA-256: `38e33e1824c07f465ce20c191233a5126582bb100f038dec4637624a15df5d85`; matches the artifact digest reported by GitHub; ZIP integrity passed.
+- Mod JAR: `create_kraken-neoforge-1.21.1-1.3.3.jar`, 213,243 bytes; SHA-256: `685a0ad05db517975996654730b89ebfd0d8f7bf8318cd86b5e6d95ef1f261a8`; JAR integrity passed.
+- Sources JAR: `create_kraken-neoforge-1.21.1-1.3.3-sources.jar`, 91,860 bytes; SHA-256: `b59070b49d94cd39ba7380ace5ea0be0ca1f2804fbfd1019f452797b80ba1bf8`; JAR integrity passed.
+- `TentaclePathfinder.java` in the Sources JAR, after normalizing Windows CRLF to LF, has Git blob SHA-1 `0ca9fcaee0a24099fee8e4839104366fc2ef8d92`, exactly matching the source blob in commit `aaf79cbe10d7def172199a5011a2945cd424c6fb`.
+
+Bytecode inspection confirms the compiled `SweepProfile`, per-segment `clearance` and `maximumClearance`, `nearestGrid`, `ceilGrid`, and the updated `computePathInQuery` signature. The compiled constants remain: grid step 0.5, 26 neighbors, 8-block search margin, 4,096 expansions, 96,000 world cells, 16,384 world shapes, 512 peer BODY OBBs, 4,096-cell/1.5 ms inline cap, and 1,024-position/0.75 ms async slice.
+
+**Verification boundary:** this confirms CI build/package and artifact-to-source parity only. It does not confirm passage selection, chain feeding, runtime collision correctness, or post-change TPS/MSPT in Minecraft. Owner runtime acceptance remains pending.

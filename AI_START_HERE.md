@@ -1671,3 +1671,10 @@ Minecraft runtime behavior and post-change TPS/MSPT remain unaccepted until the 
 The owner rejected the Build #207 wall-re-approach behavior in Minecraft and directed that the existing physical system be preserved while improving path calculation. The next source pass modifies only `TentaclePathfinder`: align the 0.5-block A* lattice to block centers, calculate the terminal model cross-section per candidate edge direction and per smoothed segment, and use directed edge-cache keys. It does not change the physical chain, solver, hitboxes, retreat/re-approach logic, capture hand-off or closure gate.
 
 The A* grid step, 26 neighbors, 8-block margin, 4,096 expansion cap, asynchronous worker, queue limit and server-thread snapshot budgets remain unchanged. See `docs/create-kraken/TEST_REPORT_068_DIRECTIONAL_SWEEP_AND_BLOCK_CENTER_GRID.md`. Runtime acceptance requires the owner to test the artifact in Minecraft.
+
+
+### Build #208 verified artifact
+
+Source commit: `aaf79cbe10d7def172199a5011a2945cd424c6fb`. GitHub Actions run [47155498056](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47155498056) completed **SUCCESS** on `windows-2022` / Java 21. Artifact ID: `15749324290`. ZIP SHA-256: `38e33e1824c07f465ce20c191233a5126582bb100f038dec4637624a15df5d85`. ZIP/JAR integrity passed; `TentaclePathfinder.java` in the Sources JAR matches the exact Git blob after line-ending normalization. Details are recorded in `TEST_REPORT_068_DIRECTIONAL_SWEEP_AND_BLOCK_CENTER_GRID.md`.
+
+Compilation and artifact verification do not establish Minecraft runtime acceptance. Narrow/offset/rotated passage behavior and fresh tick timings remain for the owner to test.

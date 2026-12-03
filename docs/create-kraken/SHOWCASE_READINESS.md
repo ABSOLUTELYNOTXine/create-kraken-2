@@ -187,3 +187,10 @@ This is compile/package and artifact verification only. **Runtime acceptance rem
 After the owner rejected the Build #207 wall maneuver in runtime, the next pass keeps the existing physical system and changes only `TentaclePathfinder`: block-center-aligned 0.5-block nodes, per-edge oriented terminal cross-section clearance, directional smoothing checks, and direction-aware edge caching. The XPBD simulation, capture, retreat/re-approach state machine, model hitboxes and all worker/snapshot limits remain unchanged.
 
 **Runtime acceptance pending.** Verify a straight one-block aperture, offset and cornered openings, narrow openings that should remain blocked, and moving/rotating Sable hull openings. Compare path result/rejection categories and fresh timing logs against the same scene. A successful CI build is not proof that the route works in Minecraft.
+
+
+## Build #208 — path calculation compiled; runtime gate open
+
+Source commit `aaf79cbe10d7def172199a5011a2945cd424c6fb`, GitHub Actions run [47155498056](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47155498056) — **SUCCESS**. The downloaded artifact ZIP and both JARs passed integrity checks, and the `TentaclePathfinder.java` source in the Sources JAR exactly matches the Git source after CRLF normalization. Artifact ID: `15749324290`.
+
+The source change is limited to route-grid anchoring and direction-specific tip sweep calculations. **Runtime acceptance remains pending.** The owner must verify narrow, offset, cornered and rotated apertures, too-small-hole rejection, chain passage behavior and fresh timing logs. Do not treat Build #208 CI success as proof of in-game correctness.
