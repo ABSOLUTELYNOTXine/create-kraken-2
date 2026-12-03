@@ -94,11 +94,24 @@ public final class TentacleEntity extends Entity {
             this.simulation.rebaseRootRotation(this.prevRot, this.currentRot);
             final long rotationMicros = (System.nanoTime() - rotationStartedNanos) / 1_000L;
 
-            final long simulationStartedNanos = System.nanoTime();
-            this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(this),
-                    this.brain.captureBounds(this), this.brain.wrapProgress(this.level().getGameTime()),
-                    this.brain.shouldRestoreIdlePose());
-            final long simulationMicros = (System.nanoTime() - simulationStartedNanos) / 1_000L;
+            final long brainStartedNanos = System.nanoTime();
+            final Vec3 desiredTipPosition = this.brain.desiredTipPosition(this);
+            final double steeringStrength = this.brain.steeringStrength(this);
+            final AABB captureBounds = this.brain.captureBounds(this);
+            final double wrapProgress = this.brain.wrapProgress(this.level().getGameTime());
+            final boolean restoreIdlePose = this.brain.shouldRestoreIdlePose();
+            final long brainMicros = (System.nanoTime() - brainStartedNanos) / 1_000L;
+
+            final long solverStartedNanos = System.nanoTime();
+            this.simulation.tick(
+                    this,
+                    desiredTipPosition,
+                    steeringStrength,
+                    captureBounds,
+                    wrapProgress,
+                    restoreIdlePose
+            );
+            final long solverMicros = (System.nanoTime() - solverStartedNanos) / 1_000L;
 
             final long syncStartedNanos = System.nanoTime();
             final CompoundTag synchronizedState = this.simulation.writeSyncState();
@@ -111,15 +124,16 @@ public final class TentacleEntity extends Entity {
             this.collisionSnapshot = SegmentCollisionRig.instance().snapshotHitboxes(this);
             final long snapshotMicros = (System.nanoTime() - snapshotStartedNanos) / 1_000L;
 
-            if (this.tickCount % 20 == 0) {
+            if (this.tickCount % 20 == 0 || brainMicros >= 5_000L || solverMicros >= 5_000L) {
                 final long totalMicros = (System.nanoTime() - tickStartedNanos) / 1_000L;
                 CreateKraken.LOGGER.info(
-                        "[Create Kraken entity tick timing] tentacle={} tick={} totalMicros={} rotationMicros={} simulationMicros={} syncMicros={} snapshotMicros={} cachedBlockShapes={}",
+                        "[Create Kraken entity tick timing] tentacle={} tick={} totalMicros={} rotationMicros={} brainMicros={} solverMicros={} syncMicros={} snapshotMicros={} cachedBlockShapes={}",
                         this.getUUID(),
                         this.tickCount,
                         totalMicros,
                         rotationMicros,
-                        simulationMicros,
+                        brainMicros,
+                        solverMicros,
                         syncMicros,
                         snapshotMicros,
                         this.simulation.cachedBlockCollisionShapeCount()

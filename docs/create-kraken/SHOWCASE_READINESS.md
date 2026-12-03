@@ -148,3 +148,8 @@ Source commit: `6984068884b3d815385d327f4a7262c2db4327cb`. GitHub Actions Build 
 The build now performs one whole-chain Sable broadphase lookup per tentacle per 0.025-second callback, then preserves all per-hitbox narrow-phase collision tests and impulses. It gates the KrakenMind coordinator to its two-game-tick think interval and caches static world-block collision AABBs across the 12 solver contact passes for one entity tick. The client accepts only new `SyncSequence` snapshots and interpolates the chain/root over the observed receive interval instead of restarting interpolation on repeated stale state.
 
 **Runtime acceptance remains pending.** Test no sustained `Can't keep up`, stable tick timing, smooth visual motion, unchanged world-block and moving/rotating Sable contacts, and capture/navigation with the intended arm count. Build #186 is not showcase-approved until these tests pass in Minecraft.
+
+
+## Build #196 — chase pathfinding budget
+
+Build #196 targets the dominant remaining chase-triggered stalls seen in the fresh latest.log. The previous Sable broadphase is already cheap in that log. The source now checks a narrow direct route before constructing the full padded A* obstacle snapshot, preserves full collision checks on blocked routes, debounces target-motion replans to six entity ticks, and separates AI/pathfinding time from XPBD solver time. A slow-search diagnostic is included. CI and artifact verification are separate from the owner runtime gate; do not mark showcase-ready until player pursuit, wall/ship collision, capture, and flank coordination remain correct without tick stalls.

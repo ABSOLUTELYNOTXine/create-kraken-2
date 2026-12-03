@@ -52,6 +52,7 @@ public final class TentacleBrain {
     private static final int SENSE_INTERVAL_TICKS = 1;
     private static final int MAX_TARGET_MEMORY_TICKS = 100;
     private static final int BLOCKED_RETRY_TICKS = 6;
+    private static final int TARGET_REPLAN_INTERVAL_TICKS = 6;
     private static final int STALL_CHECK_TICKS = 16;
     private static final double TARGET_REPLAN_DISTANCE_SCALE = 0.35;
     private static final double MAX_ESTIMATED_TARGET_SPEED = 0.85;
@@ -96,6 +97,7 @@ public final class TentacleBrain {
     private double lastProgressDistance = Double.POSITIVE_INFINITY;
     private long lastProgressTick = Long.MIN_VALUE;
     private int nextBlockedRetryTick;
+    private int nextTargetReplanTick;
     private boolean navigationBlocked;
     private Vec3 filteredNavigationGoal;
     private long capturePhaseStartTick;
@@ -1470,7 +1472,7 @@ public final class TentacleBrain {
 
         final boolean targetMoved = this.lastPlannedTargetPosition != null
                 && this.lastPlannedTargetPosition.distanceToSqr(targetPosition) > replanDistance * replanDistance;
-        if (targetMoved) {
+        if (targetMoved && tick >= this.nextTargetReplanTick) {
             KrakenMind.releasePassage(tentacle);
             this.navigationPath = List.of();
             this.navigationPathIndex = 0;
@@ -1555,6 +1557,7 @@ public final class TentacleBrain {
         }
 
         KrakenMind.releasePassage(tentacle);
+        this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
         final List<Vec3> path = TentaclePathfinder.findPath(tentacle, tipPosition, targetPosition);
         this.lastPlannedTargetPosition = targetPosition;
         if (path == null || path.isEmpty()) {
@@ -1751,6 +1754,7 @@ public final class TentacleBrain {
         this.lastProgressDistance = Double.POSITIVE_INFINITY;
         this.lastProgressTick = Long.MIN_VALUE;
         this.nextBlockedRetryTick = 0;
+        this.nextTargetReplanTick = 0;
         this.navigationBlocked = false;
     }
 

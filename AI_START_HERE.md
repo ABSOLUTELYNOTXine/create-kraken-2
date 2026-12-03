@@ -1538,3 +1538,12 @@ The artifact ZIP contains the Mod JAR and Sources JAR; ZIP integrity test passed
 
 Bytecode inspection confirms the sequence-aware `readSyncState(CompoundTag, int, int, float)`, `updateRenderClientTick`, render interpolation timeline, per-tick block-shape cache, timing probes, one-broadphase Sable contact resolver and the existing exact collision resolver methods are present in the compiled JAR. This establishes CI compile/package and artifact/source parity, not Minecraft runtime performance or collision acceptance.
 
+
+
+## Build #196 — chase pathfinding budget
+
+The new repository `main/latest.log` shows the Build #186 Sable broadphase is cheap (roughly 0.18–0.39 ms per Overworld physics callback), while the combined AI-plus-solver timer still spikes as high as 319.6 ms during two-arm player pursuit. Source inspection found that `TentacleBrain.navigate()` discarded a route after small target-anchor movement and immediately performed a full synchronous A* request. The full pathfinder built an eight-block-padded 3-D collision snapshot before testing whether a narrow direct segment was clear.
+
+Build #196 moves the direct-segment check before the full A* snapshot, using the same clearance and world/peer-arm/Sable collision sources. A clear direct route returns immediately; blocked paths still use the original full snapshot and A*. Target-movement replans are debounced to six entity ticks while active routes continue current collision validation every two ticks. Entity timing now separates `brainMicros` from `solverMicros`, and slow path searches are logged.
+
+Detailed source findings and runtime gate: `docs/create-kraken/TEST_REPORT_061_BUILD196_CHASE_PATHFINDING_BUDGET.md`. Runtime acceptance remains pending.

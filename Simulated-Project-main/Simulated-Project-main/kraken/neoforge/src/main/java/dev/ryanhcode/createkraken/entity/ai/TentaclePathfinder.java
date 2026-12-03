@@ -1,5 +1,6 @@
 package dev.ryanhcode.createkraken.entity.ai;
 
+import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.TentacleEntity;
 import dev.ryanhcode.createkraken.entity.TentaclePhysicsHandler;
 import dev.ryanhcode.createkraken.entity.TentacleSimulation;
@@ -44,8 +45,26 @@ public final class TentaclePathfinder {
             final Vec3 start,
             final Vec3 goal
     ) {
+        final long startedNanos = System.nanoTime();
         final double clearance = terminalClearanceRadius(tentacle);
-        return findPath(tentacle, start, goal, new Vec3(clearance, clearance, clearance));
+        final List<Vec3> result = findPath(
+                tentacle,
+                start,
+                goal,
+                new Vec3(clearance, clearance, clearance)
+        );
+        final long elapsedMicros = (System.nanoTime() - startedNanos) / 1_000L;
+        if (elapsedMicros >= 5_000L) {
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken pathfinding] tentacle={} elapsedMicros={} distance={} waypoints={} result={}",
+                    tentacle.getUUID(),
+                    elapsedMicros,
+                    start.distanceTo(goal),
+                    result == null ? 0 : result.size(),
+                    result == null ? "NO_PATH" : "PATH"
+            );
+        }
+        return result;
     }
 
     public static List<Vec3> findEntityPath(
@@ -333,6 +352,22 @@ public final class TentaclePathfinder {
             final double maximumReach,
             final boolean orientTipAlongPath
     ) {
+        if (tentacle.position().distanceToSqr(goal) > maximumReach * maximumReach) {
+            return null;
+        }
+
+        final Vec3 directClearance = orientTipAlongPath
+                ? tipSweepClearance(tentacle, start, goal)
+                : clearance;
+        final PathQuery directQuery = PathQuery.create(
+                tentacle,
+                localSegmentBounds(start, goal, directClearance),
+                directClearance
+        );
+        if (directQuery != null && directQuery.isClear(start, goal, directClearance)) {
+            return List.of(goal);
+        }
+
         final PathQuery query = PathQuery.create(
                 tentacle, searchBounds(start, goal, clearance), clearance
         );
