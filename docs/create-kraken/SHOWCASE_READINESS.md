@@ -153,3 +153,12 @@ The build now performs one whole-chain Sable broadphase lookup per tentacle per 
 ## Build #196 — chase pathfinding budget
 
 Build #196 targets the dominant remaining chase-triggered stalls seen in the fresh latest.log. The previous Sable broadphase is already cheap in that log. The source now checks a narrow direct route before constructing the full padded A* obstacle snapshot, preserves full collision checks on blocked routes, debounces target-motion replans to six entity ticks, and separates AI/pathfinding time from XPBD solver time. A slow-search diagnostic is included. CI and artifact verification are separate from the owner runtime gate; do not mark showcase-ready until player pursuit, wall/ship collision, capture, and flank coordination remain correct without tick stalls.
+
+
+## Build #196 verified artifact — runtime pending
+
+Source commit: `9ab5d5b36b012d21d018c9431317a7ea491f1f19`. GitHub Actions Build #196: **SUCCESS**, run [47102701523](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47102701523), artifact ID `15715894480`. ZIP integrity passed, and all three modified Java files in the Sources JAR match their Git blob SHAs. Exact hashes and checks are in [TEST_REPORT_061](TEST_REPORT_061_BUILD196_CHASE_PATHFINDING_BUDGET.md).
+
+Build #196 tests a narrow direct route before constructing the full A* search snapshot, debounces target-motion replans, and separates AI/pathfinding time from XPBD solver time. The full blocked-route A* and live collision validation remain enabled.
+
+**Runtime acceptance remains pending.** Repeat player chase with two arms and verify that pathfinding no longer creates long stalls, routes still avoid walls and ship geometry, and capture/flank/passage behavior is unchanged. Build #196 is not approved for final recording until that test passes.

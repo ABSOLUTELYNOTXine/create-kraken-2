@@ -66,3 +66,24 @@ After Build #196 CI/artifact verification, repeat the same two-arm player pursui
 - capture contact, flank behavior and passage yielding remain unchanged.
 
 CI compile/package is not runtime acceptance. Do not mark the showcase ready until the owner test confirms the chase remains smooth.
+
+
+## Build #196 CI and artifact verification
+
+Final code commit: `9ab5d5b36b012d21d018c9431317a7ea491f1f19`. GitHub Actions Build #196: **SUCCESS**, run [47102701523](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47102701523), artifact ID `15715894480`.
+
+Downloaded artifact:
+- ZIP SHA-256: `16fc8890a467d8d890c1327da456024799eeae6ddacce2b0091c4774e2ac1dc9` (matches the GitHub artifact digest)
+- Mod JAR SHA-256: `7008080dabe87a7e08c041c0713f23efbf28287ba97de4cd5ba34805136def0b`
+- Sources JAR SHA-256: `702e11cdd01ad9a899e0d7cd81b2d046264ba49484db51a2acf76b589e3c91d8`
+
+The ZIP contains the Mod JAR and Sources JAR; `ZipFile.testzip()` passed. The three modified Java sources in the Sources JAR were independently hashed as Git blobs and exactly match the final code commit:
+- `TentacleEntity.java`: `488533f1b5d354753d388d356bd00b907d5d1757`
+- `TentacleBrain.java`: `ccd1e6076df8124c26d7e9510386f2bced38cd38`
+- `TentaclePathfinder.java`: `8602edb1c59358f34af9ecedb7133082d594a1cb`
+
+Bytecode inspection confirms the new `nextTargetReplanTick` state, direct-corridor helper `localSegmentBounds`, pathfinder timing diagnostic, and updated entity tick methods are compiled into the JAR. This verifies CI compile/package and source-to-artifact parity, not in-game chase performance or collision acceptance.
+
+## Owner runtime test status
+
+The owner must still repeat the same two-arm chase scenario. The key diagnostic change is that each entity timing entry now separates `brainMicros` from `solverMicros`; any path search over 5 ms also emits `[Create Kraken pathfinding]`. Use those fields to verify that the multi-hundred-millisecond stalls have been eliminated rather than assuming CI proves runtime performance. Build #196 is not showcase-approved until the live test passes.

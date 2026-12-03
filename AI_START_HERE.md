@@ -1547,3 +1547,22 @@ The new repository `main/latest.log` shows the Build #186 Sable broadphase is ch
 Build #196 moves the direct-segment check before the full A* snapshot, using the same clearance and world/peer-arm/Sable collision sources. A clear direct route returns immediately; blocked paths still use the original full snapshot and A*. Target-movement replans are debounced to six entity ticks while active routes continue current collision validation every two ticks. Entity timing now separates `brainMicros` from `solverMicros`, and slow path searches are logged.
 
 Detailed source findings and runtime gate: `docs/create-kraken/TEST_REPORT_061_BUILD196_CHASE_PATHFINDING_BUDGET.md`. Runtime acceptance remains pending.
+
+## Build #196 final CI and artifact verification
+
+## Build #196 CI and artifact verification
+
+Final code commit: `9ab5d5b36b012d21d018c9431317a7ea491f1f19`. GitHub Actions Build #196: **SUCCESS**, run [47102701523](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47102701523), artifact ID `15715894480`.
+
+Downloaded artifact:
+- ZIP SHA-256: `16fc8890a467d8d890c1327da456024799eeae6ddacce2b0091c4774e2ac1dc9` (matches the GitHub artifact digest)
+- Mod JAR SHA-256: `7008080dabe87a7e08c041c0713f23efbf28287ba97de4cd5ba34805136def0b`
+- Sources JAR SHA-256: `702e11cdd01ad9a899e0d7cd81b2d046264ba49484db51a2acf76b589e3c91d8`
+
+The ZIP contains the Mod JAR and Sources JAR; `ZipFile.testzip()` passed. The three modified Java sources in the Sources JAR were independently hashed as Git blobs and exactly match the final code commit:
+- `TentacleEntity.java`: `488533f1b5d354753d388d356bd00b907d5d1757`
+- `TentacleBrain.java`: `ccd1e6076df8124c26d7e9510386f2bced38cd38`
+- `TentaclePathfinder.java`: `8602edb1c59358f34af9ecedb7133082d594a1cb`
+
+Bytecode inspection confirms the new `nextTargetReplanTick` state, direct-corridor helper `localSegmentBounds`, pathfinder timing diagnostic, and updated entity tick methods are compiled into the JAR. This verifies CI compile/package and source-to-artifact parity, not in-game chase performance or collision acceptance.
+
