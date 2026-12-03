@@ -1462,3 +1462,16 @@ Detailed changes and known limitations: `docs/create-kraken/TEST_REPORT_058_BUIL
 
 
 **Build #183 CI/artifact verification:** GitHub Actions run [46928728258](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/46928728258), run #191, **SUCCESS**, source commit `183bd593c474dfe67e4458c8dd6964e66c7e8d20`, artifact ID `15631824039`. ZIP SHA-256 `5941206275ee44dd4f5573e577c047b09e7a1f59f983094d856238374655d637`; mod JAR SHA-256 `6793fa6cf5639257f6957ef91eab1d96881bff43f684762b28943dca3a88048c`; Sources JAR SHA-256 `9baec9fa40428cf8492350173d04b3298b93a3b271193907d89f3a966b70c282`. ZIP integrity passed. Seven critical Java source files in the Sources JAR were independently hashed as Git blobs and exactly matched the source commit. Bytecode inspection confirmed the lift, live extraction/lift/throw corridor guards, passage reservation and cached maximum segment clearance methods.
+
+
+## 82. Build #184 — physical idle recovery and collision snapshot budget
+
+Build #184 is based on Build #183 and changes only Create: Kraken code plus its report:
+
+- `TentacleBrain.shouldRestoreIdlePose()` is true only when the task state is SEARCHING and no target is assigned.
+- `TentacleSimulation` ramps a physical rest-pose recovery over 36 game ticks. Rest-muscle strength, velocity damping and gravity compensation blend in gradually. If another task begins, recovery strength fades instead of fighting it.
+- `TentacleEntity.tick()` uses `SegmentCollisionRig.snapshotHitboxes()` for its per-tick peer-arm snapshot. The snapshot still contains the current model-derived 42 OBBs required by `TentaclePathfinder`, but does not repeat full block/entity contact enumeration. Existing XPBD block/entity contacts, Sable SubLevel collision and player collision injection remain enabled. The full `scan()` implementation is retained.
+
+Source commit: `bd67d0cf446cd622f95bbd0dd80eaefb3cda97af`. GitHub Actions Build #192: **SUCCESS**, run [47090487114](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47090487114), artifact ID `15710975682`. The ZIP and both JARs were downloaded and inspected; the four changed Java sources in the Sources JAR exactly match the Git blob SHAs for this commit. Artifact hashes and bytecode checks are in `docs/create-kraken/BUILD_184_IDLE_RESTORE_AND_COLLISION_BUDGET.md`.
+
+CI and artifact verification do not establish Minecraft runtime acceptance. The owner must still test the gradual chain recovery, re-acquisition during recovery, peer-arm yielding, world-block and moving/rotated Sable SubLevel contacts, and tick cost with 2, 4, and the intended final arm count. Build #184 is not yet showcase-approved.
