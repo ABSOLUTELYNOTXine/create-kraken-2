@@ -84,3 +84,12 @@ Compare `brainMicros`, `solverMicros`, `requestElapsedMicros`, `workerMicros`, s
 - Build #202: moved route planning to cancellable requests, sliced live-world snapshot creation across ticks, moved pure A* to a bounded worker, preserved the 3D search envelope, froze Sable poses per snapshot and corrected the local route-check snapshot bounds. CI/artifact verification passed; runtime acceptance remains pending. See `TEST_REPORT_064_ASYNC_BOUNDED_CHASE_PATHFINDING.md`.
 
 This contract is authoritative over older informal notes that recommend synchronous route searches or older numeric search limits. Update this document whenever the implementation's budgets or threading model change.
+
+
+## Route-grid anchoring and directional terminal sweep
+
+The 0.5-block A* spacing is retained, but its lattice is anchored to world coordinates at exact multiples of 0.5 block. This places block centers (n + 0.5) directly on the search lattice instead of offsetting every node by 0.25 block. Start positions snap to the nearest lattice node; search bounds use ceil/floor so only lattice points inside the configured world-space bounds are considered. The search cost and heuristic are both measured in world-space distances.
+
+The terminal cross-section is no longer evaluated with one clearance vector derived from the straight line between the initial tip position and final target. A server-thread snapshot of the model-derived terminal orientation and cross-section is transferred as immutable values to the path worker. Each candidate A* edge and each smoothed segment projects that cross-section along its own travel direction. The broadphase snapshot still uses the circumscribed maximum radius, so tighter narrow-phase checks cannot omit a possible obstacle. Directed edge keys prevent a forward clearance result from being reused for the reverse direction.
+
+These changes do not alter the XPBD chain, physical hitboxes, root/segment movement, retreat or wall re-approach states, capture sequence, solver iterations, reach, 3D neighbor count, expansion limit, or any snapshot/executor budget. The grid step remains 0.5 block, search margin remains 8 blocks, and A* remains capped at 4,096 expansions.

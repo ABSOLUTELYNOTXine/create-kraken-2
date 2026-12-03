@@ -1664,3 +1664,10 @@ The final code source is `3b143319d050d942ae8d48e82d0c840e2d989858`. GitHub Acti
 Artifact ID: `15748120974`. See `docs/create-kraken/TEST_REPORT_067_WALL_REAPPROACH_TIP_FIRST_PASSAGE_AND_THREE_LINK_CAPTURE.md` for hashes and verification details.
 
 Minecraft runtime behavior and post-change TPS/MSPT remain unaccepted until the owner tests the artifact and supplies fresh logs.
+
+
+## 92. Build #208 — pathfinding precision only
+
+The owner rejected the Build #207 wall-re-approach behavior in Minecraft and directed that the existing physical system be preserved while improving path calculation. The next source pass modifies only `TentaclePathfinder`: align the 0.5-block A* lattice to block centers, calculate the terminal model cross-section per candidate edge direction and per smoothed segment, and use directed edge-cache keys. It does not change the physical chain, solver, hitboxes, retreat/re-approach logic, capture hand-off or closure gate.
+
+The A* grid step, 26 neighbors, 8-block margin, 4,096 expansion cap, asynchronous worker, queue limit and server-thread snapshot budgets remain unchanged. See `docs/create-kraken/TEST_REPORT_068_DIRECTIONAL_SWEEP_AND_BLOCK_CENTER_GRID.md`. Runtime acceptance requires the owner to test the artifact in Minecraft.
