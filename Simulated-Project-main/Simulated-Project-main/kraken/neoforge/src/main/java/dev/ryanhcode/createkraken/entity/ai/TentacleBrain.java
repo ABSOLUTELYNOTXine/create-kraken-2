@@ -1638,10 +1638,51 @@ public final class TentacleBrain {
             final AABB targetBounds,
             final Vec3[] sensorPoints
     ) {
+        final Vec3[][] aimPoints = new Vec3[sensorPoints.length][];
+        double minX = Double.POSITIVE_INFINITY;
+        double minY = Double.POSITIVE_INFINITY;
+        double minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        double maxZ = Double.NEGATIVE_INFINITY;
+
+        for (int sensorIndex = 0; sensorIndex < sensorPoints.length; sensorIndex++) {
+            final Vec3 sensorPoint = sensorPoints[sensorIndex];
+            aimPoints[sensorIndex] = targetAimPoints(targetBounds, sensorPoint);
+            minX = Math.min(minX, sensorPoint.x);
+            minY = Math.min(minY, sensorPoint.y);
+            minZ = Math.min(minZ, sensorPoint.z);
+            maxX = Math.max(maxX, sensorPoint.x);
+            maxY = Math.max(maxY, sensorPoint.y);
+            maxZ = Math.max(maxZ, sensorPoint.z);
+
+            for (final Vec3 anchor : aimPoints[sensorIndex]) {
+                minX = Math.min(minX, anchor.x);
+                minY = Math.min(minY, anchor.y);
+                minZ = Math.min(minZ, anchor.z);
+                maxX = Math.max(maxX, anchor.x);
+                maxY = Math.max(maxY, anchor.y);
+                maxZ = Math.max(maxZ, anchor.z);
+            }
+        }
+
+        final double clearance = 0.035;
+        final AABB perceptionBounds = new AABB(
+                minX - clearance,
+                minY - clearance,
+                minZ - clearance,
+                maxX + clearance,
+                maxY + clearance,
+                maxZ + clearance
+        );
+        final SegmentCollisionRig.SubLevelSegmentQuery subLevelQuery =
+                SegmentCollisionRig.instance().createSubLevelSegmentQuery(tentacle, perceptionBounds);
+
         Perception nearest = null;
-        for (final Vec3 sensorPoint : sensorPoints) {
-            for (final Vec3 anchor : targetAimPoints(targetBounds, sensorPoint)) {
-                if (!hasClearPath(tentacle, sensorPoint, anchor)) {
+        for (int sensorIndex = 0; sensorIndex < sensorPoints.length; sensorIndex++) {
+            final Vec3 sensorPoint = sensorPoints[sensorIndex];
+            for (final Vec3 anchor : aimPoints[sensorIndex]) {
+                if (!hasClearPath(tentacle, sensorPoint, anchor, subLevelQuery)) {
                     continue;
                 }
                 final double distance = sensorPoint.distanceTo(anchor);
@@ -1715,18 +1756,14 @@ public final class TentacleBrain {
     private static boolean hasClearPath(
             final TentacleEntity tentacle,
             final Vec3 start,
-            final Vec3 end
+            final Vec3 end,
+            final SegmentCollisionRig.SubLevelSegmentQuery subLevelQuery
     ) {
         if (start.distanceToSqr(end) < 1.0E-8) {
             return true;
         }
         return raycast(tentacle, start, end).getType() == HitResult.Type.MISS
-                && SegmentCollisionRig.instance().isSegmentClearThroughSubLevels(
-                        tentacle,
-                        start,
-                        end,
-                        0.035
-                );
+                && subLevelQuery.isSegmentClear(start, end, 0.035);
     }
 
     private static BlockHitResult raycast(

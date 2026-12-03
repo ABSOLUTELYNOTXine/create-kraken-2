@@ -53,17 +53,21 @@ public final class SegmentCollisionRig {
     private static final Map<TentacleEntity, Integer> LAST_SHIP_PROBE_TICK = new WeakHashMap<>();
 
     private final List<SegmentHitboxGroup> groups;
+    private final int partCount;
     private final double maximumPartRadiusPixels;
 
     private SegmentCollisionRig(final List<SegmentHitboxGroup> groups) {
         this.groups = List.copyOf(groups);
+        int count = 0;
         double maximumRadius = 0.0;
         for (final SegmentHitboxGroup group : this.groups) {
+            count += group.parts().size();
             for (final AccurateHitbox part : group.parts()) {
                 final Vec3 halfPixels = part.max().subtract(part.min()).scale(0.5);
                 maximumRadius = Math.max(maximumRadius, halfPixels.length());
             }
         }
+        this.partCount = count;
         this.maximumPartRadiusPixels = maximumRadius;
     }
 
@@ -80,7 +84,7 @@ public final class SegmentCollisionRig {
     }
 
     public int partCount() {
-        return this.groups.stream().mapToInt(group -> group.parts().size()).sum();
+        return this.partCount;
     }
 
     public AABB cullingBounds(final TentacleEntity entity) {
@@ -148,7 +152,7 @@ public final class SegmentCollisionRig {
             }
         }
 
-        return List.copyOf(result);
+        return Collections.unmodifiableList(result);
     }
 
     public void resolveBlockContacts(final TentacleEntity entity, final TentacleSimulation simulation) {
@@ -173,28 +177,33 @@ public final class SegmentCollisionRig {
             Penetration deepestForPart = null;
 
             for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-                final BlockPos blockPos = mutablePos.immutable();
-                final List<AABB> worldShapes = blockShapeCache.computeIfAbsent(blockPos, position -> {
-                    final BlockState state = entity.level().getBlockState(position);
-                    final VoxelShape shape = state.getCollisionShape(
-                            entity.level(),
-                            position,
-                            CollisionContext.of(entity)
-                    );
-                    if (shape.isEmpty()) {
-                        return List.of();
+                List<AABB> worldShapes = blockShapeCache.get(mutablePos);
+                if (worldShapes == null) {
+                    final BlockPos blockPos = mutablePos.immutable();
+                    worldShapes = blockShapeCache.get(blockPos);
+                    if (worldShapes == null) {
+                        final BlockState state = entity.level().getBlockState(blockPos);
+                        final VoxelShape shape = state.getCollisionShape(
+                                entity.level(),
+                                blockPos,
+                                CollisionContext.of(entity)
+                        );
+                        if (shape.isEmpty()) {
+                            worldShapes = List.of();
+                        } else {
+                            final List<AABB> positionedShapes = new ArrayList<>(shape.toAabbs().size());
+                            for (final AABB localShapeBounds : shape.toAabbs()) {
+                                positionedShapes.add(localShapeBounds.move(
+                                        blockPos.getX(),
+                                        blockPos.getY(),
+                                        blockPos.getZ()
+                                ));
+                            }
+                            worldShapes = List.copyOf(positionedShapes);
+                        }
+                        blockShapeCache.put(blockPos, worldShapes);
                     }
-
-                    final List<AABB> positionedShapes = new ArrayList<>(shape.toAabbs().size());
-                    for (final AABB localShapeBounds : shape.toAabbs()) {
-                        positionedShapes.add(localShapeBounds.move(
-                                position.getX(),
-                                position.getY(),
-                                position.getZ()
-                        ));
-                    }
-                    return List.copyOf(positionedShapes);
-                });
+                }
 
                 for (final AABB worldShapeBounds : worldShapes) {
                     if (!bounds.intersects(worldShapeBounds)) {
@@ -593,6 +602,13 @@ public final class SegmentCollisionRig {
         }
     }
 
+    public SubLevelSegmentQuery createSubLevelSegmentQuery(
+            final TentacleEntity entity,
+            final AABB worldBounds
+    ) {
+        return new SubLevelSegmentQuery(findIntersectingSubLevels(entity, worldBounds));
+    }
+
     public boolean isSegmentClearThroughSubLevels(
             final TentacleEntity entity,
             final Vec3 start,
@@ -607,43 +623,78 @@ public final class SegmentCollisionRig {
                 Math.max(start.y, end.y) + clearance,
                 Math.max(start.z, end.z) + clearance
         );
+        return this.createSubLevelSegmentQuery(entity, queryBounds)
+                .isSegmentClear(start, end, clearance);
+    }
 
-        for (final ServerSubLevel subLevel : findIntersectingSubLevels(entity, queryBounds)) {
-            final AABB localBounds = toLocalBounds(subLevel, queryBounds);
-            final int minX = Mth.floor(localBounds.minX);
-            final int minY = Mth.floor(localBounds.minY);
-            final int minZ = Mth.floor(localBounds.minZ);
-            final int maxX = Mth.floor(localBounds.maxX);
-            final int maxY = Mth.floor(localBounds.maxY);
-            final int maxZ = Mth.floor(localBounds.maxZ);
+    public static final class SubLevelSegmentQuery {
+        private final List<ServerSubLevel> candidates;
 
-            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-                final BlockPos blockPos = mutablePos.immutable();
-                final BlockState state = subLevel.getLevel().getBlockState(blockPos);
-                final VoxelShape shape = state.getCollisionShape(
-                        subLevel.getLevel(),
-                        blockPos,
-                        CollisionContext.empty()
-                );
-                if (shape.isEmpty()) {
+        private SubLevelSegmentQuery(final List<ServerSubLevel> candidates) {
+            this.candidates = List.copyOf(candidates);
+        }
+
+        public boolean isSegmentClear(
+                final Vec3 start,
+                final Vec3 end,
+                final double clearance
+        ) {
+            final AABB queryBounds = new AABB(
+                    Math.min(start.x, end.x) - clearance,
+                    Math.min(start.y, end.y) - clearance,
+                    Math.min(start.z, end.z) - clearance,
+                    Math.max(start.x, end.x) + clearance,
+                    Math.max(start.y, end.y) + clearance,
+                    Math.max(start.z, end.z) + clearance
+            );
+
+            for (final ServerSubLevel subLevel : this.candidates) {
+                if (subLevel.isRemoved()) {
+                    continue;
+                }
+                final var worldBounds = subLevel.boundingBox();
+                if (worldBounds.maxX() < queryBounds.minX || worldBounds.minX() > queryBounds.maxX
+                        || worldBounds.maxY() < queryBounds.minY || worldBounds.minY() > queryBounds.maxY
+                        || worldBounds.maxZ() < queryBounds.minZ || worldBounds.minZ() > queryBounds.maxZ) {
                     continue;
                 }
 
-                for (final AABB localShape : shape.toAabbs()) {
-                    final AABB positionedShape = localShape.move(
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ()
+                final AABB localBounds = toLocalBounds(subLevel, queryBounds);
+                final int minX = Mth.floor(localBounds.minX);
+                final int minY = Mth.floor(localBounds.minY);
+                final int minZ = Mth.floor(localBounds.minZ);
+                final int maxX = Mth.floor(localBounds.maxX);
+                final int maxY = Mth.floor(localBounds.maxY);
+                final int maxZ = Mth.floor(localBounds.maxZ);
+
+                for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                    final BlockPos blockPos = mutablePos.immutable();
+                    final BlockState state = subLevel.getLevel().getBlockState(blockPos);
+                    final VoxelShape shape = state.getCollisionShape(
+                            subLevel.getLevel(),
+                            blockPos,
+                            CollisionContext.empty()
                     );
-                    final WorldHitbox obstacle = transformSubLevelShape(subLevel, positionedShape);
-                    if (obstacle.bounds().inflate(clearance).intersects(queryBounds)
-                            && obstacle.intersectsSegment(start, end, clearance)) {
-                        return false;
+                    if (shape.isEmpty()) {
+                        continue;
+                    }
+
+                    for (final AABB localShape : shape.toAabbs()) {
+                        final AABB positionedShape = localShape.move(
+                                blockPos.getX(),
+                                blockPos.getY(),
+                                blockPos.getZ()
+                        );
+                        final WorldHitbox obstacle = transformSubLevelShape(subLevel, positionedShape);
+                        if (obstacle.bounds().inflate(clearance).intersects(queryBounds)
+                                && obstacle.intersectsSegment(start, end, clearance)) {
+                            return false;
+                        }
                     }
                 }
             }
+            return true;
         }
-        return true;
     }
 
     public boolean touchesTipSegment(final TentacleEntity entity, final AABB targetBounds) {
