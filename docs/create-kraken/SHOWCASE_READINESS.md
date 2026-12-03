@@ -162,3 +162,14 @@ Source commit: `9ab5d5b36b012d21d018c9431317a7ea491f1f19`. GitHub Actions Build 
 Build #196 tests a narrow direct route before constructing the full A* search snapshot, debounces target-motion replans, and separates AI/pathfinding time from XPBD solver time. The full blocked-route A* and live collision validation remain enabled.
 
 **Runtime acceptance remains pending.** Repeat player chase with two arms and verify that pathfinding no longer creates long stalls, routes still avoid walls and ship geometry, and capture/flank/passage behavior is unchanged. Build #196 is not approved for final recording until that test passes.
+
+
+## Build #206 — wall re-approach, tip-first passage and three-link capture
+
+Source commit: `d3014829e4068e766e5172ed1440e9e46aa67c31`. The pursuit brain now physically backs the chain along its ingress trail, or toward a bounded back-off goal when no useful trail exists, before attempting the route again. Passage clearance is derived from the model BODY cross-section and aligned to the intended tip travel direction. The first route edge may only leave a shallow existing clearance overlap in the outward direction; it does not ignore block, peer-arm or Sable collision geometry.
+
+Target contact on terminal segments 9, 8 or 7 starts the wrap. The target hand-off is segment-specific: 9→8→7, 8→7, or position hold when first contacted by segment 7. The triangle closure gate remains required before lift.
+
+The existing Build #203 logs show entity tick p95 0.952 ms and max 9.340 ms for one tracked arm, with no `Can't keep up` warnings. That is the pre-change baseline, not proof of this new implementation's runtime TPS. Compare fresh logs with the same scenario after the final artifact.
+
+**Runtime acceptance pending.** Verify narrow/offset/rotated apertures, wall-face withdrawal, too-small-hole rejection, moving Sable hulls, peer-arm yielding, each of the three capture contact segments, and tick cost. See [TEST_REPORT_067](TEST_REPORT_067_WALL_REAPPROACH_TIP_FIRST_PASSAGE_AND_THREE_LINK_CAPTURE.md). Do not mark showcase-ready based on CI alone.

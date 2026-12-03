@@ -1647,3 +1647,11 @@ The remaining issue is navigation response latency, not demonstrated server TPS 
 Source logs: [Kraken 1 latest](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/latest_kraken.log), [Kraken 1 debug](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/debug_kraken.log), [Kraken 2 latest](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/latest_kraken2.log), [Kraken 2 debug](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHIT/blob/main/debug_kraken1.log).
 
 **Scope:** this report is a log/source audit only. No Java source, solver parameter, collision geometry, pathfinding budget or movement behavior was changed. Build #203 remains the current tested code baseline.
+
+## 90. Build #206 — wall re-approach, tip-led passage and terminal-link capture
+
+The current implementation adds a physical reverse-ingress/back-off maneuver after blocked or stalled pursuit, then replans from the new tip position. The passage sweep uses model-derived directional cross-section clearance with a first-edge-only outward recovery from wall clearance contact; block, peer-arm and Sable collision checks remain active. A* diagnostics distinguish rejection by world blocks, peer arms and Sable SubLevels.
+
+Capture now begins on any of terminal links 9, 8 or 7. Segment 9 transfers through segment 8 to the segment-7 support, segment 8 transfers to segment 7, and segment 7 preserves its initial contact position while the triangle closes. These are continuous chain/target hand-off goals, not target teleports.
+
+See `docs/create-kraken/TEST_REPORT_067_WALL_REAPPROACH_TIP_FIRST_PASSAGE_AND_THREE_LINK_CAPTURE.md` for the implementation boundary, the Build #203 TPS baseline, Actions verification and the required owner runtime matrix. CI success is not runtime acceptance.

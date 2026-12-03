@@ -432,3 +432,14 @@ Build #178 changes:
 - Recent target memory increases from 50 to 100 ticks and minimum target commitment from 30 to 80 ticks.
 
 Build #178 passed compile/package and bytecode inspection. It is not yet runtime-accepted. See TEST_REPORT_052_BUILD178_BOUNDED_EXTRACTION_RELEASE_AND_CAPTURE_TASK_STABILITY.md.
+
+
+## 13. Terminal-link contact hand-off update — 2026-12-03
+
+The latest implementation starts capture when the model-derived OBB contact is first registered on any of the last three links:
+
+- Segment 9 begins the distal-to-proximal hand-off through segment 8 to the segment-7 support.
+- Segment 8 begins a shorter hand-off directly toward segment 7.
+- Segment 7 preserves the target's original contact position while the terminal triangle closes.
+
+The capture phase still requires the existing triangle-closure tolerance before lift begins. This changes only the approach/contact start and hand-off path; it does not add a separate target entity, target teleport, collision bypass or new wrap geometry. See `TEST_REPORT_067_WALL_REAPPROACH_TIP_FIRST_PASSAGE_AND_THREE_LINK_CAPTURE.md`.
