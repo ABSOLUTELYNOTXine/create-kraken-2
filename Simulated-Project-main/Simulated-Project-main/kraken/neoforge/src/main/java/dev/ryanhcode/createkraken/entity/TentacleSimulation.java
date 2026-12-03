@@ -36,7 +36,7 @@ public final class TentacleSimulation {
     private static final double TARGET_MUSCLE_STRENGTH = 0.14;
     private static final double TARGET_VELOCITY_DAMPING = 0.34;
     private static final double MAX_TARGET_ACCELERATION = 0.75;
-    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.04;
+    private static final double MAX_NODE_STEP_SPEED_FACTOR = 0.075;
     private static final int FIRST_WRAP_NODE = 7;
     private static final double WRAP_MUSCLE_STRENGTH = 2.8;
     private static final double CONTACT_FRICTION = 0.16;
@@ -227,16 +227,14 @@ public final class TentacleSimulation {
         for (int i = 1; i <= SEGMENT_COUNT; i++) {
             final Vec3 current = this.positions[i];
             Vec3 velocity = current.subtract(this.previousPositions[i]);
-            final double maximumTickMovementFactor = steeringStrength >= 0.5
-                    ? 0.10
+            final double movementSpeedFactor = steeringStrength >= 0.5
+                    ? 0.18
                     : steeringStrength >= 0.1
-                    ? 0.07
+                    ? 0.11
                     : MAX_NODE_STEP_SPEED_FACTOR;
-            // The Verlet velocity is a per-substep displacement. Convert the
-            // per-game-tick movement budget before applying it in each substep.
             velocity = clampLength(
                     velocity,
-                    this.restLengths[i - 1] * maximumTickMovementFactor / SUBSTEPS
+                    this.restLengths[i - 1] * movementSpeedFactor
             );
             this.previousPositions[i] = current;
 
