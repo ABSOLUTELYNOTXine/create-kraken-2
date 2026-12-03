@@ -11,13 +11,15 @@ import net.minecraft.world.level.Level;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 public final class TentaclePhysicsHandler {
+    private static final long MIND_UPDATE_INTERVAL = 2L;
     private static final WorldAttached<Set<TentacleEntity>> TENTACLES =
             new WorldAttached<>(level -> Sets.newIdentityHashSet());
+    private static final Map<Level, Long> LAST_MIND_UPDATE_TIME = new WeakHashMap<>();
     private static final Map<Level, Long> LAST_PHYSICS_PROBE_TIME = new WeakHashMap<>();
 
     private TentaclePhysicsHandler() {
@@ -44,22 +46,21 @@ public final class TentaclePhysicsHandler {
     }
 
     public static void physicsTick(final SubLevelPhysicsSystem physicsSystem, final double timeStep) {
+        final long callbackStartedNanos = System.nanoTime();
         final Level level = physicsSystem.getLevel();
         final Collection<TentacleEntity> tentacles = List.copyOf(TENTACLES.get(level));
         final long gameTime = level.getGameTime();
-        KrakenMind.updateLevel(level, tentacles, gameTime);
 
-        if (gameTime % 20L == 0L && LAST_PHYSICS_PROBE_TIME.getOrDefault(level, Long.MIN_VALUE) != gameTime) {
-            LAST_PHYSICS_PROBE_TIME.put(level, gameTime);
-            CreateKraken.LOGGER.info(
-                    "[Create Kraken Sable probe] dimension={} trackedTentacles={} substepSeconds={}",
-                    level.dimension().location(),
-                    tentacles.size(),
-                    timeStep
-            );
-            ShipObservationProbe.logNearbyCandidates(physicsSystem, tentacles);
+        long mindUpdateMicros = 0L;
+        if (gameTime % MIND_UPDATE_INTERVAL == 0L
+                && LAST_MIND_UPDATE_TIME.getOrDefault(level, Long.MIN_VALUE) != gameTime) {
+            LAST_MIND_UPDATE_TIME.put(level, gameTime);
+            final long mindStartedNanos = System.nanoTime();
+            KrakenMind.updateLevel(level, tentacles, gameTime);
+            mindUpdateMicros = (System.nanoTime() - mindStartedNanos) / 1_000L;
         }
 
+        final long contactsStartedNanos = System.nanoTime();
         for (final TentacleEntity tentacle : tentacles) {
             if (tentacle.isRemoved() || !tentacle.isAlive()) {
                 untrack(tentacle);
@@ -71,6 +72,27 @@ public final class TentaclePhysicsHandler {
                     tentacle.simulation(),
                     physicsSystem,
                     timeStep
+            );
+        }
+        final long contactMicros = (System.nanoTime() - contactsStartedNanos) / 1_000L;
+
+        if (gameTime % 20L == 0L
+                && LAST_PHYSICS_PROBE_TIME.getOrDefault(level, Long.MIN_VALUE) != gameTime) {
+            LAST_PHYSICS_PROBE_TIME.put(level, gameTime);
+            final long observationStartedNanos = System.nanoTime();
+            ShipObservationProbe.logNearbyCandidates(physicsSystem, tentacles);
+            final long observationMicros = (System.nanoTime() - observationStartedNanos) / 1_000L;
+            final long callbackMicros = (System.nanoTime() - callbackStartedNanos) / 1_000L;
+
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken Sable probe] dimension={} trackedTentacles={} substepSeconds={} mindUpdateMicros={} subLevelContactsMicros={} observationMicros={} callbackMicros={}",
+                    level.dimension().location(),
+                    tentacles.size(),
+                    timeStep,
+                    mindUpdateMicros,
+                    contactMicros,
+                    observationMicros,
+                    callbackMicros
             );
         }
     }

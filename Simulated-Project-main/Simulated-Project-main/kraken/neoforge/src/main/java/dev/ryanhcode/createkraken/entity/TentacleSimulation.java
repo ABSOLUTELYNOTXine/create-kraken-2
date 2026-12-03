@@ -12,7 +12,9 @@ import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class TentacleSimulation {
@@ -67,6 +69,10 @@ public final class TentacleSimulation {
     private final Vec3[] previousPositions;
     private final Vec3[] renderPreviousPositions;
     private final Map<Entity, EntityImpact> pendingEntityImpacts = new IdentityHashMap<>();
+    private final Map<BlockPos, List<AABB>> blockCollisionShapeCache = new HashMap<>();
+    private int renderSyncStartClientTick;
+    private int renderSyncDurationTicks = 1;
+    private int renderClientTick;
 
     public TentacleSimulation(final float modelScale) {
         this.modelScale = modelScale;
@@ -159,6 +165,7 @@ public final class TentacleSimulation {
         final double phase = ((seed >>> 12) & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
 
         this.pendingEntityImpacts.clear();
+        this.blockCollisionShapeCache.clear();
         System.arraycopy(this.positions, 0, this.renderPreviousPositions, 0, this.positions.length);
 
         for (int substep = 0; substep < SUBSTEPS; substep++) {
@@ -174,7 +181,7 @@ public final class TentacleSimulation {
                 this.solveBendConstraints(deltaTime, bendLambdas, wrapProgress);
 
                 if (iteration == 1 || iteration == 3 || iteration == SOLVER_ITERATIONS - 1) {
-                    SegmentCollisionRig.instance().resolveBlockContacts(entity, this);
+                    SegmentCollisionRig.instance().resolveBlockContacts(entity, this, this.blockCollisionShapeCache);
                 }
 
                 if (iteration == SOLVER_ITERATIONS - 1) {
@@ -501,28 +508,89 @@ public final class TentacleSimulation {
                     tag.getFloat("Y" + i),
                     tag.getFloat("Z" + i)
             );
-            if (!Double.isFinite(synchronizedPosition.x)
-                    || !Double.isFinite(synchronizedPosition.y)
-                    || !Double.isFinite(synchronizedPosition.z)) {
+            if (!isFinite(synchronizedPosition)) {
                 return;
             }
             synchronizedPositions[i] = synchronizedPosition;
         }
 
         for (int i = 0; i <= SEGMENT_COUNT; i++) {
-            this.renderPreviousPositions[i] = this.positions[i];
+            this.renderPreviousPositions[i] = synchronizedPositions[i];
             this.positions[i] = synchronizedPositions[i];
             this.previousPositions[i] = synchronizedPositions[i];
         }
 
+        this.renderSyncStartClientTick = this.renderClientTick;
+        this.renderSyncDurationTicks = 1;
         this.pinBase();
+    }
+
+    public boolean readSyncState(
+            final CompoundTag tag,
+            final int clientTick,
+            final int interpolationDurationTicks,
+            final float previousInterpolation
+    ) {
+        if (tag.getInt("NodeCount") != SEGMENT_COUNT + 1) {
+            return false;
+        }
+
+        final Vec3[] synchronizedPositions = new Vec3[SEGMENT_COUNT + 1];
+        for (int i = 0; i <= SEGMENT_COUNT; i++) {
+            final Vec3 synchronizedPosition = new Vec3(
+                    tag.getFloat("X" + i),
+                    tag.getFloat("Y" + i),
+                    tag.getFloat("Z" + i)
+            );
+            if (!isFinite(synchronizedPosition)) {
+                return false;
+            }
+            synchronizedPositions[i] = synchronizedPosition;
+        }
+
+        final float safePreviousInterpolation = Mth.clamp(previousInterpolation, 0.0F, 1.0F);
+        for (int i = 0; i <= SEGMENT_COUNT; i++) {
+            this.renderPreviousPositions[i] = this.renderPreviousPositions[i].lerp(
+                    this.positions[i],
+                    safePreviousInterpolation
+            );
+            this.positions[i] = synchronizedPositions[i];
+            this.previousPositions[i] = synchronizedPositions[i];
+        }
+
+        this.renderSyncStartClientTick = clientTick;
+        this.renderSyncDurationTicks = Math.max(1, Math.min(4, interpolationDurationTicks));
+        this.renderClientTick = clientTick;
+        this.pinBase();
+        return true;
+    }
+
+    public void updateRenderClientTick(final int clientTick) {
+        this.renderClientTick = clientTick;
+    }
+
+    private static boolean isFinite(final Vec3 position) {
+        return Double.isFinite(position.x) && Double.isFinite(position.y) && Double.isFinite(position.z);
+    }
+
+    private float getRenderInterpolation(final float partialTick) {
+        final double elapsedTicks = this.renderClientTick - this.renderSyncStartClientTick + partialTick;
+        return Mth.clamp(
+                (float) (elapsedTicks / this.renderSyncDurationTicks),
+                0.0F,
+                1.0F
+        );
+    }
+
+    public int cachedBlockCollisionShapeCount() {
+        return this.blockCollisionShapeCache.size();
     }
 
     public Vec3 getNode(final int index, final float partialTick) {
         final int safeIndex = Mth.clamp(index, 0, SEGMENT_COUNT);
         return this.renderPreviousPositions[safeIndex].lerp(
                 this.positions[safeIndex],
-                Mth.clamp(partialTick, 0.0F, 1.0F)
+                this.getRenderInterpolation(partialTick)
         );
     }
 

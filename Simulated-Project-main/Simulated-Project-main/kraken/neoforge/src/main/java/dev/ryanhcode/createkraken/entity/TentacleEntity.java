@@ -1,9 +1,11 @@
 package dev.ryanhcode.createkraken.entity;
 
+import dev.ryanhcode.createkraken.CreateKraken;
 import dev.ryanhcode.createkraken.entity.hitbox.SegmentCollisionRig;
 import dev.ryanhcode.createkraken.entity.TentacleCaptureManager;
 import dev.ryanhcode.createkraken.entity.ai.TentacleBrain;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -42,6 +44,9 @@ public final class TentacleEntity extends Entity {
     private final Quaternionf currentRot = new Quaternionf();
     private AABB renderCullingBounds;
     private boolean rotationInitialized;
+    private long lastAppliedSyncSequence = Long.MIN_VALUE;
+    private int lastSyncReceiveClientTick;
+    private int syncInterpolationDurationTicks = 1;
     private UUID krakenOwnerId;
     private int mountIndex = -1;
     private SegmentCollisionRig.CollisionSnapshot collisionSnapshot =
@@ -63,6 +68,7 @@ public final class TentacleEntity extends Entity {
     protected void defineSynchedData(final SynchedEntityData.Builder builder) {
         final CompoundTag initialChainState = new TentacleSimulation(TentacleModelScale.BIG_SCALE).writeSyncState();
         writeRotation(initialChainState, new Quaternionf());
+        initialChainState.putLong("SyncSequence", -1L);
         builder.define(CHAIN_STATE, initialChainState);
         builder.define(CAPTURE_PASSENGER_LOCK, false);
         builder.define(CAPTURE_PASSENGER_ANCHOR, new CompoundTag());
@@ -77,21 +83,94 @@ public final class TentacleEntity extends Entity {
         this.setDeltaMovement(Vec3.ZERO);
         if (this.level().isClientSide) {
             final CompoundTag synchronizedState = this.entityData.get(CHAIN_STATE);
-            this.readSynchronizedRotation(synchronizedState);
-            this.simulation.readSyncState(synchronizedState);
+            this.readClientSyncState(synchronizedState);
             this.renderCullingBounds = SegmentCollisionRig.instance().cullingBounds(this);
         } else {
+            final long tickStartedNanos = System.nanoTime();
             TentaclePhysicsHandler.track(this);
+
+            final long rotationStartedNanos = System.nanoTime();
             this.updateBaseRotation();
             this.simulation.rebaseRootRotation(this.prevRot, this.currentRot);
+            final long rotationMicros = (System.nanoTime() - rotationStartedNanos) / 1_000L;
+
+            final long simulationStartedNanos = System.nanoTime();
             this.simulation.tick(this, this.brain.desiredTipPosition(this), this.brain.steeringStrength(this),
                     this.brain.captureBounds(this), this.brain.wrapProgress(this.level().getGameTime()),
                     this.brain.shouldRestoreIdlePose());
+            final long simulationMicros = (System.nanoTime() - simulationStartedNanos) / 1_000L;
+
+            final long syncStartedNanos = System.nanoTime();
             final CompoundTag synchronizedState = this.simulation.writeSyncState();
             writeRotation(synchronizedState, this.currentRot);
+            synchronizedState.putLong("SyncSequence", this.level().getGameTime());
             this.entityData.set(CHAIN_STATE, synchronizedState);
+            final long syncMicros = (System.nanoTime() - syncStartedNanos) / 1_000L;
+
+            final long snapshotStartedNanos = System.nanoTime();
             this.collisionSnapshot = SegmentCollisionRig.instance().snapshotHitboxes(this);
+            final long snapshotMicros = (System.nanoTime() - snapshotStartedNanos) / 1_000L;
+
+            if (this.tickCount % 20 == 0) {
+                final long totalMicros = (System.nanoTime() - tickStartedNanos) / 1_000L;
+                CreateKraken.LOGGER.info(
+                        "[Create Kraken entity tick timing] tentacle={} tick={} totalMicros={} rotationMicros={} simulationMicros={} syncMicros={} snapshotMicros={} cachedBlockShapes={}",
+                        this.getUUID(),
+                        this.tickCount,
+                        totalMicros,
+                        rotationMicros,
+                        simulationMicros,
+                        syncMicros,
+                        snapshotMicros,
+                        this.simulation.cachedBlockCollisionShapeCount()
+                );
+            }
         }
+    }
+
+    private void readClientSyncState(final CompoundTag synchronizedState) {
+        this.simulation.updateRenderClientTick(this.tickCount);
+        if (!synchronizedState.contains("SyncSequence")) {
+            this.readSynchronizedRotation(synchronizedState);
+            this.simulation.readSyncState(synchronizedState);
+            return;
+        }
+
+        final long sequence = synchronizedState.getLong("SyncSequence");
+        if (sequence == this.lastAppliedSyncSequence) {
+            return;
+        }
+
+        final int elapsedClientTicks = this.lastAppliedSyncSequence == Long.MIN_VALUE
+                ? 1
+                : this.tickCount - this.lastSyncReceiveClientTick;
+        final int interpolationDuration = Math.max(1, Math.min(4, elapsedClientTicks));
+        final float displayedInterpolation = this.getSyncInterpolation(0.0F);
+
+        if (!this.simulation.readSyncState(
+                synchronizedState,
+                this.tickCount,
+                interpolationDuration,
+                displayedInterpolation
+        )) {
+            return;
+        }
+        if (!this.readSynchronizedRotation(synchronizedState, displayedInterpolation)) {
+            return;
+        }
+
+        this.lastAppliedSyncSequence = sequence;
+        this.lastSyncReceiveClientTick = this.tickCount;
+        this.syncInterpolationDurationTicks = interpolationDuration;
+    }
+
+    private float getSyncInterpolation(final float partialTick) {
+        final double elapsedTicks = this.tickCount - this.lastSyncReceiveClientTick + partialTick;
+        return Mth.clamp(
+                (float) (elapsedTicks / this.syncInterpolationDurationTicks),
+                0.0F,
+                1.0F
+        );
     }
 
     private void updateBaseRotation() {
@@ -175,9 +254,13 @@ public final class TentacleEntity extends Entity {
     }
 
     private void readSynchronizedRotation(final CompoundTag tag) {
+        this.readSynchronizedRotation(tag, 1.0F);
+    }
+
+    private boolean readSynchronizedRotation(final CompoundTag tag, final float previousInterpolation) {
         if (!tag.contains("RootRotationX") || !tag.contains("RootRotationY")
                 || !tag.contains("RootRotationZ") || !tag.contains("RootRotationW")) {
-            return;
+            return false;
         }
 
         final Quaternionf received = new Quaternionf(
@@ -188,7 +271,7 @@ public final class TentacleEntity extends Entity {
         );
         final float lengthSquared = received.lengthSquared();
         if (!Float.isFinite(lengthSquared) || lengthSquared < 1.0E-8F) {
-            return;
+            return false;
         }
         received.normalize();
 
@@ -196,14 +279,16 @@ public final class TentacleEntity extends Entity {
             this.prevRot.set(received);
             this.currentRot.set(received);
             this.rotationInitialized = true;
-            return;
+            return true;
         }
 
-        this.prevRot.set(this.currentRot);
+        final float safeInterpolation = Mth.clamp(previousInterpolation, 0.0F, 1.0F);
+        this.prevRot.slerp(this.currentRot, safeInterpolation).normalize();
         if (this.prevRot.dot(received) < 0.0F) {
             received.set(-received.x(), -received.y(), -received.z(), -received.w());
         }
         this.currentRot.set(received);
+        return true;
     }
 
     public Quaternionf getSimulationRotation() {
@@ -211,8 +296,9 @@ public final class TentacleEntity extends Entity {
     }
 
     public Quaternionf getRenderRotation(final float partialTick) {
-        final float interpolation = Math.max(0.0F, Math.min(1.0F, partialTick));
-        return new Quaternionf(this.prevRot).slerp(this.currentRot, interpolation).normalize();
+        return new Quaternionf(this.prevRot)
+                .slerp(this.currentRot, this.getSyncInterpolation(partialTick))
+                .normalize();
     }
 
     public double getRotationDeltaRadians() {

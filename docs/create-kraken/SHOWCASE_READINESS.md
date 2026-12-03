@@ -1,6 +1,6 @@
 # Create: Kraken — presentation readiness
 
-**Status: BUILD #185 COMPILE/ARTIFACT VERIFIED — runtime acceptance pending. Candidate for owner testing, not yet approved for final recording.**
+**Status: BUILD #186 COMPILE/ARTIFACT PENDING — runtime acceptance pending. Candidate for owner testing only after CI and artifact checks.**
 
 Current branch: rebuild/build104-foundation  
 Current source baseline before Build #182: Build #181, commit ef364e0d4cedae0ecfa83639ce0511b9b2015851  
@@ -134,3 +134,8 @@ Source commit: `562af42d3aa580f2241b1ab0624945f991e1e408`. GitHub Actions Build 
 The per-node movement budget is now divided across four physics substeps; root-frame changes rebase the articulated chain's node state to preserve world-space positions; direct-lift preflight checks the requested vertical distance and peer-arm BODY OBBs; a newly blocked lift falls back to bounded extraction/replanning instead of immediately releasing the target.
 
 **Runtime acceptance remains pending.** Verify controlled movement speed, turns near walls, wall/hull contacts, narrow passages, 2/3-arm coordination, lift/extraction fallback, and upright idle recovery in Minecraft. Build #185 is not showcase-approved until the owner test passes.
+
+
+## Build #186 — tick budget and smooth tentacle synchronization
+
+Source change set is being compiled by GitHub Actions from the latest `rebuild/build104-foundation` branch. Changes consolidate the 42 per-hitbox Sable broadphase lookups into one whole-arm query while retaining every per-hitbox narrow-phase contact; gate KrakenMind group/candidate work to its 2-game-tick think interval; cache static world-block collision AABBs across the 12 XPBD contact passes within one tentacle tick; and use sequence-gated, receive-time interpolation for the chain and root rotation. Per-entity and per-Sable-callback timing diagnostics are included. Runtime acceptance remains pending and requires testing the intended arm count, moving Sable SubLevels, world blocks, target capture and smooth client rendering.

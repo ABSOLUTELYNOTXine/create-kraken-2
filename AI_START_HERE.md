@@ -1504,3 +1504,16 @@ The artifact ZIP contains the Mod JAR and Sources JAR; `ZipFile.testzip()` passe
 - `TentaclePathfinder.java`: `8fe6a4598b174c918c21e9b91322587263755ccd`
 
 Bytecode inspection confirms `rebaseRootRotation`, the six-argument simulation tick, `shouldRestoreIdlePose`, and the four-argument full-height `assessEntityOpenSpace` overload are present in the compiled JAR. This establishes CI compile/package and artifact/source parity; it does not establish in-game collision or performance acceptance.
+
+
+## 86. Build #186 — tick budget and smooth tentacle synchronization
+
+Build #186 uses the evidence in `latest(8).log` and `debug(4).log`. The Overworld Sable callback runs at `0.025 s` (40 Hz); with two tentacles the previous implementation made 3,360 per-hitbox Sable broadphase queries per second despite every logged query returning zero SubLevels. The same callback also invoked the Kraken mind coordinator more often than its two-game-tick think interval. The XPBD block resolver rebuilt the same block VoxelShapes across 12 collision passes per entity tick, and the client reset render interpolation every tick even when `CHAIN_STATE` had not changed.
+
+- One Sable union-AABB broadphase query per tentacle and physics callback; per-hitbox SubLevel AABB filtering, ship block-shape checks, SAT contacts and impulses remain enabled.
+- Coordinator group/candidate work is gated to `KrakenMind.THINK_INTERVAL` (2 game ticks).
+- World block collision AABBs are lazily cached for one entity tick and reused across the 12 solver collision passes; cache clears every next tick.
+- Server packets carry `SyncSequence`; client only advances the root/chain interpolation endpoints for new snapshots and keeps a continuous receive-time interpolation when packets are repeated or irregular.
+- Added per-tentacle entity-tick and per-Sable-callback timing probes for the next runtime pass.
+
+Detailed findings and test gates: `docs/create-kraken/TEST_REPORT_060_BUILD186_TICK_BUDGET_AND_SMOOTH_SYNC.md`. Compile/artifact verification and in-game runtime acceptance are separate. Do not mark showcase-ready until no sustained server lag and smooth client rendering are verified with the intended number of arms.

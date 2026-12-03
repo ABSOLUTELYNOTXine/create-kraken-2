@@ -41,7 +41,7 @@ public final class KrakenMind {
             final Collection<TentacleEntity> loadedTentacles,
             final long gameTime
     ) {
-        if (level.isClientSide) {
+        if (level.isClientSide || gameTime % THINK_INTERVAL != 0L) {
             return;
         }
 

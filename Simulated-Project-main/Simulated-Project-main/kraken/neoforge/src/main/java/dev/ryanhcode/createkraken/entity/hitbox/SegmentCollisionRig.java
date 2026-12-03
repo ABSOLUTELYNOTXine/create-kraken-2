@@ -152,6 +152,14 @@ public final class SegmentCollisionRig {
     }
 
     public void resolveBlockContacts(final TentacleEntity entity, final TentacleSimulation simulation) {
+        this.resolveBlockContacts(entity, simulation, new HashMap<>());
+    }
+
+    public void resolveBlockContacts(
+            final TentacleEntity entity,
+            final TentacleSimulation simulation,
+            final Map<BlockPos, List<AABB>> blockShapeCache
+    ) {
         final Map<Integer, ContactCandidate> deepestContacts = new HashMap<>();
 
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
@@ -166,24 +174,29 @@ public final class SegmentCollisionRig {
 
             for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
                 final BlockPos blockPos = mutablePos.immutable();
-                final BlockState state = entity.level().getBlockState(blockPos);
-                final VoxelShape shape = state.getCollisionShape(
-                        entity.level(),
-                        blockPos,
-                        CollisionContext.of(entity)
-                );
-
-                if (shape.isEmpty()) {
-                    continue;
-                }
-
-                for (final AABB localShapeBounds : shape.toAabbs()) {
-                    final AABB worldShapeBounds = localShapeBounds.move(
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ()
+                final List<AABB> worldShapes = blockShapeCache.computeIfAbsent(blockPos, position -> {
+                    final BlockState state = entity.level().getBlockState(position);
+                    final VoxelShape shape = state.getCollisionShape(
+                            entity.level(),
+                            position,
+                            CollisionContext.of(entity)
                     );
+                    if (shape.isEmpty()) {
+                        return List.of();
+                    }
 
+                    final List<AABB> positionedShapes = new ArrayList<>(shape.toAabbs().size());
+                    for (final AABB localShapeBounds : shape.toAabbs()) {
+                        positionedShapes.add(localShapeBounds.move(
+                                position.getX(),
+                                position.getY(),
+                                position.getZ()
+                        ));
+                    }
+                    return List.copyOf(positionedShapes);
+                });
+
+                for (final AABB worldShapeBounds : worldShapes) {
                     if (!bounds.intersects(worldShapeBounds)) {
                         continue;
                     }
@@ -291,79 +304,98 @@ public final class SegmentCollisionRig {
             final SubLevelPhysicsSystem physicsSystem,
             final double timeStep
     ) {
+        final long startedNanos = System.nanoTime();
         final Map<ServerSubLevel, Map<Integer, ShipContact>> contactsBySubLevel = new IdentityHashMap<>();
         final Set<ServerSubLevel> uniqueCandidates = Collections.newSetFromMap(new IdentityHashMap<>());
         int hitboxQueries = 0;
+        int hitboxesTested = 0;
         int intersectingCandidates = 0;
         int blocksTested = 0;
         int nonEmptyShapes = 0;
         int shapeAabbCandidates = 0;
         int satContacts = 0;
 
-        for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
-            hitboxQueries++;
-            final List<ServerSubLevel> intersecting = findIntersectingSubLevels(entity, hitbox.bounds());
-            intersectingCandidates += intersecting.size();
-            uniqueCandidates.addAll(intersecting);
+        final List<WorldHitbox> worldHitboxes = this.transform(entity, 1.0F);
+        if (worldHitboxes.isEmpty()) {
+            return;
+        }
 
-            for (final ServerSubLevel subLevel : intersecting) {
-            final AABB localBounds = toLocalBounds(subLevel, hitbox.bounds());
-            final int minX = Mth.floor(localBounds.minX);
-            final int minY = Mth.floor(localBounds.minY);
-            final int minZ = Mth.floor(localBounds.minZ);
-            final int maxX = Mth.floor(localBounds.maxX);
-            final int maxY = Mth.floor(localBounds.maxY);
-            final int maxZ = Mth.floor(localBounds.maxZ);
-            ShipContact deepest = null;
+        // The union contains every part's world AABB, so one broadphase lookup
+        // returns a superset of the old per-part candidate lists.
+        final List<ServerSubLevel> broadphaseCandidates = findIntersectingSubLevels(
+                entity,
+                encompassingBounds(worldHitboxes)
+        );
+        hitboxQueries = 1;
 
-            for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-                blocksTested++;
-                final BlockPos blockPos = mutablePos.immutable();
-                // toLocalBounds() already returns Sable plot-storage coordinates via logicalPose().
-                final BlockState state = subLevel.getLevel().getBlockState(blockPos);
-                final VoxelShape shape = state.getCollisionShape(
-                        subLevel.getLevel(),
-                        blockPos,
-                        CollisionContext.empty()
-                );
-                if (shape.isEmpty()) {
+        for (final WorldHitbox hitbox : worldHitboxes) {
+            hitboxesTested++;
+            final AABB hitboxBounds = hitbox.bounds();
+
+            for (final ServerSubLevel subLevel : broadphaseCandidates) {
+                if (!intersects(subLevel.boundingBox(), hitboxBounds)) {
                     continue;
                 }
-                nonEmptyShapes++;
+                intersectingCandidates++;
+                uniqueCandidates.add(subLevel);
 
-                for (final AABB localShape : shape.toAabbs()) {
-                    final AABB positionedShape = localShape.move(
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ()
+                final AABB localBounds = toLocalBounds(subLevel, hitboxBounds);
+                final int minX = Mth.floor(localBounds.minX);
+                final int minY = Mth.floor(localBounds.minY);
+                final int minZ = Mth.floor(localBounds.minZ);
+                final int maxX = Mth.floor(localBounds.maxX);
+                final int maxY = Mth.floor(localBounds.maxY);
+                final int maxZ = Mth.floor(localBounds.maxZ);
+                ShipContact deepest = null;
+
+                for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                    blocksTested++;
+                    final BlockPos blockPos = mutablePos.immutable();
+                    // toLocalBounds() already returns Sable plot-storage coordinates via logicalPose().
+                    final BlockState state = subLevel.getLevel().getBlockState(blockPos);
+                    final VoxelShape shape = state.getCollisionShape(
+                            subLevel.getLevel(),
+                            blockPos,
+                            CollisionContext.empty()
                     );
-                    final WorldHitbox worldShape = transformSubLevelShape(subLevel, positionedShape);
-                    if (!hitbox.bounds().intersects(worldShape.bounds())) {
+                    if (shape.isEmpty()) {
                         continue;
                     }
-                    shapeAabbCandidates++;
+                    nonEmptyShapes++;
 
-                    final Optional<Penetration> penetration = hitbox.penetration(worldShape);
-                    if (penetration.isPresent()) {
-                        satContacts++;
-                    }
-                    if (penetration.isPresent()
-                            && (deepest == null || penetration.get().depth() > deepest.penetration().depth())) {
-                        deepest = new ShipContact(hitbox, penetration.get());
+                    for (final AABB localShape : shape.toAabbs()) {
+                        final AABB positionedShape = localShape.move(
+                                blockPos.getX(),
+                                blockPos.getY(),
+                                blockPos.getZ()
+                        );
+                        final WorldHitbox worldShape = transformSubLevelShape(subLevel, positionedShape);
+                        if (!hitboxBounds.intersects(worldShape.bounds())) {
+                            continue;
+                        }
+                        shapeAabbCandidates++;
+
+                        final Optional<Penetration> penetration = hitbox.penetration(worldShape);
+                        if (penetration.isPresent()) {
+                            satContacts++;
+                        }
+                        if (penetration.isPresent()
+                                && (deepest == null || penetration.get().depth() > deepest.penetration().depth())) {
+                            deepest = new ShipContact(hitbox, penetration.get());
+                        }
                     }
                 }
-            }
 
-            if (deepest != null) {
-                final Map<Integer, ShipContact> segmentContacts = contactsBySubLevel.computeIfAbsent(
-                        subLevel,
-                        ignored -> new HashMap<>()
-                );
-                final ShipContact previous = segmentContacts.get(hitbox.segmentIndex());
-                if (previous == null || deepest.penetration().depth() > previous.penetration().depth()) {
-                    segmentContacts.put(hitbox.segmentIndex(), deepest);
+                if (deepest != null) {
+                    final Map<Integer, ShipContact> segmentContacts = contactsBySubLevel.computeIfAbsent(
+                            subLevel,
+                            ignored -> new HashMap<>()
+                    );
+                    final ShipContact previous = segmentContacts.get(hitbox.segmentIndex());
+                    if (previous == null || deepest.penetration().depth() > previous.penetration().depth()) {
+                        segmentContacts.put(hitbox.segmentIndex(), deepest);
+                    }
                 }
-            }
             }
         }
 
@@ -415,12 +447,14 @@ public final class SegmentCollisionRig {
             for (final var ignored : physicsSystem.getArbitraryObjects()) {
                 arbitraryObjects++;
             }
+            final long elapsedMicros = (System.nanoTime() - startedNanos) / 1_000L;
             CreateKraken.LOGGER.info(
-                    "[Create Kraken ship collision probe] tentacle={} dimension={} tick={} OBBQueries={} uniqueSubLevels={} queryResults={} blocksTested={} nonEmptyBlockShapes={} shapeAABBCandidates={} SATContacts={} impulsesApplied={} arbitraryPhysicsObjects={}",
+                    "[Create Kraken ship collision probe] tentacle={} dimension={} tick={} OBBQueries={} hitboxesTested={} uniqueSubLevels={} queryResults={} blocksTested={} nonEmptyBlockShapes={} shapeAABBCandidates={} SATContacts={} impulsesApplied={} arbitraryPhysicsObjects={} elapsedMicros={}",
                     entity.getUUID(),
                     physicsSystem.getLevel().dimension().location(),
                     entity.tickCount,
                     hitboxQueries,
+                    hitboxesTested,
                     uniqueCandidates.size(),
                     intersectingCandidates,
                     blocksTested,
@@ -428,7 +462,8 @@ public final class SegmentCollisionRig {
                     shapeAabbCandidates,
                     satContacts,
                     appliedImpulses,
-                    arbitraryObjects
+                    arbitraryObjects,
+                    elapsedMicros
             );
         }
     }
@@ -786,6 +821,12 @@ public final class SegmentCollisionRig {
         }
 
         return result;
+    }
+
+    private static boolean intersects(final BoundingBox3d first, final AABB second) {
+        return first.maxX() >= second.minX && first.minX() <= second.maxX
+                && first.maxY() >= second.minY && first.minY() <= second.maxY
+                && first.maxZ() >= second.minZ && first.minZ() <= second.maxZ;
     }
 
     private static AABB toLocalBounds(final ServerSubLevel subLevel, final AABB worldBounds) {
