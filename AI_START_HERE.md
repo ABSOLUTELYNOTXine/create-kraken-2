@@ -1566,3 +1566,10 @@ The ZIP contains the Mod JAR and Sources JAR; `ZipFile.testzip()` passed. The th
 
 Bytecode inspection confirms the new `nextTargetReplanTick` state, direct-corridor helper `localSegmentBounds`, pathfinder timing diagnostic, and updated entity tick methods are compiled into the JAR. This verifies CI compile/package and source-to-artifact parity, not in-game chase performance or collision acceptance.
 
+
+
+## Build #196 forensic audit — diagnosis remains open
+
+A source/log audit found several unmeasured chase costs beyond normal path creation: per-target visibility rays and Sable SubLevel probes; two-tick active-route validation that builds fresh PathQuery snapshots; capture/extraction collision queries; repeated 42-hitbox transforms/contact passes in the XPBD solver; and Player movement Mixin collision work. The available main logs expose only the legacy combined `simulationMicros`, so they cannot identify which phase produced the 75–320 ms spikes. Build #196 remains CI compile/package verified; in-game performance and collision acceptance are not established.
+
+See `docs/create-kraken/TEST_REPORT_062_BUILD196_CHASE_PERFORMANCE_FORENSIC_AUDIT.md`. Recommended next step: diagnostics-only Build #197 with per-phase counters/timers. Do not change gameplay or solver parameters until fresh runtime logs identify the hot path.
