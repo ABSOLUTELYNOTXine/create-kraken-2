@@ -1573,3 +1573,12 @@ Bytecode inspection confirms the new `nextTargetReplanTick` state, direct-corrid
 A source/log audit found several unmeasured chase costs beyond normal path creation: per-target visibility rays and Sable SubLevel probes; two-tick active-route validation that builds fresh PathQuery snapshots; capture/extraction collision queries; repeated 42-hitbox transforms/contact passes in the XPBD solver; and Player movement Mixin collision work. The available main logs expose only the legacy combined `simulationMicros`, so they cannot identify which phase produced the 75–320 ms spikes. Build #196 remains CI compile/package verified; in-game performance and collision acceptance are not established.
 
 See `docs/create-kraken/TEST_REPORT_062_BUILD196_CHASE_PERFORMANCE_FORENSIC_AUDIT.md`. Recommended next step: diagnostics-only Build #197 with per-phase counters/timers. Do not change gameplay or solver parameters until fresh runtime logs identify the hot path.
+
+
+## Build #198 — chase hot-path optimization
+
+Code commit: `d5c917b9bd39cd047a5f05cd74d205256a80872d`. The chase hot-path pass reuses one Sable SubLevel broadphase candidate list across all sensor-to-target rays within a perception evaluation, skips aim points that cannot beat the nearest visible result, avoids redundant immutable BlockPos/cache/list allocations, and reuses the final 42-OBB transform when the final block-contact pass applies no correction. If a block correction occurs, hitboxes are transformed again before entity contacts. Solver iterations, collision extents/clearances, contact rules, sensing cadence and AI/physics tuning are unchanged.
+
+GitHub Actions Build #198: **SUCCESS**, run [47108295431](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47108295431), artifact ID `15720278810`. The downloaded ZIP digest and integrity were verified; all three modified sources in the Sources JAR match the commit; bytecode inspection confirms the new query and final-contact reuse methods are compiled. See `docs/create-kraken/TEST_REPORT_063_BUILD198_CHASE_HOTPATH_OPTIMIZATION.md`.
+
+**Runtime performance acceptance remains pending.** Build #198 has not yet been measured in Minecraft; do not claim TPS improvement until a fresh same-scenario log is reviewed.
