@@ -166,7 +166,7 @@ Build #196 tests a narrow direct route before constructing the full A* search sn
 
 ## Build #206 — wall re-approach, tip-first passage and three-link capture
 
-Source commit: `d3014829e4068e766e5172ed1440e9e46aa67c31`. The pursuit brain now physically backs the chain along its ingress trail, or toward a bounded back-off goal when no useful trail exists, before attempting the route again. Passage clearance is derived from the model BODY cross-section and aligned to the intended tip travel direction. The first route edge may only leave a shallow existing clearance overlap in the outward direction; it does not ignore block, peer-arm or Sable collision geometry.
+Source commit: `3b143319d050d942ae8d48e82d0c840e2d989858`. The pursuit brain now physically backs the chain along its ingress trail, or toward a bounded back-off goal when no useful trail exists, before attempting the route again. Passage clearance is derived from the maximum cross-section of all model hitbox parts and aligned to the intended tip travel direction. The first route edge may only leave a shallow existing clearance overlap in the outward direction; it does not ignore block, peer-arm or Sable collision geometry.
 
 Target contact on terminal segments 9, 8 or 7 starts the wrap. The target hand-off is segment-specific: 9→8→7, 8→7, or position hold when first contacted by segment 7. The triangle closure gate remains required before lift.
 

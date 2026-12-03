@@ -1650,7 +1650,7 @@ Source logs: [Kraken 1 latest](https://github.com/ABSOLUTELYNOTXine/LOGS-AND-SHI
 
 ## 90. Build #206 — wall re-approach, tip-led passage and terminal-link capture
 
-The current implementation adds a physical reverse-ingress/back-off maneuver after blocked or stalled pursuit, then replans from the new tip position. The passage sweep uses model-derived directional cross-section clearance with a first-edge-only outward recovery from wall clearance contact; block, peer-arm and Sable collision checks remain active. A* diagnostics distinguish rejection by world blocks, peer arms and Sable SubLevels.
+The current implementation adds a physical reverse-ingress/back-off maneuver after blocked or stalled pursuit, then replans from the new tip position. The passage sweep uses a directional cross-section envelope derived from all model hitbox parts with a first-edge-only outward recovery from wall clearance contact; block, peer-arm and Sable collision checks remain active. A* diagnostics distinguish rejection by world blocks, peer arms and Sable SubLevels.
 
 Capture now begins on any of terminal links 9, 8 or 7. Segment 9 transfers through segment 8 to the segment-7 support, segment 8 transfers to segment 7, and segment 7 preserves its initial contact position while the triangle closes. These are continuous chain/target hand-off goals, not target teleports.
 

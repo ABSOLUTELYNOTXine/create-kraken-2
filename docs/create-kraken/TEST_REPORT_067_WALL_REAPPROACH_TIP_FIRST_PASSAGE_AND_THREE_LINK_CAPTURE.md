@@ -2,7 +2,7 @@
 
 Date: 2026-12-03  
 Branch: `rebuild/build104-foundation`  
-Code commit: `d3014829e4068e766e5172ed1440e9e46aa67c31`  
+Code commit: `3b143319d050d942ae8d48e82d0c840e2d989858`  
 Minecraft: 1.21.1 / NeoForge 21.1.x / Java 21
 
 ## 1. Owner request
@@ -35,7 +35,7 @@ The previous pathfinder used one isotropic sphere derived from the largest model
 
 The pursuit sweep now:
 
-- derives maximum BODY cross-section extents from the model's segment hitboxes;
+- derives the maximum local X/Z cross-section envelope from all model hitbox parts;
 - aligns those extents to the current terminal-segment orientation and planned travel direction;
 - projects that oriented cross-section into world-axis clearance for the query;
 - retains exact block, peer-arm and Sable SubLevel collision checks for each route edge.
@@ -88,7 +88,7 @@ The 349 async path results contained 341 `NO_PATH` requests with one A* expansio
 
 ## 6. Build and runtime verification boundary
 
-GitHub Actions Build #204 compiled and uploaded an artifact for the first implementation commit. Builds #205 and #206 validate the follow-up support-link and exact-wall-contact corrections. The final code source for this report is `d3014829e4068e766e5172ed1440e9e46aa67c31`.
+GitHub Actions Build #204 compiled and uploaded an artifact for the first implementation commit. Builds #205 and #206 validate the follow-up support-link and exact-wall-contact corrections. The final code source for this report is `3b143319d050d942ae8d48e82d0c840e2d989858`.
 
 CI compile/package success does not prove Minecraft runtime behavior. The owner must test:
 
