@@ -740,9 +740,6 @@ public final class TentaclePathfinder {
         double halfZ = 0.12;
         for (final SegmentHitboxGroup group : SegmentCollisionRig.instance().groups()) {
             for (final AccurateHitbox part : group.parts()) {
-                if (part.kind() != AccurateHitbox.PartKind.BODY) {
-                    continue;
-                }
                 halfX = Math.max(
                         halfX,
                         Math.max(Math.abs(part.min().x), Math.abs(part.max().x)) * scale / 16.0
