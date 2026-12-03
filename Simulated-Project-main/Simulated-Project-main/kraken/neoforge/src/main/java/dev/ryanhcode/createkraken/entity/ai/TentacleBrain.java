@@ -668,7 +668,7 @@ public final class TentacleBrain {
         return this.smoothGoal(tentacle, waypoint);
     }
 
-    private void recordIngressPoint(    private void recordIngressPoint(final Vec3 position) {
+    private void recordIngressPoint(final Vec3 position) {
         if (!this.ingressTrail.isEmpty()
                 && this.ingressTrail.getLast().distanceToSqr(position)
                 < ROUTE_POINT_MIN_DISTANCE * ROUTE_POINT_MIN_DISTANCE) {
@@ -1162,7 +1162,7 @@ public final class TentacleBrain {
         );
     }
 
-    private Vec3 tickExtraction(    private Vec3 tickExtraction(
+    private Vec3 tickExtraction(
             final TentacleEntity tentacle,
             final long gameTime,
             final Vec3 currentTip
@@ -1665,7 +1665,7 @@ public final class TentacleBrain {
         return new NavigationDecision(path.getFirst(), false, true, false);
     }
 
-    private boolean isStalled(    private boolean isStalled(
+    private boolean isStalled(
             final Vec3 tipPosition,
             final Vec3 goal,
             final int tick,
