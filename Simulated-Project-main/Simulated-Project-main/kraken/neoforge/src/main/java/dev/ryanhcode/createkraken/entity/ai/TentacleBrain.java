@@ -116,6 +116,8 @@ public final class TentacleBrain {
     private AABB captureWrapStartBounds;
     private AABB releaseWrapBounds;
     private boolean captureClaimed;
+    private int captureContactSegment = TentacleSimulation.SEGMENT_COUNT - 1;
+    private int wallReapproachCount;
 
     public List<TargetCandidate> findCandidates(final TentacleEntity tentacle) {
         final double maxReach = tentacle.simulation().maximumReach() * 0.90;
@@ -492,13 +494,15 @@ public final class TentacleBrain {
                 : targetVisible
                 ? currentPerception.anchor()
                 : this.rememberedTargetAnchor(tipPosition, gameTime, 0.0);
-        if (this.taskRole != TaskRole.FLANK
-                && SegmentCollisionRig.instance().touchesTipSegment(
+        final int contactSegment = this.taskRole == TaskRole.FLANK
+                ? -1
+                : SegmentCollisionRig.instance().terminalContactSegment(
                         tentacle,
                         this.target.getBoundingBox()
-                )) {
+                );
+        if (contactSegment >= 7) {
             KrakenMind.releasePassage(tentacle);
-            this.beginWrapping(tentacle, gameTime);
+            this.beginWrapping(tentacle, gameTime, contactSegment);
             return tipPosition;
         }
 
@@ -515,6 +519,9 @@ public final class TentacleBrain {
         }
 
         final NavigationDecision navigation = this.navigate(tentacle, targetAnchor);
+        if (this.state == State.RETREATING) {
+            return this.tickRetreat(tentacle);
+        }
         if (navigation.blocked()) {
             this.state = State.BLOCKED;
         } else if (navigation.usingWaypoint()) {
@@ -582,6 +589,14 @@ public final class TentacleBrain {
         return prediction;
     }
 
+    private boolean beginWallReapproach(final TentacleEntity tentacle) {
+        if (this.target == null || this.wallReapproachCount >= 2) {
+            return false;
+        }
+        this.wallReapproachCount++;
+        return this.beginRetreat(tentacle);
+    }
+
     private boolean beginRetreat(final TentacleEntity tentacle) {
         KrakenMind.releasePassage(tentacle);
         if (this.navigationRequest != null) this.navigationRequest.cancel();
@@ -592,9 +607,42 @@ public final class TentacleBrain {
         this.nextRetreatRetryTick = tentacle.tickCount;
         if (this.ingressTrail.size() < 2) {
             this.ingressTrail.clear();
-            this.retreatPath = List.of();
+            final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
+            if (this.target == null || !this.hasRecentTargetMemory(tentacle.level().getGameTime())) {
+                this.retreatPath = List.of();
+                this.retreatPathIndex = 0;
+                return false;
+            }
+            final Vec3 observedAnchor = this.lastVisibleTargetAnchor != null
+                    ? this.lastVisibleTargetAnchor
+                    : this.rememberedTargetAnchor(tipPosition, tentacle.level().getGameTime(), 0.0);
+            Vec3 away = tipPosition.subtract(observedAnchor);
+            if (away.lengthSqr() < 1.0E-6) {
+                away = tipPosition.subtract(tentacle.position());
+            }
+            if (away.lengthSqr() < 1.0E-6) {
+                away = tentacle.simulation().getRestDirection(TentacleSimulation.SEGMENT_COUNT - 1);
+            }
+            if (away.lengthSqr() < 1.0E-6) {
+                this.retreatPath = List.of();
+                this.retreatPathIndex = 0;
+                return false;
+            }
+            final Vec3 backoffGoal = tipPosition.add(
+                    away.normalize().scale(averageLinkLength(tentacle) * 2.25)
+            );
+            this.retreatPath = List.of(backoffGoal);
             this.retreatPathIndex = 0;
-            return false;
+            if (!TentaclePathfinder.hasClearSegment(tentacle, tipPosition, backoffGoal)) {
+                this.retreatRequest = TentaclePathfinder.beginPathRequest(
+                        tentacle, tipPosition, backoffGoal
+                );
+            }
+            this.navigationPath = List.of();
+            this.navigationPathIndex = 0;
+            this.filteredNavigationGoal = null;
+            this.state = State.RETREATING;
+            return true;
         }
 
         this.recordIngressPoint(tentacle.simulation().getTipWorldPosition(tentacle));
@@ -622,8 +670,11 @@ public final class TentacleBrain {
             this.retreatPath = List.of();
             this.retreatPathIndex = 0;
             this.ingressTrail.clear();
-            this.state = State.SEARCHING;
+            this.state = this.target == null ? State.SEARCHING : State.APPROACHING;
             this.filteredNavigationGoal = null;
+            this.lastPlannedTargetPosition = null;
+            this.navigationBlocked = false;
+            this.nextBlockedRetryTick = tentacle.tickCount;
             return tipPosition;
         }
 
@@ -635,8 +686,11 @@ public final class TentacleBrain {
                 this.retreatPath = List.of();
                 this.retreatPathIndex = 0;
                 this.ingressTrail.clear();
-                this.state = State.SEARCHING;
+                this.state = this.target == null ? State.SEARCHING : State.APPROACHING;
                 this.filteredNavigationGoal = null;
+                this.lastPlannedTargetPosition = null;
+                this.navigationBlocked = false;
+                this.nextBlockedRetryTick = tentacle.tickCount;
                 return tipPosition;
             }
             waypoint = this.retreatPath.get(this.retreatPathIndex);
@@ -682,7 +736,11 @@ public final class TentacleBrain {
         this.ingressTrail.add(position);
     }
 
-    private void beginWrapping(final TentacleEntity tentacle, final long gameTime) {
+    private void beginWrapping(
+            final TentacleEntity tentacle,
+            final long gameTime,
+            final int contactSegment
+    ) {
         if (this.navigationRequest != null) this.navigationRequest.cancel();
         this.navigationRequest = null;
         this.navigationRequestGoalPosition = null;
@@ -694,6 +752,8 @@ public final class TentacleBrain {
         }
 
         this.captureClaimed = true;
+        this.captureContactSegment = Mth.clamp(contactSegment, 7, TentacleSimulation.SEGMENT_COUNT - 1);
+        this.wallReapproachCount = 0;
         this.captureStartPosition = this.target.position();
         this.captureWrapStartBounds = this.target.getBoundingBox();
         this.extractionPath = List.of();
@@ -1290,6 +1350,14 @@ public final class TentacleBrain {
                 .getSegmentMidpointWorldPosition(tentacle, 8)
                 .add(0.0, -targetHalfHeight, 0.0);
         final Vec3 supportGrip = this.getTerminalAttachmentFeetPosition(tentacle);
+        if (this.captureContactSegment <= 7) {
+            return supportGrip;
+        }
+        if (this.captureContactSegment == 8) {
+            return start.scale(oneMinusT * oneMinusT)
+                    .add(secondLinkGrip.scale(2.0 * oneMinusT * t))
+                    .add(supportGrip.scale(t * t));
+        }
 
         return start.scale(oneMinusT * oneMinusT * oneMinusT)
                 .add(tipGrip.scale(3.0 * oneMinusT * oneMinusT * t))
@@ -1394,6 +1462,7 @@ public final class TentacleBrain {
         this.captureClaimed = false;
         this.releaseWrapBounds = null;
         this.captureStartPosition = null;
+        this.captureContactSegment = TentacleSimulation.SEGMENT_COUNT - 1;
         this.liftedTargetPosition = null;
         this.captureWrapStartBounds = null;
         this.extractionPath = List.of();
@@ -1574,6 +1643,9 @@ public final class TentacleBrain {
                     KrakenMind.releasePassage(tentacle);
                     this.navigationPath = List.of();
                     this.navigationPathIndex = 0;
+                    if (this.beginWallReapproach(tentacle)) {
+                        return new NavigationDecision(tipPosition, false, false, true);
+                    }
                     this.navigationBlocked = true;
                     this.nextBlockedRetryTick = tick + BLOCKED_RETRY_TICKS;
                     return new NavigationDecision(tipPosition, false, false, true);
@@ -1586,6 +1658,9 @@ public final class TentacleBrain {
                     this.navigationPath = List.of();
                     this.navigationPathIndex = 0;
                     this.navigationBlocked = false;
+                    if (this.beginWallReapproach(tentacle)) {
+                        return new NavigationDecision(tipPosition, false, false, true);
+                    }
                     this.nextBlockedRetryTick = tick;
                 } else {
                     KrakenMind.releasePassage(tentacle);
@@ -1611,6 +1686,9 @@ public final class TentacleBrain {
                 this.navigationPath = List.of();
                 this.navigationPathIndex = 0;
                 this.navigationBlocked = false;
+                if (this.beginWallReapproach(tentacle)) {
+                    return new NavigationDecision(tipPosition, false, false, true);
+                }
                 this.nextBlockedRetryTick = tick;
             } else {
                 return new NavigationDecision(waypoint, false, true, false);
@@ -1643,11 +1721,15 @@ public final class TentacleBrain {
         this.lastPlannedTargetPosition = requestGoal;
         this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
         if (path == null || path.isEmpty()) {
+            if (this.beginWallReapproach(tentacle)) {
+                return new NavigationDecision(tipPosition, false, false, true);
+            }
             this.navigationBlocked = true;
             this.nextBlockedRetryTick = tick + BLOCKED_RETRY_TICKS;
             return new NavigationDecision(tipPosition, false, false, true);
         }
 
+        this.wallReapproachCount = 0;
         this.navigationPath = path;
         this.navigationPathIndex = 0;
         this.navigationBlocked = false;
@@ -1884,6 +1966,7 @@ public final class TentacleBrain {
         this.nextBlockedRetryTick = 0;
         this.nextTargetReplanTick = 0;
         this.navigationBlocked = false;
+        this.wallReapproachCount = 0;
     }
 
     private static double averageLinkLength(final TentacleEntity tentacle) {

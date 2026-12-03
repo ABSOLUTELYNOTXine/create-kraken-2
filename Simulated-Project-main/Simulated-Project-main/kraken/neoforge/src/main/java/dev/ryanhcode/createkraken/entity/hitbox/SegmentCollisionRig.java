@@ -701,6 +701,15 @@ public final class SegmentCollisionRig {
         }
 
         public boolean isSegmentClear(final Vec3 start, final Vec3 end, final Vec3 clearance) {
+            return this.isSegmentClear(start, end, clearance, false);
+        }
+
+        public boolean isSegmentClear(
+                final Vec3 start,
+                final Vec3 end,
+                final Vec3 clearance,
+                final boolean allowStartOverlap
+        ) {
             final AABB queryBounds = new AABB(
                     Math.min(start.x, end.x) - clearance.x,
                     Math.min(start.y, end.y) - clearance.y,
@@ -726,11 +735,20 @@ public final class SegmentCollisionRig {
                     continue;
                 }
                 for (final WorldHitbox obstacle : candidates) {
-                    if (this.tested.add(obstacle)
-                            && obstacle.bounds().inflate(clearance.x, clearance.y, clearance.z).intersects(queryBounds)
-                            && obstacle.intersectsSegment(start, end, clearance)) {
-                        return false;
+                    final AABB obstacleBounds = obstacle.bounds();
+                    final AABB expandedBounds = obstacleBounds.inflate(
+                            clearance.x, clearance.y, clearance.z
+                    );
+                    if (!this.tested.add(obstacle) || !expandedBounds.intersects(queryBounds)
+                            || !obstacle.intersectsSegment(start, end, clearance)) {
+                        continue;
                     }
+                    if (allowStartOverlap && isMovingOutOfClearance(
+                            start, end, obstacleBounds, expandedBounds
+                    )) {
+                        continue;
+                    }
+                    return false;
                 }
             }
             return true;
@@ -738,6 +756,30 @@ public final class SegmentCollisionRig {
 
         public int obstacleCount() {
             return this.obstacles.values().stream().mapToInt(List::size).sum();
+        }
+
+        private static boolean isMovingOutOfClearance(
+                final Vec3 start,
+                final Vec3 end,
+                final AABB obstacleBounds,
+                final AABB expandedBounds
+        ) {
+            if (!contains(expandedBounds, start) || contains(expandedBounds, end)) {
+                return false;
+            }
+            final Vec3 nearest = new Vec3(
+                    Mth.clamp(start.x, obstacleBounds.minX, obstacleBounds.maxX),
+                    Mth.clamp(start.y, obstacleBounds.minY, obstacleBounds.maxY),
+                    Mth.clamp(start.z, obstacleBounds.minZ, obstacleBounds.maxZ)
+            );
+            final Vec3 outward = start.subtract(nearest);
+            return outward.lengthSqr() > 1.0E-8 && end.subtract(start).dot(outward) > 1.0E-8;
+        }
+
+        private static boolean contains(final AABB bounds, final Vec3 point) {
+            return point.x >= bounds.minX && point.x <= bounds.maxX
+                    && point.y >= bounds.minY && point.y <= bounds.maxY
+                    && point.z >= bounds.minZ && point.z <= bounds.maxZ;
         }
     }
 
@@ -850,17 +892,36 @@ public final class SegmentCollisionRig {
         return false;
     }
 
-    public boolean touchesTerminalSegments(final TentacleEntity entity, final AABB targetBounds) {
+    public int terminalContactSegment(final TentacleEntity entity, final AABB targetBounds) {
         final AABB contactBounds = targetBounds.inflate(0.035);
+        final Vec3 targetCenter = contactBounds.getCenter();
+        int contactSegment = -1;
+        double shallowestPenetration = Double.POSITIVE_INFINITY;
+        double closestCenterDistance = Double.POSITIVE_INFINITY;
         for (final WorldHitbox hitbox : this.transform(entity, 1.0F)) {
-            if (hitbox.segmentIndex() < 7 || !hitbox.bounds().intersects(contactBounds)) {
+            if (hitbox.segmentIndex() < 7 || hitbox.segmentIndex() >= TentacleSimulation.SEGMENT_COUNT
+                    || !hitbox.bounds().intersects(contactBounds)) {
                 continue;
             }
-            if (hitbox.intersects(contactBounds)) {
-                return true;
+            final Optional<Penetration> penetration = hitbox.penetration(contactBounds);
+            if (penetration.isEmpty()) {
+                continue;
+            }
+            final double depth = penetration.get().depth();
+            final double centerDistance = hitbox.center().distanceToSqr(targetCenter);
+            if (depth < shallowestPenetration - SAT_EPSILON
+                    || Math.abs(depth - shallowestPenetration) <= SAT_EPSILON
+                    && centerDistance < closestCenterDistance) {
+                shallowestPenetration = depth;
+                closestCenterDistance = centerDistance;
+                contactSegment = hitbox.segmentIndex();
             }
         }
-        return false;
+        return contactSegment;
+    }
+
+    public boolean touchesTerminalSegments(final TentacleEntity entity, final AABB targetBounds) {
+        return this.terminalContactSegment(entity, targetBounds) >= 7;
     }
 
     public boolean intersects(final TentacleEntity entity, final AABB targetBounds) {
