@@ -67,6 +67,7 @@ public final class TentacleBrain {
     private Vec3 primaryBasePosition;
     private UUID navigationTargetId;
     private TentaclePathfinder.PathRequest navigationRequest;
+    private Vec3 navigationRequestGoalPosition;
     private TentaclePathfinder.PathRequest retreatRequest;
     private List<Vec3> navigationPath = List.of();
     private int navigationPathIndex;
@@ -585,6 +586,7 @@ public final class TentacleBrain {
         KrakenMind.releasePassage(tentacle);
         if (this.navigationRequest != null) this.navigationRequest.cancel();
         this.navigationRequest = null;
+        this.navigationRequestGoalPosition = null;
         if (this.retreatRequest != null) this.retreatRequest.cancel();
         this.retreatRequest = null;
         this.nextRetreatRetryTick = tentacle.tickCount;
@@ -683,6 +685,7 @@ public final class TentacleBrain {
     private void beginWrapping(final TentacleEntity tentacle, final long gameTime) {
         if (this.navigationRequest != null) this.navigationRequest.cancel();
         this.navigationRequest = null;
+        this.navigationRequestGoalPosition = null;
         this.navigationPath = List.of();
         this.navigationPathIndex = 0;
         if (this.target == null || !TentacleCaptureManager.capture(this.target, tentacle)) {
@@ -1622,6 +1625,7 @@ public final class TentacleBrain {
         if (this.navigationRequest == null) {
             this.lastPlannedTargetPosition = targetPosition;
             this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
+            this.navigationRequestGoalPosition = targetPosition;
             this.navigationRequest = TentaclePathfinder.beginPathRequest(tentacle, tipPosition, targetPosition);
         }
         this.navigationRequest.advance();
@@ -1632,7 +1636,11 @@ public final class TentacleBrain {
 
         final List<Vec3> path = this.navigationRequest.result();
         this.navigationRequest = null;
-        this.lastPlannedTargetPosition = targetPosition;
+        final Vec3 requestGoal = this.navigationRequestGoalPosition == null
+                ? targetPosition
+                : this.navigationRequestGoalPosition;
+        this.navigationRequestGoalPosition = null;
+        this.lastPlannedTargetPosition = requestGoal;
         this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
         if (path == null || path.isEmpty()) {
             this.navigationBlocked = true;
@@ -1861,6 +1869,7 @@ public final class TentacleBrain {
     private void resetNavigation() {
         if (this.navigationRequest != null) this.navigationRequest.cancel();
         this.navigationRequest = null;
+        this.navigationRequestGoalPosition = null;
         if (this.retreatRequest != null) this.retreatRequest.cancel();
         this.retreatRequest = null;
         this.filteredNavigationGoal = null;

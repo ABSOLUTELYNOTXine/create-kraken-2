@@ -1045,7 +1045,7 @@ public final class TentaclePathfinder {
         private final boolean includeTentacleObstacles;
         private final Map<BlockPos, List<AABB>> worldObstacles = new HashMap<>();
         private final Map<BlockPos, List<SegmentCollisionRig.WorldHitbox>> tentacleObstacles = new HashMap<>();
-        private final java.util.Iterator<BlockPos.MutableBlockPos> positions;
+        private final java.util.Iterator<BlockPos> positions;
         private final SegmentCollisionRig.PathCollisionSnapshotBuilder subLevelBuilder;
 
         private boolean worldComplete;

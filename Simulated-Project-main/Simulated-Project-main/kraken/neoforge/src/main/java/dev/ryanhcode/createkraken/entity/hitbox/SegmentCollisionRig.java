@@ -554,7 +554,7 @@ public final class SegmentCollisionRig {
         private int shapeCount;
         private ServerSubLevel currentSubLevel;
         private Pose3dc currentPose;
-        private java.util.Iterator<BlockPos.MutableBlockPos> positions;
+        private java.util.Iterator<BlockPos> positions;
         private boolean complete;
         private boolean failed;
 
@@ -620,7 +620,7 @@ public final class SegmentCollisionRig {
                     final int worldMaxX = Mth.floor(indexedBounds.maxX - 1.0E-6);
                     final int worldMaxY = Mth.floor(indexedBounds.maxY - 1.0E-6);
                     final int worldMaxZ = Mth.floor(indexedBounds.maxZ - 1.0E-6);
-                    for (final BlockPos.MutableBlockPos worldCell : BlockPos.betweenClosed(
+                    for (final BlockPos worldCell : BlockPos.betweenClosed(
                             worldMinX, worldMinY, worldMinZ, worldMaxX, worldMaxY, worldMaxZ
                     )) {
                         this.obstacles.computeIfAbsent(worldCell.immutable(), ignored -> new ArrayList<>())
