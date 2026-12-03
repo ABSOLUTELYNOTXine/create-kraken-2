@@ -333,7 +333,10 @@ public final class SegmentCollisionRig {
             final AABB hitboxBounds = hitbox.bounds();
 
             for (final ServerSubLevel subLevel : broadphaseCandidates) {
-                if (!intersects(subLevel.boundingBox(), hitboxBounds)) {
+                final var subLevelBounds = subLevel.boundingBox();
+                if (subLevelBounds.maxX() < hitboxBounds.minX || subLevelBounds.minX() > hitboxBounds.maxX
+                        || subLevelBounds.maxY() < hitboxBounds.minY || subLevelBounds.minY() > hitboxBounds.maxY
+                        || subLevelBounds.maxZ() < hitboxBounds.minZ || subLevelBounds.minZ() > hitboxBounds.maxZ) {
                     continue;
                 }
                 intersectingCandidates++;
@@ -821,12 +824,6 @@ public final class SegmentCollisionRig {
         }
 
         return result;
-    }
-
-    private static boolean intersects(final BoundingBox3d first, final AABB second) {
-        return first.maxX() >= second.minX && first.minX() <= second.maxX
-                && first.maxY() >= second.minY && first.minY() <= second.maxY
-                && first.maxZ() >= second.minZ && first.minZ() <= second.maxZ;
     }
 
     private static AABB toLocalBounds(final ServerSubLevel subLevel, final AABB worldBounds) {
