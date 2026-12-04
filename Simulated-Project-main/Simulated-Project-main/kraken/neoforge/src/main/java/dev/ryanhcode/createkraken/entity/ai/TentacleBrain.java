@@ -2090,7 +2090,7 @@ public final class TentacleBrain {
                 path = List.of(targetPosition);
             } else {
                 final List<Vec3> retargeted = new ArrayList<>(path);
-                retargeted.set(retargeted.size() - 1, targetPosition);
+                retargeted.add(targetPosition);
                 path = List.copyOf(retargeted);
             }
         }
