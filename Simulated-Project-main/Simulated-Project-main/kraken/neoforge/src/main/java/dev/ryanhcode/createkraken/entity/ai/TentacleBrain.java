@@ -724,17 +724,6 @@ public final class TentacleBrain {
         }
 
         Vec3 waypoint = this.retreatPath.get(this.retreatPathIndex);
-        final double arrivalDistance = Math.max(0.18, averageLinkLength(tentacle) * ROUTE_ARRIVAL_DISTANCE_LINKS);
-        if (tipPosition.distanceToSqr(waypoint) <= arrivalDistance * arrivalDistance) {
-            this.retreatPathIndex++;
-            if (this.retreatPathIndex >= this.retreatPath.size()) {
-                this.finishRetreat(tentacle);
-                return tipPosition;
-            }
-            waypoint = this.retreatPath.get(this.retreatPathIndex);
-            this.nextRetreatValidationTick = tentacle.tickCount;
-        }
-
         if (this.retreatAwaitingRetry) {
             if (tentacle.tickCount < this.nextRetreatRetryTick) {
                 return tipPosition;
@@ -749,6 +738,16 @@ public final class TentacleBrain {
             this.nextRetreatRetryTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
             this.nextRetreatValidationTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
             return tipPosition;
+        }
+        final double arrivalDistance = Math.max(0.18, averageLinkLength(tentacle) * ROUTE_ARRIVAL_DISTANCE_LINKS);
+        if (tipPosition.distanceToSqr(waypoint) <= arrivalDistance * arrivalDistance) {
+            this.retreatPathIndex++;
+            if (this.retreatPathIndex >= this.retreatPath.size()) {
+                this.finishRetreat(tentacle);
+                return tipPosition;
+            }
+            waypoint = this.retreatPath.get(this.retreatPathIndex);
+            this.nextRetreatValidationTick = tentacle.tickCount;
         }
 
         if (this.retreatRequest != null) {
