@@ -39,7 +39,7 @@ The articulated nodes remain moved only by the existing simulation/solver. There
 `findPerception()` evaluates four sensor positions against up to five target aim points, for a maximum of 20 rays per candidate. Build #198 reduced repeated Sable broadphase lookups to one query per perception evaluation, but `SubLevelSegmentQuery.isSegmentClear()` still reread block states, collision VoxelShapes and transformed the same block shapes for every candidate ray. It also sampled the live SubLevel pose independently for each ray.
 
 The new per-evaluation query:
-- freezes each candidate SubLevel pose once;
+- freezes each candidate SubLevel pose and its world-space broadphase bounds once;
 - caches each local SubLevel block's transformed collision shapes and reuses them across candidate rays;
 - applies a shared 4,096 block-position / 1.5 ms budget for the entire perception evaluation;
 - fails closed (the ray is not considered visible) if the query leaves its aggregate bounds or exceeds the budget.

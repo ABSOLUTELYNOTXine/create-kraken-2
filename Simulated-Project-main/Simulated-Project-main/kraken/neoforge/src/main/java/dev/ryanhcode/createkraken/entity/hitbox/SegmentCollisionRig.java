@@ -525,7 +525,7 @@ public final class SegmentCollisionRig {
                 searchBounds,
                 clearance,
                 findIntersectingSubLevels(entity, collectionBounds).stream()
-                        .map(subLevel -> new PathSubLevelSnapshot(subLevel, new Pose3d(subLevel.logicalPose())))
+                        .map(subLevel -> PathSubLevelSnapshot.capture(subLevel))
                         .toList()
         );
     }
@@ -823,7 +823,7 @@ public final class SegmentCollisionRig {
             final long deadlineNanos
     ) {
         final List<PathSubLevelSnapshot> candidates = findIntersectingSubLevels(entity, worldBounds).stream()
-                .map(subLevel -> new PathSubLevelSnapshot(subLevel, new Pose3d(subLevel.logicalPose())))
+                .map(subLevel -> PathSubLevelSnapshot.capture(subLevel))
                 .toList();
         return new SubLevelSegmentQuery(worldBounds, candidates, deadlineNanos);
     }
@@ -898,7 +898,7 @@ public final class SegmentCollisionRig {
                 if (subLevel.isRemoved()) {
                     continue;
                 }
-                final var worldBounds = subLevel.boundingBox();
+                final AABB worldBounds = snapshot.worldBounds();
                 if (worldBounds.maxX() < queryBounds.minX || worldBounds.minX() > queryBounds.maxX
                         || worldBounds.maxY() < queryBounds.minY || worldBounds.minY() > queryBounds.maxY
                         || worldBounds.maxZ() < queryBounds.minZ || worldBounds.minZ() > queryBounds.maxZ) {
@@ -1201,7 +1201,19 @@ public final class SegmentCollisionRig {
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    private record PathSubLevelSnapshot(ServerSubLevel subLevel, Pose3d pose) {
+    private record PathSubLevelSnapshot(ServerSubLevel subLevel, Pose3d pose, AABB worldBounds) {
+        private static PathSubLevelSnapshot capture(final ServerSubLevel subLevel) {
+            final Pose3d pose = new Pose3d(subLevel.logicalPose());
+            final var bounds = subLevel.boundingBox();
+            return new PathSubLevelSnapshot(
+                    subLevel,
+                    pose,
+                    new AABB(
+                            bounds.minX(), bounds.minY(), bounds.minZ(),
+                            bounds.maxX(), bounds.maxY(), bounds.maxZ()
+                    )
+            );
+        }
     }
 
     private static WorldHitbox transformSubLevelShape(
