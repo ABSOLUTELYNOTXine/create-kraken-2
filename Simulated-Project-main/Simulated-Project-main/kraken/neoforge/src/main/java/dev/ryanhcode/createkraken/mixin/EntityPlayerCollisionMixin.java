@@ -63,7 +63,7 @@ public abstract class EntityPlayerCollisionMixin {
 
         final Set<TentacleEntity> tentacles = create_kraken$findTentacles(
                 player,
-                movementBounds.inflate(40.0)
+                movementBounds
         );
         if (tentacles.isEmpty()) {
             return;
@@ -204,13 +204,22 @@ public abstract class EntityPlayerCollisionMixin {
         final Level level = player.level();
         final Set<TentacleEntity> tentacles = create_kraken$findTentacles(
                 player,
-                player.getBoundingBox().inflate(40.0)
+                player.getBoundingBox()
         );
         if (tentacles.isEmpty()) {
             return;
         }
 
         final SegmentCollisionRig rig = SegmentCollisionRig.instance();
+        final Map<TentacleEntity, List<SegmentCollisionRig.WorldHitbox>> collisionHitboxes =
+                new IdentityHashMap<>();
+        for (final TentacleEntity tentacle : tentacles) {
+            if (!tentacle.isRemoved() && tentacle.isAlive()
+                    && !TentacleCaptureManager.shouldSkipTentaclePlayerCollision(player, tentacle)) {
+                collisionHitboxes.put(tentacle, rig.transform(tentacle, 1.0F));
+            }
+        }
+
         int correctionPasses = 0;
         int blockedCandidates = 0;
         double correctionDistance = 0.0;
@@ -219,13 +228,9 @@ public abstract class EntityPlayerCollisionMixin {
             final AABB playerBounds = player.getBoundingBox();
             PenetrationCorrection bestCorrection = null;
 
-            for (final TentacleEntity tentacle : tentacles) {
-                if (tentacle.isRemoved() || !tentacle.isAlive()
-                        || TentacleCaptureManager.shouldSkipTentaclePlayerCollision(player, tentacle)) {
-                    continue;
-                }
-
-                for (final SegmentCollisionRig.WorldHitbox hitbox : rig.transform(tentacle, 1.0F)) {
+            for (final Map.Entry<TentacleEntity, List<SegmentCollisionRig.WorldHitbox>> entry
+                    : collisionHitboxes.entrySet()) {
+                for (final SegmentCollisionRig.WorldHitbox hitbox : entry.getValue()) {
                     if (!hitbox.bounds().intersects(playerBounds)) {
                         continue;
                     }
@@ -307,11 +312,22 @@ public abstract class EntityPlayerCollisionMixin {
     @Unique
     private static Set<TentacleEntity> create_kraken$findTentacles(
             final Player player,
-            final AABB searchBounds
+            final AABB collisionBounds
     ) {
+        final AABB entitySearchBounds = collisionBounds.inflate(40.0);
         final Set<TentacleEntity> tentacles = Collections.newSetFromMap(new IdentityHashMap<>());
         tentacles.addAll(TentaclePhysicsHandler.getTracked(player.level()));
-        tentacles.addAll(player.level().getEntitiesOfClass(TentacleEntity.class, searchBounds));
+        tentacles.addAll(player.level().getEntitiesOfClass(TentacleEntity.class, entitySearchBounds));
+        final SegmentCollisionRig rig = SegmentCollisionRig.instance();
+        tentacles.removeIf(tentacle -> {
+            if (tentacle.isRemoved() || !tentacle.isAlive()) {
+                return true;
+            }
+            final double broadphaseReach = tentacle.simulation().maximumReach()
+                    + rig.maximumPartBoundingRadius(tentacle)
+                    + tentacle.simulation().maximumReach() * 0.10;
+            return !tentacle.getBoundingBox().inflate(broadphaseReach).intersects(collisionBounds);
+        });
         return tentacles;
     }
 

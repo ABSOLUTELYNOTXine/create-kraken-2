@@ -66,6 +66,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Capture/extraction/throw | Separate complex state machine; no trace supplied for the other reported defects | Not retuned in this pass |
 | XPBD chain / hitboxes | Four substeps, ten solver iterations and 42 model-derived parts | Unchanged |
 | Client interpolation | Sequence-gated chain/root synchronization exists | Unchanged; requires owner motion test |
+| Player collision hooks | Tracked arms from the entire Level were merged into each player query; the 4-pass SAT resolver retransformed unchanged arm hitboxes every pass | Filter by conservative model/reach envelope; reuse each arm's transformed hitboxes across the four player-only correction passes |
 | Team cadence / perception | Coordinator runs every two game ticks; target visibility updates each brain tick | Unchanged; profile with multiple arms |
 
 ## 6. Invariants preserved
