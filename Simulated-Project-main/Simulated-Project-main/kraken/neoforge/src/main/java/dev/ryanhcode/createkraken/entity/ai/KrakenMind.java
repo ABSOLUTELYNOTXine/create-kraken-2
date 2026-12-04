@@ -122,11 +122,14 @@ public final class KrakenMind {
             }
             previous = next;
         }
-        this.passageLeases.remove(tentacle.getUUID());
         if (corridors.isEmpty()) {
+            this.passageLeases.remove(tentacle.getUUID());
             return true;
         }
         for (final Map.Entry<UUID, PassageLease> entry : this.passageLeases.entrySet()) {
+            if (entry.getKey().equals(tentacle.getUUID())) {
+                continue;
+            }
             for (final AABB corridor : corridors) {
                 for (final AABB reserved : entry.getValue().corridors()) {
                     if (corridor.intersects(reserved)) {

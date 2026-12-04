@@ -62,6 +62,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Peer capture | Coordinator clear bypassed the normal loss transition | Routed through common clear path |
 | Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to penultimate rest node, then SEARCHING/idle spring settles terminal link |
 | Candidate selection | Full nearby list sorted before cap; each candidate had an independent visibility budget; current target could be sensed again by its local brain in the same tick | Bounded nearest-16 selection, current target first, one 1.5 ms group-of-candidates deadline, same-tick current-target perception cache |
+| Passage coordination | A failed renewal deleted the tentacle's previous lease before checking the new route, potentially yielding its currently occupied corridor | Keep the last valid lease until a replacement passes conflict checks or the lease naturally expires |
 | Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread, unbounded AABB count per complex shape | Frozen pose/bounds, per-block cache, 4,096-cell / 16,384-shape / 1.5 ms shared fail-closed budget |
 | Lift/throw clearance | 9 open-space probes and up to 81 throw-stroke candidates had no shared total loop deadline | One 1.5 ms deadline across snapshot creation and probes/candidates; unknown/expired assessments fail closed |
 | A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present | Unchanged |
