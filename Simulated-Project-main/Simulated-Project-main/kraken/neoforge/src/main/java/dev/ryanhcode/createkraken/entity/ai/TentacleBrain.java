@@ -2112,6 +2112,13 @@ public final class TentacleBrain {
         this.navigationBlocked = false;
         if (path.size() == 1) {
             KrakenMind.releasePassage(tentacle);
+            if (!TentaclePathfinder.hasClearSegment(tentacle, tipPosition, targetPosition)) {
+                return this.rejectUnvalidatedNavigationRoute(
+                        tentacle, tipPosition, targetPosition, tick
+                );
+            }
+            this.navigationBlocked = false;
+            this.nextNavigationValidationTick = tick + 2;
             this.updateProgress(tipPosition, targetPosition, tick);
             return new NavigationDecision(targetPosition, true, false, false);
         }
@@ -2127,9 +2134,35 @@ public final class TentacleBrain {
             return new NavigationDecision(tipPosition, false, false, true);
         }
 
+        if (!TentaclePathfinder.hasClearSegment(tentacle, tipPosition, path.getFirst())) {
+            return this.rejectUnvalidatedNavigationRoute(
+                    tentacle, tipPosition, targetPosition, tick
+            );
+        }
+        this.nextNavigationValidationTick = tick + 2;
         this.recordIngressPoint(tipPosition);
         this.updateProgress(tipPosition, path.getFirst(), tick);
         return new NavigationDecision(path.getFirst(), false, true, false);
+    }
+
+    private NavigationDecision rejectUnvalidatedNavigationRoute(
+            final TentacleEntity tentacle,
+            final Vec3 tipPosition,
+            final Vec3 targetPosition,
+            final int tick
+    ) {
+        KrakenMind.releasePassage(tentacle);
+        this.navigationPath = List.of();
+        this.navigationPathIndex = 0;
+        this.filteredNavigationGoal = null;
+        this.navigationBlocked = true;
+        this.nextBlockedRetryTick = tick + BLOCKED_RETRY_TICKS;
+        this.lastPlannedTargetPosition = targetPosition;
+        this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
+        this.lastProgressTipPosition = null;
+        this.lastProgressDistance = Double.POSITIVE_INFINITY;
+        this.lastProgressTick = Long.MIN_VALUE;
+        return new NavigationDecision(tipPosition, false, false, true);
     }
 
     private boolean isStalled(

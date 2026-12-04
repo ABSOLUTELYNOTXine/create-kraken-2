@@ -66,7 +66,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Passage coordination | A failed renewal deleted the tentacle's previous lease before checking the new route, potentially yielding its currently occupied corridor | Keep the last valid lease until a replacement passes conflict checks or the lease naturally expires |
 | Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread, unbounded AABB count per complex shape | Frozen pose/bounds, per-block cache, 4,096-cell / 16,384-shape / 1.5 ms shared fail-closed budget |
 | Lift/throw clearance | 9 open-space probes and up to 81 throw-stroke candidates had no shared total loop deadline | One 1.5 ms deadline across snapshot creation and probes/candidates; unknown/expired assessments fail closed |
-| A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present; a request could complete after its moving target had shifted materially | Async contract unchanged; discard a completed pursuit route if its captured target goal moved beyond the existing replan threshold before applying it |
+| A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present; a request could complete after target/ship geometry or terminal orientation changed | Async contract unchanged; retarget a still-valid endpoint using a checked final leg, otherwise discard the old route; live-check the first edge using current orientation and collision geometry before applying it |
 | Route clearance | World blocks, unloaded chunks, peer BODY OBBs and Sable geometry remain obstacles | Unchanged |
 | Capture/extraction/throw | Separate complex state machine; no trace supplied for the other reported defects | Not retuned in this pass |
 | XPBD chain / hitboxes | Four substeps, ten solver iterations and 42 model-derived parts | Unchanged |
@@ -110,3 +110,14 @@ The owner reported jerking and additional severe defects, but no recording or ph
 The entity timing record now includes brain state/target, root quaternion angular step, maximum node displacement per tick, maximum distance-constraint error and maximum bend-constraint error. If jerking remains, correlate those values with return waypoint/filter-goal changes and the receive interval on the client; this distinguishes a root-frame snap from solver stretch without changing physics. No single remaining cause is asserted without those measurements.
 
 **Showcase readiness: NO until owner runtime testing passes.**
+
+
+### Pursuit route freshness
+
+The pursuit planner can spend multiple ticks building a collision snapshot before the CPU-only A* worker runs. The target and terminal orientation may change during that interval. A completed path is therefore not applied blindly:
+
+- if the captured goal moved beyond the existing replan threshold, a direct final leg from the old endpoint to the current target is checked against fresh collision geometry; if clear, the current target is appended as a new last waypoint, preserving the previously validated path edge;
+- if the current target cannot be reached from the old endpoint, the stale route is discarded and a new request starts from the current tip/target;
+- before any returned path gives its first steering target to the simulation, that first edge is revalidated against current world, Sable, peer-arm and current terminal-orientation clearance.
+
+Each local check retains the existing 4,096-cell / 1.5 ms fail-closed cap. This does not change A* budgets or physical movement.
