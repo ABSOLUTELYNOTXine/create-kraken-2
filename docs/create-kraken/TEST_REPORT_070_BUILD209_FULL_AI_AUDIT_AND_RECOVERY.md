@@ -46,7 +46,7 @@ The new per-evaluation query:
 - applies a shared 4,096 block-position / 1.5 ms budget for the entire perception evaluation;
 - fails closed (the ray is not considered visible) if the query leaves its aggregate bounds or exceeds the budget.
 
-The existing exact segment-versus-transformed-shape check remains the narrow phase. A query that exceeds its budget never assumes a clear line of sight.
+The existing exact segment-versus-transformed-shape check remains the narrow phase. A query that exceeds its budget never assumes a clear line of sight. The query also caps total transformed collision AABBs at 16,384, so a pathological highly-compounded VoxelShape cannot evade the block-position/time budget.
 
 ## 4. Candidate-selection workload
 
@@ -62,7 +62,8 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Peer capture | Coordinator clear bypassed the normal loss transition | Routed through common clear path |
 | Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to penultimate rest node, then SEARCHING/idle spring settles terminal link |
 | Candidate selection | Full nearby list sorted before cap; each candidate had an independent visibility budget | Bounded nearest-16 selection, current target first, one 1.5 ms deadline for the whole candidate pass |
-| Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread | Frozen pose, per-block shape cache, shared 4,096 / 1.5 ms fail-closed budget |
+| Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread, unbounded AABB count per complex shape | Frozen pose/bounds, per-block cache, 4,096-cell / 16,384-shape / 1.5 ms shared fail-closed budget |
+| Lift/throw clearance | 9 open-space probes and up to 81 throw-stroke candidates had no shared total loop deadline | One 1.5 ms deadline across snapshot creation and probes/candidates; unknown/expired assessments fail closed |
 | A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present | Unchanged |
 | Route clearance | World blocks, unloaded chunks, peer BODY OBBs and Sable geometry remain obstacles | Unchanged |
 | Capture/extraction/throw | Separate complex state machine; no trace supplied for the other reported defects | Not retuned in this pass |

@@ -225,6 +225,7 @@ public final class TentaclePathfinder {
             final AABB movingBounds,
             final double requestedVerticalProbeDistance
     ) {
+        final long deadlineNanos = System.nanoTime() + MAX_INLINE_QUERY_NANOS;
         final Vec3 halfExtents = new Vec3(
                 movingBounds.getXsize() * 0.5,
                 movingBounds.getYsize() * 0.5,
@@ -243,7 +244,7 @@ public final class TentaclePathfinder {
         // Include peer-arm BODY OBBs. A direct lift must not be declared open
         // when another articulated chain occupies the captured body's lift corridor.
         final PathQuery query = PathQuery.create(tentacle, probeBounds, halfExtents);
-        if (query == null) {
+        if (query == null || System.nanoTime() - deadlineNanos >= 0L) {
             return new OpenSpaceAssessment(false, 0, false, false);
         }
 
@@ -260,15 +261,24 @@ public final class TentaclePathfinder {
         };
         int clearHorizontal = 0;
         for (final Vec3 direction : horizontalDirections) {
+            if (System.nanoTime() - deadlineNanos >= 0L) {
+                return new OpenSpaceAssessment(false, clearHorizontal, false, false);
+            }
             if (query.isClear(center, center.add(direction.scale(horizontalProbeDistance)), halfExtents)) {
                 clearHorizontal++;
             }
+        }
+        if (System.nanoTime() - deadlineNanos >= 0L) {
+            return new OpenSpaceAssessment(false, clearHorizontal, false, false);
         }
         final boolean clearAbove = query.isClear(
                 center,
                 center.add(0.0, verticalProbeDistance, 0.0),
                 halfExtents
         );
+        if (System.nanoTime() - deadlineNanos >= 0L) {
+            return new OpenSpaceAssessment(false, clearHorizontal, false, false);
+        }
         final boolean open = clearHorizontal >= 7 || clearHorizontal >= 5 && clearAbove;
         return new OpenSpaceAssessment(open, clearHorizontal, clearAbove, true);
     }
@@ -288,6 +298,7 @@ public final class TentaclePathfinder {
             final Vec3 preferredDirection,
             final double[] backSwingDistances
     ) {
+        final long deadlineNanos = System.nanoTime() + MAX_INLINE_QUERY_NANOS;
         final Vec3 halfExtents = new Vec3(
                 movingBounds.getXsize() * 0.5,
                 movingBounds.getYsize() * 0.5,
@@ -310,7 +321,7 @@ public final class TentaclePathfinder {
                 targetCenter.z + padding + halfExtents.z
         );
         final PathQuery query = PathQuery.create(tentacle, queryBounds, halfExtents);
-        if (query == null) {
+        if (query == null || System.nanoTime() - deadlineNanos >= 0L) {
             return null;
         }
 
@@ -330,13 +341,29 @@ public final class TentaclePathfinder {
         double bestScore = Double.NEGATIVE_INFINITY;
         for (final double backSwing : backSwingDistances) {
             for (final Vec3 rawDirection : candidates) {
+                if (System.nanoTime() - deadlineNanos >= 0L) {
+                    return best;
+                }
                 final Vec3 direction = new Vec3(rawDirection.x, 0.0, rawDirection.z).normalize();
                 final Vec3 backCenter = targetCenter.subtract(direction.scale(backSwing));
                 final Vec3 releaseCenter = targetCenter.add(direction.scale(0.65));
-                if (!query.isClear(backCenter, backCenter, halfExtents)
-                        || !query.isClear(targetCenter, backCenter, halfExtents)
-                        || !query.isClear(targetCenter, releaseCenter, halfExtents)) {
+                if (!query.isClear(backCenter, backCenter, halfExtents)) {
                     continue;
+                }
+                if (System.nanoTime() - deadlineNanos >= 0L) {
+                    return best;
+                }
+                if (!query.isClear(targetCenter, backCenter, halfExtents)) {
+                    continue;
+                }
+                if (System.nanoTime() - deadlineNanos >= 0L) {
+                    return best;
+                }
+                if (!query.isClear(targetCenter, releaseCenter, halfExtents)) {
+                    continue;
+                }
+                if (System.nanoTime() - deadlineNanos >= 0L) {
+                    return best;
                 }
                 final double score = direction.dot(preferredDirection.normalize()) * 10.0
                         + backSwing / maximumSwing;

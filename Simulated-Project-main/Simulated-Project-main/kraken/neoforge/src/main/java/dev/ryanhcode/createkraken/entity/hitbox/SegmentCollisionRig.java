@@ -50,6 +50,7 @@ import java.util.WeakHashMap;
 
 public final class SegmentCollisionRig {
     private static final int MAX_INLINE_SUBLEVEL_QUERY_BLOCKS = 4_096;
+    private static final int MAX_INLINE_SUBLEVEL_QUERY_SHAPES = 16_384;
     private static final long MAX_INLINE_SUBLEVEL_QUERY_NANOS = 1_500_000L;
 
     private static final String MODEL_RESOURCE = "/assets/create_kraken/models/entity/tentacle.bbmodel";
@@ -855,6 +856,7 @@ public final class SegmentCollisionRig {
         private final Map<SubLevelBlockKey, List<WorldHitbox>> shapeCache = new HashMap<>();
         private final long deadlineNanos;
         private int blockPositionsVisited;
+        private int collisionShapesVisited;
         private boolean budgetExceeded;
 
         private SubLevelSegmentQuery(
@@ -936,6 +938,11 @@ public final class SegmentCollisionRig {
                             final List<AABB> localShapes = shape.toAabbs();
                             final List<WorldHitbox> transformed = new ArrayList<>(localShapes.size());
                             for (final AABB localShape : localShapes) {
+                                if (++this.collisionShapesVisited > MAX_INLINE_SUBLEVEL_QUERY_SHAPES
+                                        || System.nanoTime() - this.deadlineNanos >= 0L) {
+                                    this.budgetExceeded = true;
+                                    return false;
+                                }
                                 final AABB positionedShape = localShape.move(
                                         blockPosition.getX(),
                                         blockPosition.getY(),
