@@ -39,6 +39,7 @@ public final class TentaclePhysicsHandler {
 
     public static void untrack(final TentacleEntity tentacle) {
         TENTACLES.get(tentacle.level()).remove(tentacle);
+        KrakenMind.releasePassage(tentacle);
     }
 
     public static Collection<TentacleEntity> getTracked(final Level level) {

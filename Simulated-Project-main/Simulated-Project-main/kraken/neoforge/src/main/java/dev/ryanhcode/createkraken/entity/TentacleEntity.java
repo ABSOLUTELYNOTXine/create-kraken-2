@@ -391,6 +391,7 @@ public final class TentacleEntity extends Entity {
     @Override
     public void remove(final RemovalReason removalReason) {
         if (!this.level().isClientSide) {
+            this.brain.dispose(this);
             TentacleCaptureManager.releaseAll(this);
             TentaclePhysicsHandler.untrack(this);
         }

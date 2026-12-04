@@ -339,6 +339,28 @@ public final class TentacleBrain {
         return this.primaryBasePosition;
     }
 
+    public void dispose(final TentacleEntity tentacle) {
+        KrakenMind.releasePassage(tentacle);
+        if (this.extractionRequest != null) {
+            this.extractionRequest.cancel();
+        }
+        this.extractionRequest = null;
+        this.target = null;
+        this.taskRole = TaskRole.NONE;
+        this.primaryBasePosition = null;
+        this.targetLossRecoveryPending = false;
+        this.returnGoalPosition = null;
+        this.retreatAwaitingRetry = false;
+        this.retreatPath = List.of();
+        this.retreatPathIndex = 0;
+        this.ingressTrail.clear();
+        this.extractionPath = List.of();
+        this.extractionPathIndex = 0;
+        this.extractionGoalCenter = null;
+        this.resetNavigation();
+        this.state = State.SEARCHING;
+    }
+
     public void clearTarget() {
         this.assignTarget(null);
     }
