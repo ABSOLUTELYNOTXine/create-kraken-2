@@ -2050,7 +2050,7 @@ public final class TentacleBrain {
             return new NavigationDecision(tipPosition, false, false, true);
         }
 
-        final List<Vec3> path = this.navigationRequest.result();
+        List<Vec3> path = this.navigationRequest.result();
         this.navigationRequest = null;
         final Vec3 requestGoal = this.navigationRequestGoalPosition == null
                 ? targetPosition
