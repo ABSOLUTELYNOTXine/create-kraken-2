@@ -77,6 +77,7 @@ public final class TentacleBrain {
     private List<Vec3> retreatPath = List.of();
     private int retreatPathIndex;
     private int nextRetreatRetryTick;
+    private int nextRetreatValidationTick;
     private TentaclePathfinder.EntityPathRequest extractionRequest;
     private List<Vec3> extractionPath = List.of();
     private int extractionPathIndex;
@@ -636,6 +637,7 @@ public final class TentacleBrain {
         if (this.retreatRequest != null) this.retreatRequest.cancel();
         this.retreatRequest = null;
         this.nextRetreatRetryTick = tentacle.tickCount;
+        this.nextRetreatValidationTick = tentacle.tickCount;
         if (this.ingressTrail.size() < 2) {
             this.ingressTrail.clear();
             final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
@@ -665,6 +667,9 @@ public final class TentacleBrain {
                 this.retreatRequest = TentaclePathfinder.beginPathRequest(
                         tentacle, tipPosition, backoffGoal
                 );
+                this.nextRetreatValidationTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+            } else {
+                this.nextRetreatValidationTick = tentacle.tickCount + 2;
             }
             this.navigationPath = List.of();
             this.navigationPathIndex = 0;
@@ -688,6 +693,7 @@ public final class TentacleBrain {
         this.navigationPath = List.of();
         this.navigationPathIndex = 0;
         this.filteredNavigationGoal = null;
+        this.nextRetreatValidationTick = tentacle.tickCount;
         this.state = State.RETREATING;
         return this.retreatPathIndex < this.retreatPath.size();
     }
@@ -723,6 +729,7 @@ public final class TentacleBrain {
                 return tipPosition;
             }
             waypoint = this.retreatPath.get(this.retreatPathIndex);
+            this.nextRetreatValidationTick = tentacle.tickCount;
         }
 
         if (this.retreatRequest != null) {
@@ -735,6 +742,7 @@ public final class TentacleBrain {
             this.nextRetreatRetryTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
             if (replacement == null || replacement.isEmpty()) {
                 this.lastProgressTick = tentacle.tickCount;
+                this.nextRetreatValidationTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
                 return tipPosition;
             }
             final List<Vec3> remaining = new ArrayList<>(replacement);
@@ -743,11 +751,29 @@ public final class TentacleBrain {
             this.retreatPathIndex = 0;
             waypoint = this.retreatPath.getFirst();
             this.filteredNavigationGoal = null;
+            this.nextRetreatValidationTick = tentacle.tickCount;
         } else if (tentacle.tickCount >= this.nextRetreatRetryTick
                 && this.isStalled(tipPosition, waypoint, tentacle.tickCount, averageLinkLength(tentacle))) {
             this.retreatRequest = TentaclePathfinder.beginPathRequest(tentacle, tipPosition, waypoint);
             this.retreatRequest.advance();
+            this.nextRetreatRetryTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+            this.nextRetreatValidationTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
             return tipPosition;
+        }
+
+        if (tentacle.tickCount >= this.nextRetreatValidationTick) {
+            this.nextRetreatValidationTick = tentacle.tickCount + 2;
+            if (!TentaclePathfinder.hasClearSegment(tentacle, tipPosition, waypoint)) {
+                this.retreatRequest = TentaclePathfinder.beginPathRequest(
+                        tentacle,
+                        tipPosition,
+                        waypoint
+                );
+                this.retreatRequest.advance();
+                this.nextRetreatRetryTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+                this.nextRetreatValidationTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+                return tipPosition;
+            }
         }
 
         return this.smoothGoal(tentacle, waypoint);

@@ -32,6 +32,8 @@ The common transition now:
 
 The waypoint is the penultimate rest node rather than the exact tip: the pathfinder intentionally rejects goals beyond 96% of maximum chain reach, while the exact rest-tip anchor is almost at full chain extension. Stopping one segment short keeps the return route inside the existing reach safety margin; the final link is then restored by the unchanged idle springs.
 
+The preferred reverse-ingress route is now checked against current world, peer-arm and Sable collision geometry every two ticks and immediately when advancing to the next waypoint. If a leg has become blocked, the chain stops applying the old waypoint and requests an asynchronous replacement to that waypoint, then rejoins the remaining ingress trail. The retry delay is applied after a failed result to avoid repeated submissions while a multi-tick snapshot is still building.
+
 The articulated nodes remain moved only by the existing simulation/solver. There is no teleport, chain reset, hitbox bypass or reduced physical collision clearance.
 
 ## 3. Perception hot-path audit and correction
@@ -56,7 +58,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 
 | Subsystem | Static finding | Action/status |
 |---|---|---|
-| Target loss | Clear paths did not consistently initiate return; short-trail retreat could fail after memory reset | Common pending recovery + explicit RETURNING |
+| Target loss | Clear paths did not consistently initiate return; short-trail retreat could fail after memory reset; reverse trail could become stale as ships/peer arms move | Common pending recovery + explicit RETURNING; live leg validation and asynchronous blocked-leg replacement for RETREATING |
 | Peer capture | Coordinator clear bypassed the normal loss transition | Routed through common clear path |
 | Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to penultimate rest node, then SEARCHING/idle spring settles terminal link |
 | Candidate selection | Full nearby list sorted before cap; each candidate had an independent visibility budget | Bounded nearest-16 selection, current target first, one 1.5 ms deadline for the whole candidate pass |
