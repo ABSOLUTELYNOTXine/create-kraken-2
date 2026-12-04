@@ -814,10 +814,18 @@ public final class SegmentCollisionRig {
             final TentacleEntity entity,
             final AABB worldBounds
     ) {
+        return this.createSubLevelSegmentQuery(entity, worldBounds, Long.MAX_VALUE);
+    }
+
+    public SubLevelSegmentQuery createSubLevelSegmentQuery(
+            final TentacleEntity entity,
+            final AABB worldBounds,
+            final long deadlineNanos
+    ) {
         final List<PathSubLevelSnapshot> candidates = findIntersectingSubLevels(entity, worldBounds).stream()
                 .map(subLevel -> new PathSubLevelSnapshot(subLevel, new Pose3d(subLevel.logicalPose())))
                 .toList();
-        return new SubLevelSegmentQuery(worldBounds, candidates);
+        return new SubLevelSegmentQuery(worldBounds, candidates, deadlineNanos);
     }
 
     public boolean isSegmentClearThroughSubLevels(
@@ -845,16 +853,21 @@ public final class SegmentCollisionRig {
         private final AABB searchBounds;
         private final List<PathSubLevelSnapshot> candidates;
         private final Map<SubLevelBlockKey, List<WorldHitbox>> shapeCache = new HashMap<>();
-        private final long startedNanos = System.nanoTime();
+        private final long deadlineNanos;
         private int blockPositionsVisited;
         private boolean budgetExceeded;
 
         private SubLevelSegmentQuery(
                 final AABB searchBounds,
-                final List<PathSubLevelSnapshot> candidates
+                final List<PathSubLevelSnapshot> candidates,
+                final long deadlineNanos
         ) {
             this.searchBounds = searchBounds;
             this.candidates = List.copyOf(candidates);
+            this.deadlineNanos = Math.min(
+                    deadlineNanos,
+                    System.nanoTime() + MAX_INLINE_SUBLEVEL_QUERY_NANOS
+            );
         }
 
         public boolean isSegmentClear(
@@ -901,7 +914,7 @@ public final class SegmentCollisionRig {
 
                 for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
                     if (++this.blockPositionsVisited > MAX_INLINE_SUBLEVEL_QUERY_BLOCKS
-                            || System.nanoTime() - this.startedNanos > MAX_INLINE_SUBLEVEL_QUERY_NANOS) {
+                            || System.nanoTime() - this.deadlineNanos >= 0L) {
                         this.budgetExceeded = true;
                         return false;
                     }
@@ -919,8 +932,9 @@ public final class SegmentCollisionRig {
                         if (shape.isEmpty()) {
                             obstacles = List.of();
                         } else {
-                            final List<WorldHitbox> transformed = new ArrayList<>(shape.toAabbs().size());
-                            for (final AABB localShape : shape.toAabbs()) {
+                            final List<AABB> localShapes = shape.toAabbs();
+                            final List<WorldHitbox> transformed = new ArrayList<>(localShapes.size());
+                            for (final AABB localShape : localShapes) {
                                 final AABB positionedShape = localShape.move(
                                         blockPosition.getX(),
                                         blockPosition.getY(),

@@ -48,7 +48,7 @@ The existing exact segment-versus-transformed-shape check remains the narrow pha
 
 ## 4. Candidate-selection workload
 
-Previously, `findCandidates()` collected every eligible nearby LivingEntity, sorted the full list by distance, then truncated it to 16. It now maintains only the nearest 16 while scanning and preserves the current target if it remains eligible. The more expensive perception stage therefore runs on a bounded candidate list.
+Previously, `findCandidates()` collected every eligible nearby LivingEntity, sorted the full list by distance, then truncated it to 16. It now maintains only the nearest 16 while scanning and preserves the current target if it remains eligible. The more expensive perception stage therefore runs on a bounded candidate list. A single 1.5 ms deadline is shared across all candidate visibility evaluations for one tentacle's coordinator pass, and the current target is evaluated first. The per-evaluation Sable query also honors that outer deadline.
 
 The broad `getEntitiesOfClass` query and initial eligibility filtering still visit every LivingEntity inside the shared team search AABB. That cost remains proportional to entity density; no arbitrary world-entity cap was added that could discard a valid current target.
 
@@ -59,7 +59,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Target loss | Clear paths did not consistently initiate return; short-trail retreat could fail after memory reset | Common pending recovery + explicit RETURNING |
 | Peer capture | Coordinator clear bypassed the normal loss transition | Routed through common clear path |
 | Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to penultimate rest node, then SEARCHING/idle spring settles terminal link |
-| Candidate selection | Full nearby list sorted before cap | Bounded nearest-16 selection, current target retained |
+| Candidate selection | Full nearby list sorted before cap; each candidate had an independent visibility budget | Bounded nearest-16 selection, current target first, one 1.5 ms deadline for the whole candidate pass |
 | Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread | Frozen pose, per-block shape cache, shared 4,096 / 1.5 ms fail-closed budget |
 | A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present | Unchanged |
 | Route clearance | World blocks, unloaded chunks, peer BODY OBBs and Sable geometry remain obstacles | Unchanged |

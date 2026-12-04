@@ -50,6 +50,7 @@ public final class TentacleBrain {
     private static final double TIP_FOLLOW_THROUGH_DISTANCE = 1.5;
     private static final double TARGET_HEIGHT_FROM_HITBOX_BASE_FRACTION = 0.75;
     private static final int SENSE_INTERVAL_TICKS = 1;
+    private static final long MAX_PERCEPTION_EVALUATION_NANOS = 1_500_000L;
     private static final int MAX_TARGET_MEMORY_TICKS = 100;
     private static final int BLOCKED_RETRY_TICKS = 6;
     private static final int TARGET_REPLAN_INTERVAL_TICKS = 6;
@@ -188,8 +189,15 @@ public final class TentacleBrain {
         orderedEntities.sort(Comparator.comparingDouble(living ->
                 basePosition.distanceToSqr(closestPoint(living.getBoundingBox(), basePosition))
         ));
+        if (this.target != null && orderedEntities.remove(this.target)) {
+            orderedEntities.add(0, this.target);
+        }
+        final long perceptionDeadlineNanos = System.nanoTime() + MAX_PERCEPTION_EVALUATION_NANOS;
 
         for (final LivingEntity living : orderedEntities) {
+            if (System.nanoTime() - perceptionDeadlineNanos >= 0L) {
+                break;
+            }
             if (living.isRemoved() || !living.isAlive() || living.level() != level
                     || living instanceof Player player && player.isSpectator()
                     || TentacleCaptureManager.isCaptured(living)
@@ -202,7 +210,7 @@ public final class TentacleBrain {
                 continue;
             }
 
-            final Perception perception = findPerception(tentacle, livingBounds, sensorPoints);
+            final Perception perception = findPerception(tentacle, livingBounds, sensorPoints, perceptionDeadlineNanos);
             final boolean visible = perception != null;
             final boolean remembered = living == this.target
                     && (this.hasRecentTargetMemory(gameTime) || TentacleCaptureManager.isCaptured(living));
@@ -484,7 +492,8 @@ public final class TentacleBrain {
             currentPerception = findPerception(
                     tentacle,
                     this.target.getBoundingBox(),
-                    perceptionPoints(tentacle, tipPosition)
+                    perceptionPoints(tentacle, tipPosition),
+                    System.nanoTime() + MAX_PERCEPTION_EVALUATION_NANOS
             );
             targetVisible = currentPerception != null;
             if (targetVisible) {
@@ -1991,7 +2000,8 @@ public final class TentacleBrain {
     private static Perception findPerception(
             final TentacleEntity tentacle,
             final AABB targetBounds,
-            final Vec3[] sensorPoints
+            final Vec3[] sensorPoints,
+            final long deadlineNanos
     ) {
         final Vec3[][] aimPoints = new Vec3[sensorPoints.length][];
         double minX = Double.POSITIVE_INFINITY;
@@ -2031,12 +2041,19 @@ public final class TentacleBrain {
                 maxZ + clearance
         );
         final SegmentCollisionRig.SubLevelSegmentQuery subLevelQuery =
-                SegmentCollisionRig.instance().createSubLevelSegmentQuery(tentacle, perceptionBounds);
+                SegmentCollisionRig.instance().createSubLevelSegmentQuery(
+                        tentacle,
+                        perceptionBounds,
+                        deadlineNanos
+                );
 
         Perception nearest = null;
         for (int sensorIndex = 0; sensorIndex < sensorPoints.length; sensorIndex++) {
             final Vec3 sensorPoint = sensorPoints[sensorIndex];
             for (final Vec3 anchor : aimPoints[sensorIndex]) {
+                if (System.nanoTime() - deadlineNanos >= 0L) {
+                    return nearest;
+                }
                 if (nearest != null
                         && sensorPoint.distanceToSqr(anchor) >= nearest.distance() * nearest.distance()) {
                     continue;
