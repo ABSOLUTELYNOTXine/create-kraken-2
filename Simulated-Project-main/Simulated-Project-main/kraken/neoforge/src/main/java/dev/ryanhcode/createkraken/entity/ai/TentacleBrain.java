@@ -2165,7 +2165,7 @@ public final class TentacleBrain {
     ) {
         if (!evaluation.cacheSafe()) {
             this.targetPerceptionTick = Long.MIN_VALUE;
-            this.targetPerceptionVisibleAtPerceptionTick = false;
+            this.targetVisibleAtPerceptionTick = false;
             this.targetPerceptionAnchor = null;
             this.targetPerceptionDistance = Double.POSITIVE_INFINITY;
             this.targetPerceptionTargetPosition = null;
@@ -2173,7 +2173,7 @@ public final class TentacleBrain {
             return;
         }
         this.targetPerceptionTick = gameTime;
-        this.targetPerceptionVisibleAtPerceptionTick = evaluation.perception() != null;
+        this.targetVisibleAtPerceptionTick = evaluation.perception() != null;
         this.targetPerceptionAnchor = evaluation.perception() == null ? null : evaluation.perception().anchor();
         this.targetPerceptionDistance = evaluation.perception() == null
                 ? Double.POSITIVE_INFINITY
