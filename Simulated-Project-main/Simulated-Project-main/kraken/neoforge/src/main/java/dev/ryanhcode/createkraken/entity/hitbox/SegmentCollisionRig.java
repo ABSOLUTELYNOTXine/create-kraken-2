@@ -899,9 +899,9 @@ public final class SegmentCollisionRig {
                     continue;
                 }
                 final AABB worldBounds = snapshot.worldBounds();
-                if (worldBounds.maxX() < queryBounds.minX || worldBounds.minX() > queryBounds.maxX
-                        || worldBounds.maxY() < queryBounds.minY || worldBounds.minY() > queryBounds.maxY
-                        || worldBounds.maxZ() < queryBounds.minZ || worldBounds.minZ() > queryBounds.maxZ) {
+                if (worldBounds.maxX < queryBounds.minX || worldBounds.minX > queryBounds.maxX
+                        || worldBounds.maxY < queryBounds.minY || worldBounds.minY > queryBounds.maxY
+                        || worldBounds.maxZ < queryBounds.minZ || worldBounds.minZ > queryBounds.maxZ) {
                     continue;
                 }
 
