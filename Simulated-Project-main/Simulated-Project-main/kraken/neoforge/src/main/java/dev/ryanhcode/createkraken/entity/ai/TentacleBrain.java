@@ -2058,6 +2058,17 @@ public final class TentacleBrain {
         this.navigationRequestGoalPosition = null;
         this.lastPlannedTargetPosition = requestGoal;
         this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
+        if (requestGoal.distanceToSqr(targetPosition) > replanDistance * replanDistance) {
+            this.nextTargetReplanTick = tick;
+            this.navigationPath = List.of();
+            this.navigationPathIndex = 0;
+            this.navigationBlocked = false;
+            this.nextBlockedRetryTick = tick;
+            this.lastProgressTipPosition = null;
+            this.lastProgressDistance = Double.POSITIVE_INFINITY;
+            this.lastProgressTick = Long.MIN_VALUE;
+            return new NavigationDecision(tipPosition, false, false, true);
+        }
         if (path == null || path.isEmpty()) {
             if (this.beginWallReapproach(tentacle)) {
                 return new NavigationDecision(tipPosition, false, false, true);

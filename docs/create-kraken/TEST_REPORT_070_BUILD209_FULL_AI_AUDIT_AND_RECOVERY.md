@@ -66,7 +66,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Passage coordination | A failed renewal deleted the tentacle's previous lease before checking the new route, potentially yielding its currently occupied corridor | Keep the last valid lease until a replacement passes conflict checks or the lease naturally expires |
 | Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread, unbounded AABB count per complex shape | Frozen pose/bounds, per-block cache, 4,096-cell / 16,384-shape / 1.5 ms shared fail-closed budget |
 | Lift/throw clearance | 9 open-space probes and up to 81 throw-stroke candidates had no shared total loop deadline | One 1.5 ms deadline across snapshot creation and probes/candidates; unknown/expired assessments fail closed |
-| A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present | Unchanged |
+| A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present; a request could complete after its moving target had shifted materially | Async contract unchanged; discard a completed pursuit route if its captured target goal moved beyond the existing replan threshold before applying it |
 | Route clearance | World blocks, unloaded chunks, peer BODY OBBs and Sable geometry remain obstacles | Unchanged |
 | Capture/extraction/throw | Separate complex state machine; no trace supplied for the other reported defects | Not retuned in this pass |
 | XPBD chain / hitboxes | Four substeps, ten solver iterations and 42 model-derived parts | Unchanged |
