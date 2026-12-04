@@ -121,3 +121,12 @@ The pursuit planner can spend multiple ticks building a collision snapshot befor
 - before any returned path gives its first steering target to the simulation, that first edge is revalidated against current world, Sable, peer-arm and current terminal-orientation clearance.
 
 Each local check retains the existing 4,096-cell / 1.5 ms fail-closed cap. This does not change A* budgets or physical movement.
+
+
+## 9. Explicit remaining feature gap: autonomous ship hunting
+
+The existing Sable collision path is physical contact only. It finds nearby live SubLevels for OBB contacts and applies forces at contact points, but it does not identify a physical ship as an AI target. TentacleBrain.TargetCandidate and the current capture manager are still LivingEntity-only. ShipObservationProbe is diagnostic telemetry, not a ship classifier or acquisition system.
+
+This audit does not invent vessel classification weights or thresholds. SHIP_PERCEPTION_RESEARCH.md remains the evidence source for the next dedicated feature pass. The missing work includes immutable vessel observations, a grounded classifier using propulsion/buoyancy/hull features, stable ship target identity, intercept selection, and multi-arm physical restraint coordination. These are separate from the current LivingEntity capture prototype.
+
+**Ship hunting status: NOT IMPLEMENTED.** Do not present physical Sable contact as ship hunting.

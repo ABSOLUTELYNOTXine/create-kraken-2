@@ -210,3 +210,12 @@ The current no-target state is named `SEARCHING`, not `IDLE`. A source audit fou
 Build #208 remains runtime-rejected. The next source pass introduces a pending target-loss transition, reverse-ingress retreat followed by explicit neutral rest-tip return, bounded/cached Sable perception, and bounded nearest-target selection. It preserves the physical chain, collision rig, capture rules and pathfinding budget contract.
 
 **Runtime status: pending owner test. Showcase readiness remains NO.** Verify target loss with 0/1/many ingress samples, target claimed by another arm, death/removal, memory expiry, capture/throw completion, moving Sable geometry during perception, and two-/four-arm tick timings. Do not claim the jerk is fixed until the owner tests the artifact in Minecraft.
+
+
+## Build #209 full AI hardening — runtime and feature boundary
+
+The source branch now contains target-loss recovery, current-geometry reverse-ingress validation, bounded perception/Sable checks, capture-request lifecycle cleanup, player collision query reductions, motion diagnostics, and live freshness checks before applying async pursuit routes.
+
+**Runtime status: pending owner test. Showcase readiness remains NO.** Build/Actions success does not verify idle return, smoothness, capture behaviour, performance at multiple tentacles, or collision correctness in Minecraft.
+
+**Autonomous physical ship hunting: NOT IMPLEMENTED.** Current AI target acquisition and restraint remain LivingEntity-only; current Sable ship contact is collision/force response, not target selection or autonomous hunting. Keep this explicit in any demo/feature claims.

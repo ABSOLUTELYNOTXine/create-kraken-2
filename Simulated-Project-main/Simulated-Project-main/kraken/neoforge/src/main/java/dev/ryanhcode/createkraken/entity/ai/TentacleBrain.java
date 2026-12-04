@@ -380,7 +380,7 @@ public final class TentacleBrain {
             return false;
         }
         if (this.isCaptureSequence()) {
-            this.finishCaptureSequence(tentacle, true);
+            this.finishCaptureSequence(tentacle, true, true);
             return true;
         }
         return this.assignTarget(null);
@@ -1785,6 +1785,14 @@ public final class TentacleBrain {
     }
 
     private void finishCaptureSequence(final TentacleEntity tentacle, final boolean clearTarget) {
+        this.finishCaptureSequence(tentacle, clearTarget, false);
+    }
+
+    private void finishCaptureSequence(
+            final TentacleEntity tentacle,
+            final boolean clearTarget,
+            final boolean deferRecovery
+    ) {
         KrakenMind.releasePassage(tentacle);
         if (this.extractionRequest != null) this.extractionRequest.cancel();
         this.extractionRequest = null;
@@ -1821,7 +1829,9 @@ public final class TentacleBrain {
         this.resetNavigation();
         if (this.target == null) {
             this.targetLossRecoveryPending = true;
-            this.tickTargetLossRecovery(tentacle);
+            if (!deferRecovery) {
+                this.tickTargetLossRecovery(tentacle);
+            }
             return;
         }
         this.state = State.SEARCHING;

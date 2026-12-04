@@ -1695,3 +1695,10 @@ Unchanged: Build #208 A* grid and directional clearance; asynchronous worker/que
 The entity query still scans all LivingEntity instances inside the shared team search AABB, and each eligible target may still require up to 20 visibility rays. Those costs remain candidates for profiling in crowded scenes. Jerking was observed by the owner, but its remaining cause is not claimed solved without fresh runtime traces.
 
 See `docs/create-kraken/TEST_REPORT_070_BUILD209_FULL_AI_AUDIT_AND_RECOVERY.md`. Compile/package success is not runtime approval.
+
+
+## 94. Build #209 final AI hardening — capture callback budget and ship-hunting boundary
+
+Coordinator target clears during active capture now release capture ownership and cancel the extraction request immediately, but they defer creation of a RETREATING/RETURNING path request until the next normal TentacleEntity.tick(). This prevents the coordinator/Sable callback from starting new live Level/Sable collision snapshots outside the per-entity query budget.
+
+The full AI audit also explicitly records that autonomous ship hunting is not implemented: current acquisition/capture targets are LivingEntity only, while Sable SubLevel handling is physical contact and diagnostic observation. Vessel classification, ship identity, intercept selection and multi-arm restraint remain a distinct future milestone and must use the evidence/feature boundaries in SHIP_PERCEPTION_RESEARCH.md.
