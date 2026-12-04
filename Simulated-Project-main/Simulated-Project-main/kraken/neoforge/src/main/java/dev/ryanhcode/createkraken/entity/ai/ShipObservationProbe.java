@@ -82,6 +82,9 @@ public final class ShipObservationProbe {
             }
         }
 
+        if (System.nanoTime() - deadlineNanos >= 0L) {
+            truncated = true;
+        }
         if (truncated) {
             CreateKraken.LOGGER.info(
                     "[Create Kraken ship observation] dimension={} result=TRUNCATED candidatesLogged={} candidateLimit={} probeBudgetMicros={}",

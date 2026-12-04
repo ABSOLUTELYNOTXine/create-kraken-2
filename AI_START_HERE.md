@@ -1706,4 +1706,4 @@ The full AI audit also explicitly records that autonomous ship hunting is not im
 
 ## 95. Bound periodic Sable observation diagnostics
 
-ShipObservationProbe is telemetry, not vessel acquisition. Its periodic callback now inspects at most eight candidate SubLevels, at most 4,096 propeller/actor entries per candidate, and one millisecond total. It emits a truncated marker when the budget is reached. Sable physical OBB contact and force resolution are unchanged.
+ShipObservationProbe is telemetry, not vessel acquisition. Its periodic callback now inspects at most eight candidate SubLevels, at most 4,096 propeller/actor entries per candidate, and a 1 ms aggregate deadline checked between non-interruptible Sable broadphase calls and actor entries. It emits a truncated marker when the budget is reached. Sable physical OBB contact and force resolution are unchanged.
