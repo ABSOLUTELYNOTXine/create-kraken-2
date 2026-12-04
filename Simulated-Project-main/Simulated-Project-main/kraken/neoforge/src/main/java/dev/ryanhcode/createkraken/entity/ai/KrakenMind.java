@@ -159,18 +159,28 @@ public final class KrakenMind {
         final Level level = tentacles.getFirst().level();
         AABB sharedSearchBounds = null;
         for (final TentacleEntity tentacle : tentacles) {
+            if (tentacle.brain().isCaptureSequenceActive()) {
+                continue;
+            }
             final AABB bounds = tentacle.getBoundingBox().inflate(tentacle.simulation().maximumReach() * 0.90);
             sharedSearchBounds = sharedSearchBounds == null ? bounds : sharedSearchBounds.minmax(bounds);
         }
-        final List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(
-                LivingEntity.class,
-                sharedSearchBounds,
-                LivingEntity::isAlive
-        );
+        final List<LivingEntity> nearbyEntities = sharedSearchBounds == null
+                ? List.of()
+                : level.getEntitiesOfClass(
+                        LivingEntity.class,
+                        sharedSearchBounds,
+                        LivingEntity::isAlive
+                );
 
         final Map<TentacleEntity, List<TentacleBrain.TargetCandidate>> candidateMap = new IdentityHashMap<>();
         for (final TentacleEntity tentacle : tentacles) {
-            candidateMap.put(tentacle, tentacle.brain().findCandidates(tentacle, nearbyEntities));
+            candidateMap.put(
+                    tentacle,
+                    tentacle.brain().isCaptureSequenceActive()
+                            ? List.of()
+                            : tentacle.brain().findCandidates(tentacle, nearbyEntities)
+            );
         }
 
         final Set<UUID> reservedTargets = new HashSet<>();

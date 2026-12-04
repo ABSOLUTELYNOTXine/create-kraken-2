@@ -52,7 +52,7 @@ The existing exact segment-versus-transformed-shape check remains the narrow pha
 
 Previously, `findCandidates()` collected every eligible nearby LivingEntity, sorted the full list by distance, then truncated it to 16. It now maintains only the nearest 16 while scanning and preserves the current target if it remains eligible. The more expensive perception stage therefore runs on a bounded candidate list. A single 1.5 ms deadline is shared across all candidate visibility evaluations for one tentacle's coordinator pass, and the current target is evaluated first. The per-evaluation Sable query also honors that outer deadline and fails closed if broadphase preparation consumes it. Completed RETURNING route failures now start their retry delay after the negative result arrives, rather than immediately resubmitting because a multi-tick snapshot took longer than the retry interval.
 
-The broad `getEntitiesOfClass` query and initial eligibility filtering still visit every LivingEntity inside the shared team search AABB. That cost remains proportional to entity density; no arbitrary world-entity cap was added that could discard a valid current target.
+The broad `getEntitiesOfClass` query and initial eligibility filtering still visit every LivingEntity inside the shared team search AABB when at least one arm needs target selection. Arms in WRAPPING/LIFTING/HOLDING/EXTRACTING/WINDUP/THROWING/RECOVERING no longer perform candidate perception, and their roots no longer enlarge the shared query; if all arms are capture-active, the world entity query is skipped entirely. That cost remains proportional to entity density; no arbitrary world-entity cap was added that could discard a valid current target.
 
 ## 5. AI subsystem audit summary
 
@@ -74,7 +74,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Entity removal | Background navigation/extraction requests and passage leases could outlive a removed tentacle | Brain disposal cancels path requests, clears pending state and releases the passage lease on removal/untrack |
 | Motion diagnostics | Aggregate entity/brain/solver timing did not expose root angular step or residual constraint error | Add low-rate root/node/link/bend metrics to the existing timing line; no force or solver changes |
 | Player collision hooks | Tracked arms from the entire Level were merged into each player query; the 4-pass SAT resolver retransformed unchanged arm hitboxes every pass | Filter by conservative model/reach envelope; reuse each arm's transformed hitboxes across the four player-only correction passes |
-| Team cadence / perception | Coordinator runs every two game ticks; target visibility updates each brain tick | Unchanged; profile with multiple arms |
+| Team cadence / perception | Coordinator runs every two game ticks; target visibility updates each brain tick; capture-active arms still performed candidate sensing | Capture-active brains skip perception; shared search AABB excludes them and no entity query runs when all arms are in capture phases |
 
 ## 6. Invariants preserved
 

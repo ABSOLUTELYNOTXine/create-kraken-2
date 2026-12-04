@@ -131,6 +131,9 @@ public final class TentacleBrain {
     private int nextReturnValidationTick;
 
     public List<TargetCandidate> findCandidates(final TentacleEntity tentacle) {
+        if (this.isCaptureSequence()) {
+            return List.of();
+        }
         final double maxReach = tentacle.simulation().maximumReach() * 0.90;
         final List<LivingEntity> nearby = tentacle.level().getEntitiesOfClass(
                 LivingEntity.class,
@@ -144,6 +147,9 @@ public final class TentacleBrain {
             final TentacleEntity tentacle,
             final List<LivingEntity> nearbyEntities
     ) {
+        if (this.isCaptureSequence()) {
+            return List.of();
+        }
         final Level level = tentacle.level();
         final double averageLinkLength = averageLinkLength(tentacle);
         final double maxReach = tentacle.simulation().maximumReach() * 0.90;
