@@ -194,3 +194,12 @@ After the owner rejected the Build #207 wall maneuver in runtime, the next pass 
 Source commit `aaf79cbe10d7def172199a5011a2945cd424c6fb`, GitHub Actions run [47155498056](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47155498056) — **SUCCESS**. The downloaded artifact ZIP and both JARs passed integrity checks, and the `TentaclePathfinder.java` source in the Sources JAR exactly matches the Git source after CRLF normalization. Artifact ID: `15749324290`.
 
 The source change is limited to route-grid anchoring and direction-specific tip sweep calculations. **Runtime acceptance remains pending.** The owner must verify narrow, offset, cornered and rotated apertures, too-small-hole rejection, chain passage behavior and fresh timing logs. Do not treat Build #208 CI success as proof of in-game correctness.
+
+
+## Build #208 — owner runtime rejected
+
+The owner tested Build #208 in Minecraft and rejected it as unusable. Reported symptoms: after losing the target the tentacle does not return to idle/rest; movement is visibly jerky; additional severe defects were observed but not individually itemized. Successful CI and artifact verification are not gameplay acceptance.
+
+The current no-target state is named `SEARCHING`, not `IDLE`. A source audit found that the target-loss path clears the target before calling `beginRetreat()`; when fewer than two ingress samples exist, `beginRetreat()` then sees a null target and returns false, leaving no reverse-ingress route. Idle restoration afterwards is only a spring-like simulation mode, not an explicit home route for the tip. See [TEST_REPORT_069](TEST_REPORT_069_BUILD208_RUNTIME_REJECTION_IDLE_RECOVERY.md).
+
+**Showcase readiness: NO.** The next fix must first make target-loss recovery and smooth return to the neutral pose reliable. Jerky movement needs a separate root-cause audit. Do not continue treating aperture/pathfinder precision as the current primary task.

@@ -70,3 +70,29 @@ Artifact checks:
 Bytecode inspection confirms the compiled `SweepProfile`, per-segment `clearance` and `maximumClearance`, `nearestGrid`, `ceilGrid`, and the updated `computePathInQuery` signature. The compiled constants remain: grid step 0.5, 26 neighbors, 8-block search margin, 4,096 expansions, 96,000 world cells, 16,384 world shapes, 512 peer BODY OBBs, 4,096-cell/1.5 ms inline cap, and 1,024-position/0.75 ms async slice.
 
 **Verification boundary:** this confirms CI build/package and artifact-to-source parity only. It does not confirm passage selection, chain feeding, runtime collision correctness, or post-change TPS/MSPT in Minecraft. Owner runtime acceptance remains pending.
+
+
+## 6. Owner runtime rejection — Build #208
+
+The owner tested Build #208 in Minecraft and rejected the result as unusable. The reported behavior is:
+- after the target is lost, the tentacle does not return to its idle/rest pose;
+- its movement is visibly jerky;
+- additional severe behavior/visual defects were reported but have not yet been individually described.
+
+The successful Build #208 compile, ZIP/JAR integrity checks and Sources-JAR-to-Git parity above remain valid build facts only. They must not be presented as gameplay success. **Build #208 is runtime-rejected; showcase readiness is NO.**
+
+### Source audit notes for the next recovery pass
+
+The implementation does not have a `State.IDLE`; its no-target state is named `SEARCHING`. `shouldRestoreIdlePose()` enables the simulation's idle-restoration flag only when `state == SEARCHING && target == null`. `TentacleSimulation` ramps this flag over 36 ticks and applies a spring-like muscle pull toward its stored rest nodes plus procedural idle motion. This is not an explicit route/goal for the tip to return to a neutral anchor.
+
+There is also a concrete fall-through in target-loss recovery:
+1. `desiredTipPosition()` clears an invalid/lost target before calling `beginRetreat()`.
+2. When `ingressTrail.size() < 2`, `beginRetreat()` clears that trail and then checks `this.target == null || !hasRecentTargetMemory(...)`.
+3. Because the target was already cleared, this condition is true and the method returns `false`.
+4. The caller enters `SEARCHING` and returns the current tip position. No reverse-ingress waypoint or explicit home-return goal is produced for this case.
+
+When at least two ingress points exist, the code can reverse the stored trail, but the owner reports that the overall target-loss-to-idle behavior is still not acceptable. The underfilled-trail case is a confirmed source-level defect, not a proven explanation for every runtime symptom.
+
+The cause of the reported jerky motion is not established by the supplied observation alone. It must be investigated separately across return-goal continuity, idle-restoration forces, root rebasing, solver contacts and client synchronization. Do not disguise the symptom by adding more A* search budget or changing hitbox/physics dimensions.
+
+**Next development priority:** repair target-loss recovery and deterministic return to neutral idle, then remove the visible jerk. Do not continue tuning aperture pathfinding until this baseline behavior is stable. No Java code was changed as part of this runtime-rejection record.
