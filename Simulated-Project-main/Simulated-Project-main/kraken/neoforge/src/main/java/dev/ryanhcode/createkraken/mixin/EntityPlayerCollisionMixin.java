@@ -214,8 +214,7 @@ public abstract class EntityPlayerCollisionMixin {
         final Map<TentacleEntity, List<SegmentCollisionRig.WorldHitbox>> collisionHitboxes =
                 new IdentityHashMap<>();
         for (final TentacleEntity tentacle : tentacles) {
-            if (!tentacle.isRemoved() && tentacle.isAlive()
-                    && !TentacleCaptureManager.shouldSkipTentaclePlayerCollision(player, tentacle)) {
+            if (!tentacle.isRemoved() && tentacle.isAlive()) {
                 collisionHitboxes.put(tentacle, rig.transform(tentacle, 1.0F));
             }
         }
@@ -230,6 +229,11 @@ public abstract class EntityPlayerCollisionMixin {
 
             for (final Map.Entry<TentacleEntity, List<SegmentCollisionRig.WorldHitbox>> entry
                     : collisionHitboxes.entrySet()) {
+                final TentacleEntity tentacle = entry.getKey();
+                if (tentacle.isRemoved() || !tentacle.isAlive()
+                        || TentacleCaptureManager.shouldSkipTentaclePlayerCollision(player, tentacle)) {
+                    continue;
+                }
                 for (final SegmentCollisionRig.WorldHitbox hitbox : entry.getValue()) {
                     if (!hitbox.bounds().intersects(playerBounds)) {
                         continue;
