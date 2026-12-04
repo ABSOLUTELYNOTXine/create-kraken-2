@@ -343,6 +343,17 @@ public final class TentacleBrain {
         this.assignTarget(null);
     }
 
+    public boolean clearTarget(final TentacleEntity tentacle) {
+        if (this.target == null) {
+            return false;
+        }
+        if (this.isCaptureSequence()) {
+            this.finishCaptureSequence(tentacle, true);
+            return true;
+        }
+        return this.assignTarget(null);
+    }
+
     public boolean clearTargetBecauseAnotherTentacleCapturedIt() {
         return this.assignTarget(null);
     }

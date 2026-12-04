@@ -188,7 +188,7 @@ public final class KrakenMind {
 
             final LivingEntity currentTarget = brain.target();
             if (currentTarget == null || !currentTarget.isAlive() || currentTarget.isRemoved()) {
-                if (brain.assignTarget(null)) {
+                if (brain.clearTarget(tentacle)) {
                     this.logAssignment(tentacle, null, gameTime);
                 }
                 continue;
@@ -201,7 +201,7 @@ public final class KrakenMind {
             }
 
             if (this.isTargetCoolingDown(tentacles, currentTargetId, gameTime)) {
-                if (brain.assignTarget(null)) {
+                if (brain.clearTarget(tentacle)) {
                     this.logAssignment(tentacle, null, gameTime);
                 }
                 continue;
@@ -209,7 +209,7 @@ public final class KrakenMind {
 
             if (brain.taskRole() == TentacleBrain.TaskRole.FLANK) {
                 if (TentacleCaptureManager.isCaptured(currentTarget)) {
-                    if (brain.assignTarget(null)) {
+                    if (brain.clearTarget(tentacle)) {
                         this.logAssignment(tentacle, null, gameTime);
                     }
                 } else if (brain.hasTargetMemory(gameTime)
@@ -217,7 +217,7 @@ public final class KrakenMind {
                         .anyMatch(candidate -> candidate.target().getUUID().equals(currentTargetId))) {
                     assignedTentacles.add(tentacle);
                     supportTargets.add(currentTargetId);
-                } else if (brain.assignTarget(null)) {
+                } else if (brain.clearTarget(tentacle)) {
                     this.logAssignment(tentacle, null, gameTime);
                 }
                 continue;
@@ -256,7 +256,7 @@ public final class KrakenMind {
                 assignedTentacles.add(tentacle);
                 primaryForTarget.put(currentTargetId, tentacle);
                 primaryEntities.put(currentTargetId, currentTarget);
-            } else if (brain.assignTarget(null)) {
+            } else if (brain.clearTarget(tentacle)) {
                 this.logAssignment(tentacle, null, gameTime);
             }
         }

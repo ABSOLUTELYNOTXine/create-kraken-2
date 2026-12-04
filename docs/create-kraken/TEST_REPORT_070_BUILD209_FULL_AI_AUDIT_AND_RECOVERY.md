@@ -28,7 +28,7 @@ The common transition now:
 3. If the trail has fewer than two samples, enters explicit `RETURNING` instead of leaving the tip at its current location.
 4. `RETURNING` routes the tip to the model-derived penultimate rest node using the existing asynchronous path request, route snapshot budgets, peer-arm obstacles, Sable obstacles, route validation and passage leases.
 5. Holds the root orientation stable while the neutral goal is approached so the goal/sweep frame does not rotate underneath the route. Once the tip reaches the rest anchor tolerance, the brain enters `SEARCHING` and the existing idle spring resumes.
-6. Capture completion and the peer-capture coordinator path use this same transition.
+6. Capture completion and the peer-capture coordinator path use this same transition. All coordinator clears now pass the owning TentacleEntity into the brain: if a target dies or is removed during WRAPPING/LIFTING/HOLDING/EXTRACTING/WINDUP/THROWING/RECOVERING, the active capture is finalized, target restraint is released, and the pending extraction request is cancelled before neutral recovery begins.
 
 The waypoint is the penultimate rest node rather than the exact tip: the pathfinder intentionally rejects goals beyond 96% of maximum chain reach, while the exact rest-tip anchor is almost at full chain extension. Stopping one segment short keeps the return route inside the existing reach safety margin; the final link is then restored by the unchanged idle springs.
 
@@ -60,6 +60,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 |---|---|---|
 | Target loss | Clear paths did not consistently initiate return; short-trail retreat could fail after memory reset; reverse trail could become stale as ships/peer arms move | Common pending recovery + explicit RETURNING; live leg validation and asynchronous blocked-leg replacement for RETREATING |
 | Peer capture | Coordinator clear bypassed the normal loss transition | Routed through common clear path |
+| Capture lifecycle | Coordinator could clear a dead/removed target before the local capture tick, leaving an extraction request uncancelled | Coordinator now calls the brain's tentacle-aware clear; active capture is finished/released and its EntityPathRequest is cancelled before return recovery |
 | Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to penultimate rest node, then SEARCHING/idle spring settles terminal link |
 | Candidate selection | Full nearby list sorted before cap; each candidate had an independent visibility budget; current target could be sensed again by its local brain in the same tick | Bounded nearest-16 selection, current target first, one 1.5 ms group-of-candidates deadline, same-tick current-target perception cache |
 | Passage coordination | A failed renewal deleted the tentacle's previous lease before checking the new route, potentially yielding its currently occupied corridor | Keep the last valid lease until a replacement passes conflict checks or the lease naturally expires |
