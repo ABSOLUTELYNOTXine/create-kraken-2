@@ -463,7 +463,7 @@ public final class TentacleBrain {
     }
 
     public boolean shouldRestoreIdlePose() {
-        return this.state == State.SEARCHING && this.target == null;
+        return (this.state == State.SEARCHING || this.state == State.RETURNING) && this.target == null;
     }
 
     public double steeringStrength(final TentacleEntity tentacle) {
