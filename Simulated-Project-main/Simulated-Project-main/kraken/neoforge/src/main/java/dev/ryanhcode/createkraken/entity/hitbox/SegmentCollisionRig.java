@@ -970,6 +970,10 @@ public final class SegmentCollisionRig {
             return this.budgetExceeded;
         }
 
+        public boolean hasCandidates() {
+            return !this.candidates.isEmpty();
+        }
+
         public int blockPositionsVisited() {
             return this.blockPositionsVisited;
         }
