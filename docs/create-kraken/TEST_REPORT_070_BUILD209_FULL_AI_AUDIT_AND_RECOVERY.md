@@ -75,6 +75,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Motion diagnostics | Aggregate entity/brain/solver timing did not expose root angular step or residual constraint error | Add low-rate root/node/link/bend metrics to the existing timing line; no force or solver changes |
 | Player collision hooks | Tracked arms from the entire Level were merged into each player query; the 4-pass SAT resolver retransformed unchanged arm hitboxes every pass | Filter by conservative model/reach envelope; reuse each arm's transformed hitboxes across the four player-only correction passes |
 | Team cadence / perception | Coordinator runs every two game ticks; target visibility updates each brain tick; capture-active arms still performed candidate sensing | Capture-active brains skip perception; shared search AABB excludes them and no entity query runs when all arms are in capture phases |
+| Sable observation diagnostics | Periodic diagnostic probe collected every intersecting SubLevel and iterated every block-entity actor | Cap at 8 candidates, 4,096 actor entries per candidate and 1 ms aggregate probe; emit explicit truncated status |
 
 ## 6. Invariants preserved
 
@@ -127,6 +128,6 @@ Each local check retains the existing 4,096-cell / 1.5 ms fail-closed cap. This 
 
 The existing Sable collision path is physical contact only. It finds nearby live SubLevels for OBB contacts and applies forces at contact points, but it does not identify a physical ship as an AI target. TentacleBrain.TargetCandidate and the current capture manager are still LivingEntity-only. ShipObservationProbe is diagnostic telemetry, not a ship classifier or acquisition system.
 
-This audit does not invent vessel classification weights or thresholds. SHIP_PERCEPTION_RESEARCH.md remains the evidence source for the next dedicated feature pass. The missing work includes immutable vessel observations, a grounded classifier using propulsion/buoyancy/hull features, stable ship target identity, intercept selection, and multi-arm physical restraint coordination. These are separate from the current LivingEntity capture prototype.
+This audit does not invent vessel classification weights or thresholds. SHIP_PERCEPTION_RESEARCH.md remains the evidence source for the next dedicated feature pass. The missing work includes immutable vessel observations, a grounded classifier using propulsion/buoyancy/hull features, stable ship target identity, intercept selection, and multi-arm physical restraint coordination. These are separate from the current LivingEntity capture prototype. The periodic ShipObservationProbe itself is now bounded as diagnostics only: at most eight candidate SubLevels, 4,096 actor entries per candidate and one millisecond total; truncation is explicitly logged. This does not reduce or change physical Sable contact resolution.
 
 **Ship hunting status: NOT IMPLEMENTED.** Do not present physical Sable contact as ship hunting.

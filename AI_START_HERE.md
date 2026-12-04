@@ -1702,3 +1702,8 @@ See `docs/create-kraken/TEST_REPORT_070_BUILD209_FULL_AI_AUDIT_AND_RECOVERY.md`.
 Coordinator target clears during active capture now release capture ownership and cancel the extraction request immediately, but they defer creation of a RETREATING/RETURNING path request until the next normal TentacleEntity.tick(). This prevents the coordinator/Sable callback from starting new live Level/Sable collision snapshots outside the per-entity query budget.
 
 The full AI audit also explicitly records that autonomous ship hunting is not implemented: current acquisition/capture targets are LivingEntity only, while Sable SubLevel handling is physical contact and diagnostic observation. Vessel classification, ship identity, intercept selection and multi-arm restraint remain a distinct future milestone and must use the evidence/feature boundaries in SHIP_PERCEPTION_RESEARCH.md.
+
+
+## 95. Bound periodic Sable observation diagnostics
+
+ShipObservationProbe is telemetry, not vessel acquisition. Its periodic callback now inspects at most eight candidate SubLevels, at most 4,096 propeller/actor entries per candidate, and one millisecond total. It emits a truncated marker when the budget is reached. Sable physical OBB contact and force resolution are unchanged.

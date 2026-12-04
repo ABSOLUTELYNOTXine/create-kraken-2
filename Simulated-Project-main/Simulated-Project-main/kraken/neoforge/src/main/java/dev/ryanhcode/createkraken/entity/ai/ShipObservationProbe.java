@@ -19,6 +19,10 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 public final class ShipObservationProbe {
+    private static final int MAX_CANDIDATES_PER_PROBE = 8;
+    private static final int MAX_PROPULSION_ACTORS_PER_SUBLEVEL = 4_096;
+    private static final long MAX_PROBE_NANOS = 1_000_000L;
+
     private ShipObservationProbe() {
     }
 
@@ -26,12 +30,19 @@ public final class ShipObservationProbe {
             final SubLevelPhysicsSystem physicsSystem,
             final Iterable<TentacleEntity> tentacles
     ) {
+        final long deadlineNanos = System.nanoTime() + MAX_PROBE_NANOS;
         final Level level = physicsSystem.getLevel();
         final Set<ServerSubLevel> candidates = Collections.newSetFromMap(new IdentityHashMap<>());
+        boolean truncated = false;
 
         for (final TentacleEntity tentacle : tentacles) {
             if (tentacle.isRemoved() || !tentacle.isAlive()) {
                 continue;
+            }
+            if (System.nanoTime() - deadlineNanos >= 0L
+                    || candidates.size() >= MAX_CANDIDATES_PER_PROBE) {
+                truncated = true;
+                break;
             }
 
             final double reach = tentacle.simulation().maximumReach();
@@ -46,21 +57,47 @@ public final class ShipObservationProbe {
             );
 
             for (final SubLevel candidate : Sable.HELPER.getAllIntersecting(level, queryBounds)) {
+                if (System.nanoTime() - deadlineNanos >= 0L
+                        || candidates.size() >= MAX_CANDIDATES_PER_PROBE) {
+                    truncated = true;
+                    break;
+                }
                 if (candidate instanceof ServerSubLevel serverSubLevel && !serverSubLevel.isRemoved()) {
                     candidates.add(serverSubLevel);
                 }
             }
+            if (truncated) {
+                break;
+            }
         }
 
         for (final ServerSubLevel candidate : candidates) {
-            logCandidate(physicsSystem, level, candidate);
+            if (System.nanoTime() - deadlineNanos >= 0L) {
+                truncated = true;
+                break;
+            }
+            if (!logCandidate(physicsSystem, level, candidate, deadlineNanos)) {
+                truncated = true;
+                break;
+            }
+        }
+
+        if (truncated) {
+            CreateKraken.LOGGER.info(
+                    "[Create Kraken ship observation] dimension={} result=TRUNCATED candidatesLogged={} candidateLimit={} probeBudgetMicros={}",
+                    level.dimension().location(),
+                    candidates.size(),
+                    MAX_CANDIDATES_PER_PROBE,
+                    MAX_PROBE_NANOS / 1_000L
+            );
         }
     }
 
-    private static void logCandidate(
+    private static boolean logCandidate(
             final SubLevelPhysicsSystem physicsSystem,
             final Level level,
-            final ServerSubLevel subLevel
+            final ServerSubLevel subLevel,
+            final long deadlineNanos
     ) {
         final var worldBounds = subLevel.boundingBox();
         final double worldWidth = worldBounds.maxX() - worldBounds.minX();
@@ -90,9 +127,16 @@ public final class ShipObservationProbe {
 
         int propellerActors = 0;
         int activePropellers = 0;
+        int actorEntriesScanned = 0;
         double totalRawThrust = 0.0;
         double totalAirflow = 0.0;
+        boolean actorScanTruncated = false;
         for (final var actor : subLevel.getPlot().getBlockEntityActors()) {
+            if (++actorEntriesScanned > MAX_PROPULSION_ACTORS_PER_SUBLEVEL
+                    || System.nanoTime() - deadlineNanos >= 0L) {
+                actorScanTruncated = true;
+                break;
+            }
             if (!(actor instanceof BlockEntitySubLevelPropellerActor propellerActor)) {
                 continue;
             }
@@ -111,7 +155,7 @@ public final class ShipObservationProbe {
         }
 
         CreateKraken.LOGGER.info(
-                "[Create Kraken ship observation] dimension={} subLevel={} worldSize={}x{}x{} localSize={}x{}x{} plotCellVolume={} mass={} localCOM={} worldCOM={} linearVelocity={} angularVelocity={} propellerActors={} activePropellers={} rawThrust={} airflow={}",
+                "[Create Kraken ship observation] dimension={} subLevel={} worldSize={}x{}x{} localSize={}x{}x{} plotCellVolume={} mass={} localCOM={} worldCOM={} linearVelocity={} angularVelocity={} propellerActors={} activePropellers={} rawThrust={} airflow={} actorEntriesScanned={} actorScanTruncated={}",
                 level.dimension().location(),
                 subLevel.getUniqueId(),
                 worldWidth,
@@ -129,7 +173,10 @@ public final class ShipObservationProbe {
                 propellerActors,
                 activePropellers,
                 totalRawThrust,
-                totalAirflow
+                totalAirflow,
+                actorEntriesScanned,
+                actorScanTruncated
         );
+        return !actorScanTruncated;
     }
 }
