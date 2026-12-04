@@ -26,9 +26,11 @@ The common transition now:
 1. Marks recovery pending whenever a non-null assigned target is cleared.
 2. If at least two ingress samples exist, follows the existing trail in reverse using the physical chain.
 3. If the trail has fewer than two samples, enters explicit `RETURNING` instead of leaving the tip at its current location.
-4. `RETURNING` routes the tip to the model-derived rest-tip anchor using the existing asynchronous path request, route snapshot budgets, peer-arm obstacles, Sable obstacles, route validation and passage leases.
+4. `RETURNING` routes the tip to the model-derived penultimate rest node using the existing asynchronous path request, route snapshot budgets, peer-arm obstacles, Sable obstacles, route validation and passage leases.
 5. Holds the root orientation stable while the neutral goal is approached so the goal/sweep frame does not rotate underneath the route. Once the tip reaches the rest anchor tolerance, the brain enters `SEARCHING` and the existing idle spring resumes.
 6. Capture completion and the peer-capture coordinator path use this same transition.
+
+The waypoint is the penultimate rest node rather than the exact tip: the pathfinder intentionally rejects goals beyond 96% of maximum chain reach, while the exact rest-tip anchor is almost at full chain extension. Stopping one segment short keeps the return route inside the existing reach safety margin; the final link is then restored by the unchanged idle springs.
 
 The articulated nodes remain moved only by the existing simulation/solver. There is no teleport, chain reset, hitbox bypass or reduced physical collision clearance.
 
@@ -56,7 +58,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 |---|---|---|
 | Target loss | Clear paths did not consistently initiate return; short-trail retreat could fail after memory reset | Common pending recovery + explicit RETURNING |
 | Peer capture | Coordinator clear bypassed the normal loss transition | Routed through common clear path |
-| Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to rest-tip anchor, then SEARCHING |
+| Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to penultimate rest node, then SEARCHING/idle spring settles terminal link |
 | Candidate selection | Full nearby list sorted before cap | Bounded nearest-16 selection, current target retained |
 | Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread | Frozen pose, per-block shape cache, shared 4,096 / 1.5 ms fail-closed budget |
 | A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present | Unchanged |

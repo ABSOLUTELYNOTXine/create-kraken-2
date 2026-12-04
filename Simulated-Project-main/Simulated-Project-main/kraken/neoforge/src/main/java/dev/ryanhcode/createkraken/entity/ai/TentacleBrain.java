@@ -763,7 +763,10 @@ public final class TentacleBrain {
         this.resetNavigation();
         this.retreatPath = List.of();
         this.retreatPathIndex = 0;
-        this.returnGoalPosition = tentacle.simulation().getRestTipWorldPosition(tentacle, Vec3.ZERO);
+        this.returnGoalPosition = tentacle.simulation().getRestTipWorldPosition(
+                tentacle,
+                tentacle.simulation().getRestDirection(TentacleSimulation.SEGMENT_COUNT - 1).scale(-1.0)
+        );
         this.nextReturnRetryTick = tentacle.tickCount;
         this.nextReturnValidationTick = tentacle.tickCount;
         this.filteredNavigationGoal = null;
@@ -783,7 +786,10 @@ public final class TentacleBrain {
             return tipPosition;
         }
         if (this.returnGoalPosition == null) {
-            this.returnGoalPosition = tentacle.simulation().getRestTipWorldPosition(tentacle, Vec3.ZERO);
+            this.returnGoalPosition = tentacle.simulation().getRestTipWorldPosition(
+                tentacle,
+                tentacle.simulation().getRestDirection(TentacleSimulation.SEGMENT_COUNT - 1).scale(-1.0)
+        );
         }
 
         final int tick = tentacle.tickCount;
