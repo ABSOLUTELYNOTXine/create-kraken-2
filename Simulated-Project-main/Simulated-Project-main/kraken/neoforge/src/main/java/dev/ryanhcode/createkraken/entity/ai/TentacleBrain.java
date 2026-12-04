@@ -78,6 +78,7 @@ public final class TentacleBrain {
     private int retreatPathIndex;
     private int nextRetreatRetryTick;
     private int nextRetreatValidationTick;
+    private boolean retreatAwaitingRetry;
     private TentaclePathfinder.EntityPathRequest extractionRequest;
     private List<Vec3> extractionPath = List.of();
     private int extractionPathIndex;
@@ -638,6 +639,7 @@ public final class TentacleBrain {
         this.retreatRequest = null;
         this.nextRetreatRetryTick = tentacle.tickCount;
         this.nextRetreatValidationTick = tentacle.tickCount;
+        this.retreatAwaitingRetry = false;
         if (this.ingressTrail.size() < 2) {
             this.ingressTrail.clear();
             final Vec3 tipPosition = tentacle.simulation().getTipWorldPosition(tentacle);
@@ -699,6 +701,7 @@ public final class TentacleBrain {
     }
 
     private void finishRetreat(final TentacleEntity tentacle) {
+        this.retreatAwaitingRetry = false;
         this.retreatPath = List.of();
         this.retreatPathIndex = 0;
         this.ingressTrail.clear();
@@ -732,6 +735,22 @@ public final class TentacleBrain {
             this.nextRetreatValidationTick = tentacle.tickCount;
         }
 
+        if (this.retreatAwaitingRetry) {
+            if (tentacle.tickCount < this.nextRetreatRetryTick) {
+                return tipPosition;
+            }
+            this.retreatAwaitingRetry = false;
+            this.retreatRequest = TentaclePathfinder.beginPathRequest(
+                    tentacle,
+                    tipPosition,
+                    waypoint
+            );
+            this.retreatRequest.advance();
+            this.nextRetreatRetryTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+            this.nextRetreatValidationTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+            return tipPosition;
+        }
+
         if (this.retreatRequest != null) {
             this.retreatRequest.advance();
             if (!this.retreatRequest.isDone()) {
@@ -742,13 +761,16 @@ public final class TentacleBrain {
             this.nextRetreatRetryTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
             if (replacement == null || replacement.isEmpty()) {
                 this.lastProgressTick = tentacle.tickCount;
-                this.nextRetreatValidationTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+                this.retreatAwaitingRetry = true;
+                this.nextRetreatRetryTick = tentacle.tickCount + BLOCKED_RETRY_TICKS;
+                this.nextRetreatValidationTick = this.nextRetreatRetryTick;
                 return tipPosition;
             }
             final List<Vec3> remaining = new ArrayList<>(replacement);
             remaining.addAll(this.retreatPath.subList(this.retreatPathIndex + 1, this.retreatPath.size()));
             this.retreatPath = List.copyOf(remaining);
             this.retreatPathIndex = 0;
+            this.retreatAwaitingRetry = false;
             waypoint = this.retreatPath.getFirst();
             this.filteredNavigationGoal = null;
             this.nextRetreatValidationTick = tentacle.tickCount;
@@ -795,6 +817,7 @@ public final class TentacleBrain {
 
     private void beginReturnToNeutral(final TentacleEntity tentacle) {
         KrakenMind.releasePassage(tentacle);
+        this.retreatAwaitingRetry = false;
         this.resetNavigation();
         this.retreatPath = List.of();
         this.retreatPathIndex = 0;
