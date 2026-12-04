@@ -2083,6 +2083,14 @@ public final class TentacleBrain {
             }
 
             final Vec3 finalLegStart = path.size() == 1 ? tipPosition : path.getLast();
+            final double retargetedLength = path.size() == 1
+                    ? tipPosition.distanceTo(targetPosition)
+                    : pathLength(tipPosition, path) + finalLegStart.distanceTo(targetPosition);
+            if (retargetedLength > tentacle.simulation().maximumReach() * 0.96) {
+                return this.rejectUnvalidatedNavigationRoute(
+                        tentacle, tipPosition, targetPosition, tick
+                );
+            }
             if (!TentaclePathfinder.hasClearSegment(tentacle, finalLegStart, targetPosition)) {
                 this.lastPlannedTargetPosition = requestGoal;
                 this.nextTargetReplanTick = tick;
