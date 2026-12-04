@@ -831,6 +831,7 @@ public final class TentacleBrain {
                 final List<Vec3> replacement = this.retreatRequest.result();
                 this.retreatRequest = null;
                 if (replacement == null || replacement.isEmpty()) {
+                    this.nextReturnRetryTick = tick + BLOCKED_RETRY_TICKS;
                     return tipPosition;
                 }
                 this.retreatPath = replacement;
@@ -882,7 +883,7 @@ public final class TentacleBrain {
                 this.retreatPath = List.of();
                 this.retreatPathIndex = 0;
                 this.filteredNavigationGoal = null;
-                this.nextReturnRetryTick = tick;
+                this.nextReturnRetryTick = tick + BLOCKED_RETRY_TICKS;
                 return tipPosition;
             }
         }

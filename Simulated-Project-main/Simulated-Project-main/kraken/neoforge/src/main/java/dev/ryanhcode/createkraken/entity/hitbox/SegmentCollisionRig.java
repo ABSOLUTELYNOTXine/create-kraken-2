@@ -875,7 +875,8 @@ public final class SegmentCollisionRig {
                 final Vec3 end,
                 final double clearance
         ) {
-            if (this.budgetExceeded) {
+            if (this.budgetExceeded || System.nanoTime() - this.deadlineNanos >= 0L) {
+                this.budgetExceeded = true;
                 return false;
             }
 
