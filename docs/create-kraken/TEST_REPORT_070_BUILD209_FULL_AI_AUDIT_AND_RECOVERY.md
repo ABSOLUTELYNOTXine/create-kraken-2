@@ -66,6 +66,7 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 | Capture/extraction/throw | Separate complex state machine; no trace supplied for the other reported defects | Not retuned in this pass |
 | XPBD chain / hitboxes | Four substeps, ten solver iterations and 42 model-derived parts | Unchanged |
 | Client interpolation | Sequence-gated chain/root synchronization exists | Unchanged; requires owner motion test |
+| Motion diagnostics | Aggregate entity/brain/solver timing did not expose root angular step or residual constraint error | Add low-rate root/node/link/bend metrics to the existing timing line; no force or solver changes |
 | Player collision hooks | Tracked arms from the entire Level were merged into each player query; the 4-pass SAT resolver retransformed unchanged arm hitboxes every pass | Filter by conservative model/reach envelope; reuse each arm's transformed hitboxes across the four player-only correction passes |
 | Team cadence / perception | Coordinator runs every two game ticks; target visibility updates each brain tick | Unchanged; profile with multiple arms |
 
@@ -100,6 +101,6 @@ The broad `getEntitiesOfClass` query and initial eligibility filtering still vis
 
 The owner reported jerking and additional severe defects, but no recording or phase-correlated logs were supplied to identify exactly when the discontinuity occurs. This pass removes the confirmed target-clear/recovery hole and the repeated unbounded Sable perception scan. It does not claim that every visual symptom has been reproduced or eliminated.
 
-If jerking remains, correlate a fresh trace with return waypoint and filtered-goal deltas, root quaternion angular step and rebase, solver contact corrections/constraint error, server snapshot delivery intervals/client interpolation, and per-phase AI/solver timing. No single remaining cause is asserted without those measurements.
+The entity timing record now includes brain state/target, root quaternion angular step, maximum node displacement per tick, maximum distance-constraint error and maximum bend-constraint error. If jerking remains, correlate those values with return waypoint/filter-goal changes and the receive interval on the client; this distinguishes a root-frame snap from solver stretch without changing physics. No single remaining cause is asserted without those measurements.
 
 **Showcase readiness: NO until owner runtime testing passes.**

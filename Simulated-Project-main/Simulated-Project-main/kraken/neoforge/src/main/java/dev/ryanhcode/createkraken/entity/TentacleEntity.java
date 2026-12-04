@@ -127,13 +127,19 @@ public final class TentacleEntity extends Entity {
             if (this.tickCount % 20 == 0 || brainMicros >= 5_000L || solverMicros >= 5_000L) {
                 final long totalMicros = (System.nanoTime() - tickStartedNanos) / 1_000L;
                 CreateKraken.LOGGER.info(
-                        "[Create Kraken entity tick timing] tentacle={} tick={} totalMicros={} rotationMicros={} brainMicros={} solverMicros={} syncMicros={} snapshotMicros={} cachedBlockShapes={}",
+                        "[Create Kraken entity tick timing] tentacle={} tick={} state={} target={} totalMicros={} rotationMicros={} rootRotationDeltaRadians={} brainMicros={} solverMicros={} maxNodeDisplacement={} maxLinkError={} maxBendError={} syncMicros={} snapshotMicros={} cachedBlockShapes={}",
                         this.getUUID(),
                         this.tickCount,
+                        this.brain.state(),
+                        this.brain.targetId(),
                         totalMicros,
                         rotationMicros,
+                        this.getRotationDeltaRadians(),
                         brainMicros,
                         solverMicros,
+                        this.simulation.lastMaxNodeDisplacement(),
+                        this.simulation.lastMaxLinkError(),
+                        this.simulation.lastMaxBendError(),
                         syncMicros,
                         snapshotMicros,
                         this.simulation.cachedBlockCollisionShapeCount()

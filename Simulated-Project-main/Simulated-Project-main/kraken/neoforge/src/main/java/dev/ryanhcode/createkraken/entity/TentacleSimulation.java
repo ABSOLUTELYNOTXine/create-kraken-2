@@ -73,6 +73,9 @@ public final class TentacleSimulation {
     private int renderSyncStartClientTick;
     private int renderSyncDurationTicks = 1;
     private int renderClientTick;
+    private double lastMaxNodeDisplacement;
+    private double lastMaxLinkError;
+    private double lastMaxBendError;
 
     public TentacleSimulation(final float modelScale) {
         this.modelScale = modelScale;
@@ -194,6 +197,46 @@ public final class TentacleSimulation {
 
         this.pinBase();
         this.applyPendingEntityImpacts();
+        this.measureConstraintDiagnostics();
+    }
+
+    private void measureConstraintDiagnostics() {
+        double maxNodeDisplacement = 0.0;
+        double maxLinkError = 0.0;
+        double maxBendError = 0.0;
+        for (int i = 1; i <= SEGMENT_COUNT; i++) {
+            maxNodeDisplacement = Math.max(
+                    maxNodeDisplacement,
+                    this.positions[i].distanceTo(this.renderPreviousPositions[i])
+            );
+        }
+        for (int i = 0; i < SEGMENT_COUNT; i++) {
+            maxLinkError = Math.max(
+                    maxLinkError,
+                    Math.abs(this.positions[i].distanceTo(this.positions[i + 1]) - this.restLengths[i])
+            );
+        }
+        for (int i = 0; i < SEGMENT_COUNT - 1; i++) {
+            maxBendError = Math.max(
+                    maxBendError,
+                    Math.abs(this.positions[i].distanceTo(this.positions[i + 2]) - this.restBendLengths[i])
+            );
+        }
+        this.lastMaxNodeDisplacement = maxNodeDisplacement;
+        this.lastMaxLinkError = maxLinkError;
+        this.lastMaxBendError = maxBendError;
+    }
+
+    public double lastMaxNodeDisplacement() {
+        return this.lastMaxNodeDisplacement;
+    }
+
+    public double lastMaxLinkError() {
+        return this.lastMaxLinkError;
+    }
+
+    public double lastMaxBendError() {
+        return this.lastMaxBendError;
     }
 
     private void integrate(
