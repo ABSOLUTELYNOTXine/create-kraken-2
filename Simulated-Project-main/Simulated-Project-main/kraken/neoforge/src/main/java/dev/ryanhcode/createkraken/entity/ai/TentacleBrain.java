@@ -358,6 +358,10 @@ public final class TentacleBrain {
         return this.assignTarget(null);
     }
 
+    public boolean clearTargetBecauseAnotherTentacleCapturedIt(final TentacleEntity tentacle) {
+        return this.clearTarget(tentacle);
+    }
+
     public UUID targetId() {
         return this.target == null ? null : this.target.getUUID();
     }

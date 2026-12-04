@@ -232,7 +232,7 @@ public final class KrakenMind {
             }
 
             if (TentacleCaptureManager.isCaptured(currentTarget)) {
-                if (brain.clearTargetBecauseAnotherTentacleCapturedIt()) {
+                if (brain.clearTargetBecauseAnotherTentacleCapturedIt(tentacle)) {
                     this.logAssignment(tentacle, null, gameTime);
                 }
                 continue;
@@ -364,7 +364,7 @@ public final class KrakenMind {
 
         for (final TentacleEntity tentacle : tentacles) {
             if (!assignedTentacles.contains(tentacle) && tentacle.brain().targetId() != null) {
-                if (tentacle.brain().assignTarget(null)) {
+                if (tentacle.brain().clearTarget(tentacle)) {
                     this.logAssignment(tentacle, null, gameTime);
                 }
             }
