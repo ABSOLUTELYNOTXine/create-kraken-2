@@ -1,0 +1,102 @@
+# TEST_REPORT_070 — Build #209 full AI audit, target-loss recovery and bounded perception
+
+Date: 2026-12-04  
+Branch: `rebuild/build104-foundation`  
+Audit baseline: `b56b92231702b6c14e27c0cfc93af95b0f18c69a`  
+Previous runtime-rejected build: Build #208
+
+## 1. Scope and verdict
+
+This pass audits the current AI path from target perception and team assignment through pursuit navigation, route recovery, capture coordination and return to idle. It corrects confirmed source defects and two repeated/unbounded workloads without replacing the articulated tentacle physics.
+
+**Source changes are a test candidate. Runtime acceptance is pending.** CI can verify compilation; only the owner can verify visible behavior in Minecraft.
+
+## 2. Confirmed target-loss state defect and correction
+
+Before this pass, several independent callers could clear the target:
+- invalid/dead/removed/spectator target handling in `TentacleBrain`;
+- observation-memory expiry;
+- `KrakenMind` clearing a stale, cooling-down or no-longer-eligible assignment;
+- a different tentacle claiming the same target;
+- capture completion after throw or abort.
+
+The paths were inconsistent. Some cleared the target and entered `SEARCHING` directly. In the brain's own invalid-target path, target clearing reset remembered target fields before `beginRetreat()`; its short-trail fallback then saw a null target and failed. The old no-target behavior relied only on passive spring restoration and did not define a neutral tip destination.
+
+The common transition now:
+1. Marks recovery pending whenever a non-null assigned target is cleared.
+2. If at least two ingress samples exist, follows the existing trail in reverse using the physical chain.
+3. If the trail has fewer than two samples, enters explicit `RETURNING` instead of leaving the tip at its current location.
+4. `RETURNING` routes the tip to the model-derived rest-tip anchor using the existing asynchronous path request, route snapshot budgets, peer-arm obstacles, Sable obstacles, route validation and passage leases.
+5. Holds the root orientation stable while the neutral goal is approached so the goal/sweep frame does not rotate underneath the route. Once the tip reaches the rest anchor tolerance, the brain enters `SEARCHING` and the existing idle spring resumes.
+6. Capture completion and the peer-capture coordinator path use this same transition.
+
+The articulated nodes remain moved only by the existing simulation/solver. There is no teleport, chain reset, hitbox bypass or reduced physical collision clearance.
+
+## 3. Perception hot-path audit and correction
+
+`findPerception()` evaluates four sensor positions against up to five target aim points, for a maximum of 20 rays per candidate. Build #198 reduced repeated Sable broadphase lookups to one query per perception evaluation, but `SubLevelSegmentQuery.isSegmentClear()` still reread block states, collision VoxelShapes and transformed the same block shapes for every candidate ray. It also sampled the live SubLevel pose independently for each ray.
+
+The new per-evaluation query:
+- freezes each candidate SubLevel pose once;
+- caches each local SubLevel block's transformed collision shapes and reuses them across candidate rays;
+- applies a shared 4,096 block-position / 1.5 ms budget for the entire perception evaluation;
+- fails closed (the ray is not considered visible) if the query leaves its aggregate bounds or exceeds the budget.
+
+The existing exact segment-versus-transformed-shape check remains the narrow phase. A query that exceeds its budget never assumes a clear line of sight.
+
+## 4. Candidate-selection workload
+
+Previously, `findCandidates()` collected every eligible nearby LivingEntity, sorted the full list by distance, then truncated it to 16. It now maintains only the nearest 16 while scanning and preserves the current target if it remains eligible. The more expensive perception stage therefore runs on a bounded candidate list.
+
+The broad `getEntitiesOfClass` query and initial eligibility filtering still visit every LivingEntity inside the shared team search AABB. That cost remains proportional to entity density; no arbitrary world-entity cap was added that could discard a valid current target.
+
+## 5. AI subsystem audit summary
+
+| Subsystem | Static finding | Action/status |
+|---|---|---|
+| Target loss | Clear paths did not consistently initiate return; short-trail retreat could fail after memory reset | Common pending recovery + explicit RETURNING |
+| Peer capture | Coordinator clear bypassed the normal loss transition | Routed through common clear path |
+| Neutral idle | SEARCHING only enabled passive springs; no explicit home goal | RETURNING to rest-tip anchor, then SEARCHING |
+| Candidate selection | Full nearby list sorted before cap | Bounded nearest-16 selection, current target retained |
+| Visibility / Sable | Repeated shape reads/transforms per ray, no aggregate per-evaluation cap, live pose reread | Frozen pose, per-block shape cache, shared 4,096 / 1.5 ms fail-closed budget |
+| A* / request executor | Async worker, queue limit, snapshot slicing and cancellation contract present | Unchanged |
+| Route clearance | World blocks, unloaded chunks, peer BODY OBBs and Sable geometry remain obstacles | Unchanged |
+| Capture/extraction/throw | Separate complex state machine; no trace supplied for the other reported defects | Not retuned in this pass |
+| XPBD chain / hitboxes | Four substeps, ten solver iterations and 42 model-derived parts | Unchanged |
+| Client interpolation | Sequence-gated chain/root synchronization exists | Unchanged; requires owner motion test |
+| Team cadence / perception | Coordinator runs every two game ticks; target visibility updates each brain tick | Unchanged; profile with multiple arms |
+
+## 6. Invariants preserved
+
+- No synchronous A* on the server thread.
+- One daemon worker and bounded queue of 16 with abort/retry; no caller-runs fallback.
+- Async collision snapshot slices: 1,024 positions / 0.75 ms per entity tick.
+- Inline path/capture query: 4,096 cells / 1.5 ms, fail closed.
+- A* 0.5-block grid, 26 neighbors, 8-block margin, 4,096 expansions.
+- Existing 96,000 world-cell, 16,384 shape and 512 peer BODY OBB limits.
+- Live world/Sable reads remain on the server thread; worker remains CPU-only.
+- Solver iterations, substeps, chain lengths, 42 hitboxes, collision sizes, reach and movement caps unchanged.
+- Capture contact/hand-off, triangle closure, lift, extraction, windup, throw and release rules unchanged.
+
+## 7. Required owner runtime matrix
+
+1. Target loss with 0 ingress points.
+2. Target loss with 1 ingress point.
+3. Target loss with 2+ ingress points and reverse-trail return.
+4. Target killed/removed, memory expiry and spectator invalidation.
+5. Target captured by a different tentacle while this tentacle is pursuing.
+6. Capture completion after a successful throw.
+7. Capture abort during wrap, lift, extraction or windup.
+8. A new target assigned while RETURNING; verify the return request is cancelled and pursuit starts cleanly.
+9. Narrow/offset/blocked route to the neutral rest anchor; verify no chain or hitbox clipping.
+10. A Sable ship in the perception envelope with multiple aim rays; verify line-of-sight correctness and that budget failure does not create recurring false target loss.
+11. Two and four tentacles in a populated area; collect `brainMicros`, `solverMicros`, request latency, snapshot ticks and server MSPT.
+12. Motion continuity during retreat, RETURNING, root reorientation and idle after arrival.
+
+## 8. Remaining uncertainty
+
+The owner reported jerking and additional severe defects, but no recording or phase-correlated logs were supplied to identify exactly when the discontinuity occurs. This pass removes the confirmed target-clear/recovery hole and the repeated unbounded Sable perception scan. It does not claim that every visual symptom has been reproduced or eliminated.
+
+If jerking remains, correlate a fresh trace with return waypoint and filtered-goal deltas, root quaternion angular step and rebase, solver contact corrections/constraint error, server snapshot delivery intervals/client interpolation, and per-phase AI/solver timing. No single remaining cause is asserted without those measurements.
+
+**Showcase readiness: NO until owner runtime testing passes.**

@@ -203,3 +203,10 @@ The owner tested Build #208 in Minecraft and rejected it as unusable. Reported s
 The current no-target state is named `SEARCHING`, not `IDLE`. A source audit found that the target-loss path clears the target before calling `beginRetreat()`; when fewer than two ingress samples exist, `beginRetreat()` then sees a null target and returns false, leaving no reverse-ingress route. Idle restoration afterwards is only a spring-like simulation mode, not an explicit home route for the tip. See [TEST_REPORT_069](TEST_REPORT_069_BUILD208_RUNTIME_REJECTION_IDLE_RECOVERY.md).
 
 **Showcase readiness: NO.** The next fix must first make target-loss recovery and smooth return to the neutral pose reliable. Jerky movement needs a separate root-cause audit. Do not continue treating aperture/pathfinder precision as the current primary task.
+
+
+## Build #208 rejection and Build #209 AI recovery candidate
+
+Build #208 remains runtime-rejected. The next source pass introduces a pending target-loss transition, reverse-ingress retreat followed by explicit neutral rest-tip return, bounded/cached Sable perception, and bounded nearest-target selection. It preserves the physical chain, collision rig, capture rules and pathfinding budget contract.
+
+**Runtime status: pending owner test. Showcase readiness remains NO.** Verify target loss with 0/1/many ingress samples, target claimed by another arm, death/removal, memory expiry, capture/throw completion, moving Sable geometry during perception, and two-/four-arm tick timings. Do not claim the jerk is fixed until the owner tests the artifact in Minecraft.

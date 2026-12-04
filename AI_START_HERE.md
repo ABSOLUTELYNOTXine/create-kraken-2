@@ -1678,3 +1678,20 @@ The A* grid step, 26 neighbors, 8-block margin, 4,096 expansion cap, asynchronou
 Source commit: `aaf79cbe10d7def172199a5011a2945cd424c6fb`. GitHub Actions run [47155498056](https://github.com/ABSOLUTELYNOTXine/create-kraken-2/actions/runs/47155498056) completed **SUCCESS** on `windows-2022` / Java 21. Artifact ID: `15749324290`. ZIP SHA-256: `38e33e1824c07f465ce20c191233a5126582bb100f038dec4637624a15df5d85`. ZIP/JAR integrity passed; `TentaclePathfinder.java` in the Sources JAR matches the exact Git blob after line-ending normalization. Details are recorded in `TEST_REPORT_068_DIRECTIONAL_SWEEP_AND_BLOCK_CENTER_GRID.md`.
 
 Compilation and artifact verification do not establish Minecraft runtime acceptance. Narrow/offset/rotated passage behavior and fresh tick timings remain for the owner to test.
+
+
+## 93. Build #209 — AI recovery and bounded perception audit
+
+The owner requested a full AI review after Build #208 was rejected at runtime. This pass addresses two confirmed source defects and two repeat-work hot paths without replacing the articulated physical chain:
+
+- Clearing a non-null target now queues a single target-loss transition. The brain reverses the recorded ingress trail when it has at least two samples; otherwise it enters an explicit RETURNING state and routes the tip to the model-derived neutral rest-tip anchor.
+- RETURNING uses the existing cancellable asynchronous pathfinder, existing block/peer-arm/Sable collision geometry, passage leases, waypoint smoothing and bounded live route validation. The root frame is held steady while the neutral goal is approached; normal neutral base rotation resumes after arrival.
+- Capture completion and a target claimed by another tentacle use the same recovery transition.
+- Candidate selection maintains only the 16 nearest eligible entities while scanning, retaining the current target if eligible, instead of sorting the full nearby list before truncation.
+- Target visibility Sable checks freeze each candidate SubLevel pose and reuse transformed collision shapes for repeated rays within one perception evaluation. All sensor-to-aim rays share one 4,096-position / 1.5 ms budget; an exceeded budget fails closed as not visible.
+
+Unchanged: Build #208 A* grid and directional clearance; asynchronous worker/queue/snapshot budgets; 42 model-derived hitboxes; solver iterations/substeps; chain lengths, movement caps, physical clearances; Sable contact resolution; capture wrap/lift/extraction/windup/throw rules.
+
+The entity query still scans all LivingEntity instances inside the shared team search AABB, and each eligible target may still require up to 20 visibility rays. Those costs remain candidates for profiling in crowded scenes. Jerking was observed by the owner, but its remaining cause is not claimed solved without fresh runtime traces.
+
+See `docs/create-kraken/TEST_REPORT_070_BUILD209_FULL_AI_AUDIT_AND_RECOVERY.md`. Compile/package success is not runtime approval.

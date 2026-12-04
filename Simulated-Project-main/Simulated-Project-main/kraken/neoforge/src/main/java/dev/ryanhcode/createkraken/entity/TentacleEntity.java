@@ -194,7 +194,7 @@ public final class TentacleEntity extends Entity {
         if (state == TentacleBrain.State.WRAPPING || state == TentacleBrain.State.LIFTING
                 || state == TentacleBrain.State.HOLDING || state == TentacleBrain.State.EXTRACTING
                 || state == TentacleBrain.State.WINDUP || state == TentacleBrain.State.THROWING
-                || state == TentacleBrain.State.RECOVERING) {
+                || state == TentacleBrain.State.RECOVERING || state == TentacleBrain.State.RETURNING) {
             return;
         }
 

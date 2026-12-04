@@ -814,7 +814,10 @@ public final class SegmentCollisionRig {
             final TentacleEntity entity,
             final AABB worldBounds
     ) {
-        return new SubLevelSegmentQuery(findIntersectingSubLevels(entity, worldBounds));
+        final List<PathSubLevelSnapshot> candidates = findIntersectingSubLevels(entity, worldBounds).stream()
+                .map(subLevel -> new PathSubLevelSnapshot(subLevel, new Pose3d(subLevel.logicalPose())))
+                .toList();
+        return new SubLevelSegmentQuery(worldBounds, candidates);
     }
 
     public boolean isSegmentClearThroughSubLevels(
@@ -835,10 +838,22 @@ public final class SegmentCollisionRig {
                 .isSegmentClear(start, end, clearance);
     }
 
-    public static final class SubLevelSegmentQuery {
-        private final List<ServerSubLevel> candidates;
+    private record SubLevelBlockKey(ServerSubLevel subLevel, BlockPos blockPosition) {
+    }
 
-        private SubLevelSegmentQuery(final List<ServerSubLevel> candidates) {
+    public static final class SubLevelSegmentQuery {
+        private final AABB searchBounds;
+        private final List<PathSubLevelSnapshot> candidates;
+        private final Map<SubLevelBlockKey, List<WorldHitbox>> shapeCache = new HashMap<>();
+        private final long startedNanos = System.nanoTime();
+        private int blockPositionsVisited;
+        private boolean budgetExceeded;
+
+        private SubLevelSegmentQuery(
+                final AABB searchBounds,
+                final List<PathSubLevelSnapshot> candidates
+        ) {
+            this.searchBounds = searchBounds;
             this.candidates = List.copyOf(candidates);
         }
 
@@ -847,6 +862,10 @@ public final class SegmentCollisionRig {
                 final Vec3 end,
                 final double clearance
         ) {
+            if (this.budgetExceeded) {
+                return false;
+            }
+
             final AABB queryBounds = new AABB(
                     Math.min(start.x, end.x) - clearance,
                     Math.min(start.y, end.y) - clearance,
@@ -855,8 +874,13 @@ public final class SegmentCollisionRig {
                     Math.max(start.y, end.y) + clearance,
                     Math.max(start.z, end.z) + clearance
             );
+            if (!this.searchBounds.intersects(queryBounds)) {
+                this.budgetExceeded = true;
+                return false;
+            }
 
-            for (final ServerSubLevel subLevel : this.candidates) {
+            for (final PathSubLevelSnapshot snapshot : this.candidates) {
+                final ServerSubLevel subLevel = snapshot.subLevel();
                 if (subLevel.isRemoved()) {
                     continue;
                 }
@@ -867,7 +891,7 @@ public final class SegmentCollisionRig {
                     continue;
                 }
 
-                final AABB localBounds = toLocalBounds(subLevel, queryBounds);
+                final AABB localBounds = toLocalBounds(snapshot.pose(), queryBounds);
                 final int minX = Mth.floor(localBounds.minX);
                 final int minY = Mth.floor(localBounds.minY);
                 final int minZ = Mth.floor(localBounds.minZ);
@@ -876,24 +900,40 @@ public final class SegmentCollisionRig {
                 final int maxZ = Mth.floor(localBounds.maxZ);
 
                 for (final BlockPos mutablePos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-                    final BlockPos blockPos = mutablePos.immutable();
-                    final BlockState state = subLevel.getLevel().getBlockState(blockPos);
-                    final VoxelShape shape = state.getCollisionShape(
-                            subLevel.getLevel(),
-                            blockPos,
-                            CollisionContext.empty()
-                    );
-                    if (shape.isEmpty()) {
-                        continue;
+                    if (++this.blockPositionsVisited > MAX_INLINE_SUBLEVEL_QUERY_BLOCKS
+                            || System.nanoTime() - this.startedNanos > MAX_INLINE_SUBLEVEL_QUERY_NANOS) {
+                        this.budgetExceeded = true;
+                        return false;
                     }
 
-                    for (final AABB localShape : shape.toAabbs()) {
-                        final AABB positionedShape = localShape.move(
-                                blockPos.getX(),
-                                blockPos.getY(),
-                                blockPos.getZ()
+                    final BlockPos blockPosition = mutablePos.immutable();
+                    final SubLevelBlockKey key = new SubLevelBlockKey(subLevel, blockPosition);
+                    List<WorldHitbox> obstacles = this.shapeCache.get(key);
+                    if (obstacles == null) {
+                        final BlockState state = subLevel.getLevel().getBlockState(blockPosition);
+                        final VoxelShape shape = state.getCollisionShape(
+                                subLevel.getLevel(),
+                                blockPosition,
+                                CollisionContext.empty()
                         );
-                        final WorldHitbox obstacle = transformSubLevelShape(subLevel, positionedShape);
+                        if (shape.isEmpty()) {
+                            obstacles = List.of();
+                        } else {
+                            final List<WorldHitbox> transformed = new ArrayList<>(shape.toAabbs().size());
+                            for (final AABB localShape : shape.toAabbs()) {
+                                final AABB positionedShape = localShape.move(
+                                        blockPosition.getX(),
+                                        blockPosition.getY(),
+                                        blockPosition.getZ()
+                                );
+                                transformed.add(transformSubLevelShape(snapshot.pose(), positionedShape));
+                            }
+                            obstacles = List.copyOf(transformed);
+                        }
+                        this.shapeCache.put(key, obstacles);
+                    }
+
+                    for (final WorldHitbox obstacle : obstacles) {
                         if (obstacle.bounds().inflate(clearance).intersects(queryBounds)
                                 && obstacle.intersectsSegment(start, end, clearance)) {
                             return false;
@@ -902,6 +942,14 @@ public final class SegmentCollisionRig {
                 }
             }
             return true;
+        }
+
+        public boolean budgetExceeded() {
+            return this.budgetExceeded;
+        }
+
+        public int blockPositionsVisited() {
+            return this.blockPositionsVisited;
         }
     }
 
