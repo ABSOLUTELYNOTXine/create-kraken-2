@@ -2056,19 +2056,47 @@ public final class TentacleBrain {
                 ? targetPosition
                 : this.navigationRequestGoalPosition;
         this.navigationRequestGoalPosition = null;
-        this.lastPlannedTargetPosition = requestGoal;
-        this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
-        if (requestGoal.distanceToSqr(targetPosition) > replanDistance * replanDistance) {
-            this.nextTargetReplanTick = tick;
-            this.navigationPath = List.of();
-            this.navigationPathIndex = 0;
-            this.navigationBlocked = false;
-            this.nextBlockedRetryTick = tick;
-            this.lastProgressTipPosition = null;
-            this.lastProgressDistance = Double.POSITIVE_INFINITY;
-            this.lastProgressTick = Long.MIN_VALUE;
-            return new NavigationDecision(tipPosition, false, false, true);
+        final boolean requestGoalStale = requestGoal.distanceToSqr(targetPosition)
+                > replanDistance * replanDistance;
+        if (requestGoalStale) {
+            if (path == null || path.isEmpty()) {
+                this.lastPlannedTargetPosition = requestGoal;
+                this.nextTargetReplanTick = tick;
+                this.navigationPath = List.of();
+                this.navigationPathIndex = 0;
+                this.navigationBlocked = false;
+                this.nextBlockedRetryTick = tick;
+                this.lastProgressTipPosition = null;
+                this.lastProgressDistance = Double.POSITIVE_INFINITY;
+                this.lastProgressTick = Long.MIN_VALUE;
+                return new NavigationDecision(tipPosition, false, false, true);
+            }
+
+            final Vec3 finalLegStart = path.size() == 1 ? tipPosition : path.getLast();
+            if (!TentaclePathfinder.hasClearSegment(tentacle, finalLegStart, targetPosition)) {
+                this.lastPlannedTargetPosition = requestGoal;
+                this.nextTargetReplanTick = tick;
+                this.navigationPath = List.of();
+                this.navigationPathIndex = 0;
+                this.navigationBlocked = false;
+                this.nextBlockedRetryTick = tick;
+                this.lastProgressTipPosition = null;
+                this.lastProgressDistance = Double.POSITIVE_INFINITY;
+                this.lastProgressTick = Long.MIN_VALUE;
+                return new NavigationDecision(tipPosition, false, false, true);
+            }
+
+            if (path.size() == 1) {
+                path = List.of(targetPosition);
+            } else {
+                final List<Vec3> retargeted = new ArrayList<>(path);
+                retargeted.set(retargeted.size() - 1, targetPosition);
+                path = List.copyOf(retargeted);
+            }
         }
+
+        this.lastPlannedTargetPosition = requestGoalStale ? targetPosition : requestGoal;
+        this.nextTargetReplanTick = tick + TARGET_REPLAN_INTERVAL_TICKS;
         if (path == null || path.isEmpty()) {
             if (this.beginWallReapproach(tentacle)) {
                 return new NavigationDecision(tipPosition, false, false, true);
