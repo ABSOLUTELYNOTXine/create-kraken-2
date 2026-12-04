@@ -101,6 +101,10 @@ public final class TentacleBrain {
     private long lastObservedTick = Long.MIN_VALUE;
     private long targetAssignedTick = Long.MIN_VALUE;
     private long nextSenseTick = Long.MIN_VALUE;
+    private long targetPerceptionTick = Long.MIN_VALUE;
+    private boolean targetVisibleAtPerceptionTick;
+    private Vec3 targetPerceptionAnchor;
+    private double targetPerceptionDistance = Double.POSITIVE_INFINITY;
     private Vec3 lastProgressTipPosition;
     private double lastProgressDistance = Double.POSITIVE_INFINITY;
     private long lastProgressTick = Long.MIN_VALUE;
@@ -212,7 +216,28 @@ public final class TentacleBrain {
                 continue;
             }
 
-            final Perception perception = findPerception(tentacle, livingBounds, sensorPoints, perceptionDeadlineNanos);
+            final Perception perception;
+            if (living == this.target && this.targetPerceptionTick == gameTime) {
+                perception = this.targetVisibleAtPerceptionTick
+                        ? new Perception(this.targetPerceptionAnchor, this.targetPerceptionDistance)
+                        : null;
+            } else {
+                final Perception evaluated = findPerception(
+                        tentacle,
+                        livingBounds,
+                        sensorPoints,
+                        perceptionDeadlineNanos
+                );
+                perception = evaluated;
+                if (living == this.target) {
+                    this.targetPerceptionTick = gameTime;
+                    this.targetVisibleAtPerceptionTick = evaluated != null;
+                    this.targetPerceptionAnchor = evaluated == null ? null : evaluated.anchor();
+                    this.targetPerceptionDistance = evaluated == null
+                            ? Double.POSITIVE_INFINITY
+                            : evaluated.distance();
+                }
+            }
             final boolean visible = perception != null;
             final boolean remembered = living == this.target
                     && (this.hasRecentTargetMemory(gameTime) || TentacleCaptureManager.isCaptured(living));
@@ -296,6 +321,10 @@ public final class TentacleBrain {
         this.lastVisibleTargetAnchor = null;
         this.lastObservedTick = newTarget == null ? Long.MIN_VALUE : newTarget.level().getGameTime();
         this.nextSenseTick = Long.MIN_VALUE;
+        this.targetPerceptionTick = Long.MIN_VALUE;
+        this.targetVisibleAtPerceptionTick = false;
+        this.targetPerceptionAnchor = null;
+        this.targetPerceptionDistance = Double.POSITIVE_INFINITY;
         this.observedTargetWidth = newTarget == null ? 0.6 : newTarget.getBbWidth();
         this.observedTargetHeight = newTarget == null ? 1.8 : newTarget.getBbHeight();
         this.state = newTarget != null ? State.APPROACHING : State.SEARCHING;
@@ -491,14 +520,30 @@ public final class TentacleBrain {
         Perception currentPerception = null;
         if (gameTime >= this.nextSenseTick) {
             this.nextSenseTick = gameTime + SENSE_INTERVAL_TICKS;
-            currentPerception = findPerception(
-                    tentacle,
-                    this.target.getBoundingBox(),
-                    perceptionPoints(tentacle, tipPosition),
-                    System.nanoTime() + MAX_PERCEPTION_EVALUATION_NANOS
-            );
-            targetVisible = currentPerception != null;
-            if (targetVisible) {
+            if (this.targetPerceptionTick == gameTime) {
+                targetVisible = this.targetVisibleAtPerceptionTick;
+                if (targetVisible) {
+                    currentPerception = new Perception(
+                            this.targetPerceptionAnchor,
+                            this.targetPerceptionDistance
+                    );
+                }
+            } else {
+                currentPerception = findPerception(
+                        tentacle,
+                        this.target.getBoundingBox(),
+                        perceptionPoints(tentacle, tipPosition),
+                        System.nanoTime() + MAX_PERCEPTION_EVALUATION_NANOS
+                );
+                targetVisible = currentPerception != null;
+                this.targetPerceptionTick = gameTime;
+                this.targetVisibleAtPerceptionTick = targetVisible;
+                this.targetPerceptionAnchor = targetVisible ? currentPerception.anchor() : null;
+                this.targetPerceptionDistance = targetVisible
+                        ? currentPerception.distance()
+                        : Double.POSITIVE_INFINITY;
+            }
+            if (targetVisible && currentPerception != null) {
                 this.observeTarget(this.target, gameTime);
                 this.lastVisibleTargetAnchor = currentPerception.anchor();
             }
